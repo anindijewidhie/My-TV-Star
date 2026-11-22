@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, GameState } from '../types';
-import { Sun, Moon, ShieldCheck, ShieldAlert, PlusCircle, User, Zap } from 'lucide-react';
+import { Sun, Moon, ShieldCheck, ShieldAlert, PlusCircle } from 'lucide-react';
 import { TvLogo } from './TvLogo';
 
 interface NavbarProps {
@@ -18,95 +18,129 @@ export const Navbar: React.FC<NavbarProps> = ({
   gameState,
   setGameState,
   themeStyle,
-  onOpenNewStarCustomizer
+  onOpenNewStarCustomizer,
 }) => {
   const isDark = gameState.theme === 'dark';
 
   const toggleTheme = () => {
-    setGameState(prev => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }));
+    setGameState((prev) => ({
+      ...prev,
+      theme: prev.theme === 'dark' ? 'light' : 'dark',
+    }));
   };
 
   const toggleParentalControl = () => {
-    setGameState(prev => ({ ...prev, parentalControlUnder18: !prev.parentalControlUnder18 }));
+    setGameState((prev) => ({
+      ...prev,
+      parentalControlUnder18: !prev.parentalControlUnder18,
+    }));
   };
 
   return (
-    <nav className={`h-20 border-b-4 flex items-center justify-between px-6 lg:px-12 sticky top-0 z-[100] ${themeStyle.bg} ${themeStyle.border} ${themeStyle.text} font-mono select-none`}>
-      {/* Brand Logo & Title */}
-      <div 
-        className="flex items-center gap-4 cursor-pointer group"
-        onClick={() => setCurrentView('home')}
-      >
-        <TvLogo size="md" className="group-hover:scale-105 transition-transform" />
-        <div className="flex flex-col">
-          <span className="font-bebas text-4xl tracking-tighter leading-none">MY TV STAR</span>
-          <span className="text-[9px] font-bold tracking-[0.3em] opacity-50 uppercase text-[#FF0080]">GLOBAL TALENT STUDIO</span>
+    <header
+      className={`sticky top-0 z-[100] ${themeStyle.bg} ${themeStyle.text} border-b-[3px] border-[#0D0D12] dark:border-white/25 select-none`}
+    >
+      {/* 1990s–2000s Cartoon Network Checkerboard + Fuchsia Pentadic Spectrum Trim */}
+      <div className="h-2 w-full flex">
+        <div className="w-24 sm:w-36 h-full cn-checker-sm border-r-2 border-[#0D0D12] shrink-0" />
+        <div className="flex-1 h-full townsville-stripe" />
+      </div>
+
+      <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
+        {/* Zone 1: Brand Wordmark */}
+        <button
+          type="button"
+          onClick={() => setCurrentView('home')}
+          className="flex items-center gap-3 group whitespace-nowrap shrink-0 text-left focus-visible:outline-2 focus-visible:outline-[#FF00FF]"
+        >
+          <TvLogo size="md" className="group-hover:scale-105 transition-transform" />
+          <span className="font-bebas text-3xl tracking-tight leading-none">
+            MY TV <span className="text-[#C800C8] dark:text-[#FF4DFF]">STAR</span>
+          </span>
+        </button>
+
+        {/* Zone 2: Clean Single-Line Navigation Links */}
+        <nav className="hidden md:flex items-center gap-6 text-sm font-bold whitespace-nowrap">
+          <button
+            type="button"
+            onClick={() => setCurrentView('home')}
+            className={`whitespace-nowrap shrink-0 hover:text-[#C800C8] dark:hover:text-[#FF4DFF] transition-colors ${
+              currentView === 'home'
+                ? 'text-[#C800C8] dark:text-[#FF4DFF] underline underline-offset-4 decoration-2'
+                : ''
+            }`}
+          >
+            Home
+          </button>
+          <button
+            type="button"
+            onClick={() => setCurrentView('roster')}
+            className={`whitespace-nowrap shrink-0 hover:text-[#2652FF] dark:hover:text-[#5278FF] transition-colors ${
+              currentView === 'roster'
+                ? 'text-[#2652FF] dark:text-[#5278FF] underline underline-offset-4 decoration-2'
+                : ''
+            }`}
+          >
+            Talent Hub
+          </button>
+          <button
+            type="button"
+            onClick={() => setCurrentView('donation')}
+            className={`whitespace-nowrap shrink-0 hover:text-[#008A52] dark:hover:text-[#00FF99] transition-colors ${
+              currentView === 'donation'
+                ? 'text-[#008A52] dark:text-[#00FF99] underline underline-offset-4 decoration-2'
+                : ''
+            }`}
+          >
+            Support
+          </button>
+          <span className="font-mono text-xs tabular-nums opacity-70 whitespace-nowrap shrink-0">
+            ${gameState.money.toFixed(2)} · mytvstar.id
+          </span>
+        </nav>
+
+        {/* Zone 3: Controls & Primary CTA */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={toggleParentalControl}
+            className={`px-3 py-1.5 rounded-lg border-2 border-[#0D0D12] dark:border-white/40 text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cn-press ${
+              gameState.parentalControlUnder18
+                ? 'bg-[#00FF99] text-[#0D0D12]'
+                : 'bg-zinc-100 dark:bg-zinc-800'
+            }`}
+            title="Toggle PG-3+ Parental Control"
+          >
+            {gameState.parentalControlUnder18 ? (
+              <ShieldCheck className="w-4 h-4" />
+            ) : (
+              <ShieldAlert className="w-4 h-4" />
+            )}
+            <span className="hidden sm:inline">
+              {gameState.parentalControlUnder18 ? 'PG-3+' : 'All Ages'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="p-2 rounded-lg border-2 border-[#0D0D12] dark:border-white/40 hover:bg-[#99FF00] hover:text-[#0D0D12] transition-colors shrink-0 cn-press"
+            title="Toggle Light or Dark Theme"
+            aria-label="Toggle Light or Dark Theme"
+          >
+            {isDark ? <Sun className="w-4 h-4 text-[#99FF00]" /> : <Moon className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenNewStarCustomizer}
+            className="px-4 py-2 rounded-lg font-bebas text-xl tracking-wide border-2 border-[#0D0D12] bg-[#FF00FF] text-[#0D0D12] hover:bg-[#00FF99] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cn-shadow-sm cn-press"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>Create Star</span>
+          </button>
         </div>
       </div>
-
-      {/* Center Treasury / Status Badge */}
-      <div className="hidden lg:flex items-center gap-6 border-x-2 border-current px-6 h-full">
-        <div className="flex flex-col text-right">
-          <span className="text-[9px] font-bold opacity-40 uppercase tracking-widest">NETWORK TREASURY</span>
-          <span className="font-bebas text-3xl text-[#00FF7F] leading-none">${gameState.money.toFixed(2)}</span>
-        </div>
-      </div>
-
-      {/* Right Controls */}
-      <div className="flex items-center gap-4 lg:gap-6">
-        {/* Parental Control Under 18 Toggle */}
-        <button 
-          onClick={toggleParentalControl}
-          className={`px-3 py-1.5 border-2 border-current text-xs font-bold font-mono uppercase flex items-center gap-2 transition-colors ${
-            gameState.parentalControlUnder18 ? 'bg-[#00FF7F] text-black' : 'hover:bg-zinc-200 dark:hover:bg-zinc-800'
-          }`}
-          title="Parental Control Mode (Age 3+ / Under 18)"
-        >
-          {gameState.parentalControlUnder18 ? <ShieldCheck className="w-4 h-4" /> : <ShieldAlert className="w-4 h-4 opacity-50" />}
-          <span className="hidden sm:inline">{gameState.parentalControlUnder18 ? 'PG-3+ ACTIVE' : 'PG-18 ALL'}</span>
-        </button>
-
-        {/* Theme Toggle */}
-        <button 
-          onClick={toggleTheme} 
-          className="p-2 border-2 border-current transition-transform hover:rotate-12"
-          title="Toggle Light/Dark Theme"
-        >
-          {isDark ? <Sun className="w-5 h-5 text-yellow-400" /> : <Moon className="w-5 h-5" />}
-        </button>
-
-        {/* Navigation buttons */}
-        <button 
-          onClick={() => setCurrentView('donation')} 
-          className="font-bebas text-xl uppercase tracking-wider hover:text-[#FF0080] transition-colors hidden sm:block"
-        >
-          SUPPORT
-        </button>
-
-        <button 
-          onClick={onOpenNewStarCustomizer}
-          className="px-4 py-2 font-bebas text-2xl border-2 border-black bg-[#FF0080] text-white hover:bg-black transition-all flex items-center gap-2 shadow-none"
-        >
-          <PlusCircle className="w-5 h-5" />
-          <span className="hidden md:inline">NEW STAR</span>
-        </button>
-
-        {gameState.roster.length > 0 || localStorage.getItem('myTVStar_isLoggedIn') === 'true' ? (
-          <button 
-            onClick={() => setCurrentView('roster')} 
-            className={`px-6 py-2 font-bebas text-2xl border-2 ${themeStyle.border} ${themeStyle.accent}`}
-          >
-            TALENT HUB
-          </button>
-        ) : (
-          <button 
-            onClick={() => setCurrentView('login')} 
-            className={`px-6 py-2 font-bebas text-2xl border-2 ${themeStyle.border} ${themeStyle.accent}`}
-          >
-            PRODUCER LOGIN
-          </button>
-        )}
-      </div>
-    </nav>
+    </header>
   );
 };

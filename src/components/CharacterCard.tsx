@@ -1,7 +1,7 @@
 import React from 'react';
 import { CharacterProfile } from '../types';
 import { AvatarVisual } from './AvatarVisual';
-import { Edit3, Play, Trophy, Sparkles, Zap, DollarSign, Award, Star } from 'lucide-react';
+import { Edit3, Play } from 'lucide-react';
 
 interface CharacterCardProps {
   character: CharacterProfile;
@@ -14,112 +14,124 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   character,
   onEdit,
   onStartStudio,
-  themeStyle
+  themeStyle,
 }) => {
   const { profile, level, earnings } = character;
 
   return (
-    <div className={`border-4 ${themeStyle.border} flex flex-col overflow-hidden group hover:scale-[1.02] transition-all bg-white dark:bg-black shadow-none`}>
-      {/* Top Banner / Avatar Header */}
-      <div className="relative bg-zinc-900 border-b-4 border-current p-6 flex flex-col items-center justify-center overflow-hidden">
-        <div className="absolute top-3 left-3 bg-[#FF0080] text-white px-3 py-1 font-bebas text-lg tracking-widest border border-white z-10">
-          LEVEL {level} STAR
-        </div>
+    <div
+      className="rounded-2xl border-[3px] border-[#0D0D12] dark:border-white/30 flex flex-col overflow-hidden transition-transform hover:-translate-y-1 bg-white dark:bg-[#161220] cn-shadow"
+    >
+      {/* Top 90s CN Checkerboard + Fuchsia Pentadic Spectrum Trim */}
+      <div className="h-2.5 w-full flex border-b-2 border-[#0D0D12]">
+        <div className="w-16 h-full cn-checker-sm border-r-2 border-[#0D0D12]" />
+        <div className="flex-1 h-full townsville-stripe" />
+      </div>
 
-        <div className="absolute top-3 right-3 flex items-center gap-2 z-10">
-          <button 
+      {/* Top Avatar Showcase */}
+      <div className="relative bg-[#130F1D] border-b-[3px] border-[#0D0D12] dark:border-white/20 p-5 flex flex-col items-center justify-center">
+        <div className="w-full flex items-center justify-between mb-3 text-xs font-mono text-zinc-300">
+          <span>Level {level} · mytvstar.id</span>
+          <button
+            type="button"
             onClick={() => onEdit(character)}
-            className="p-2 bg-white text-black hover:bg-[#00FF7F] transition-colors border-2 border-black"
+            className="p-2 rounded-lg bg-[#99FF00] text-[#0D0D12] hover:bg-[#FF00FF] transition-colors border-2 border-[#0D0D12] cn-press"
             title="Edit & Customize Character"
           >
-            <Edit3 className="w-5 h-5" />
+            <Edit3 className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Visual Avatar Rendering */}
-        <AvatarVisual profile={profile} size="md" />
+        {/* Full Human-Proportioned Avatar Rendering */}
+        <AvatarVisual profile={profile} size="md" framing="full" className="rounded-xl" />
 
-        <div className="mt-4 text-center z-10 w-full px-2">
-          <h3 className="font-bebas text-4xl text-white leading-none mb-1 tracking-tight truncate uppercase">
+        <div className="mt-4 text-center w-full px-2">
+          <h3 className="font-bebas text-4xl text-white leading-none tracking-tight truncate uppercase">
             {profile.name}
           </h3>
-          <span className="text-xs font-mono text-[#00FF7F] tracking-widest uppercase block mb-1">
-            "{profile.stageTitle}"
-          </span>
-          <div className="inline-block border border-[#FF0080] bg-[#FF0080]/10 px-3 py-0.5 text-[10px] font-mono text-[#FF0080] font-bold tracking-widest uppercase">
-            {profile.contract.preferredGenre}
-          </div>
+          <p className="text-xs font-medium text-[#99FF00] mt-1 truncate">
+            {profile.stageTitle} · {profile.contract.preferredGenre}
+          </p>
         </div>
       </div>
 
-      {/* Middle Details & Attributes Overview */}
-      <div className="p-6 flex-1 flex flex-col justify-between space-y-4 font-mono text-xs">
-        
-        {/* Style & Outfit Badges */}
-        <div className="grid grid-cols-2 gap-2 text-[10px] font-bold">
-          <div className="p-2 border border-current bg-zinc-100 dark:bg-zinc-900 truncate">
-            <span className="opacity-40 block uppercase">STYLE</span>
-            <span className="text-[#FF0080]">{profile.appearance.avatarStyle}</span>
+      {/* Middle Details & Attributes */}
+      <div className="p-5 flex-1 flex flex-col justify-between space-y-4 text-xs">
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900/70 border border-[#0D0D12]/15 dark:border-white/10 truncate">
+            <span className="text-[10px] font-bold opacity-50 block uppercase">Style</span>
+            <span className="font-bold text-[#B800B8] dark:text-[#FF4DFF] truncate block">
+              {profile.appearance.avatarStyle}
+            </span>
           </div>
-          <div className="p-2 border border-current bg-zinc-100 dark:bg-zinc-900 truncate">
-            <span className="opacity-40 block uppercase">OUTFIT</span>
-            <span>{profile.outfit.outfit}</span>
+          <div className="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900/70 border border-[#0D0D12]/15 dark:border-white/10 truncate">
+            <span className="text-[10px] font-bold opacity-50 block uppercase">Outfit</span>
+            <span className="font-bold truncate block">{profile.outfit.outfit}</span>
           </div>
-          <div className="p-2 border border-current bg-zinc-100 dark:bg-zinc-900 truncate">
-            <span className="opacity-40 block uppercase">PROP</span>
-            <span>{profile.outfit.prop}</span>
+          <div className="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900/70 border border-[#0D0D12]/15 dark:border-white/10 truncate">
+            <span className="text-[10px] font-bold opacity-50 block uppercase">Prop</span>
+            <span className="font-bold truncate block">{profile.outfit.prop}</span>
           </div>
-          <div className="p-2 border border-current bg-zinc-100 dark:bg-zinc-900 truncate">
-            <span className="opacity-40 block uppercase">TRAIT</span>
-            <span className="text-[#00FF7F]">{profile.contract.personalityTrait}</span>
+          <div className="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900/70 border border-[#0D0D12]/15 dark:border-white/10 truncate">
+            <span className="text-[10px] font-bold opacity-50 block uppercase">Trait</span>
+            <span className="font-bold text-[#2652FF] dark:text-[#5278FF] truncate block">
+              {profile.contract.personalityTrait}
+            </span>
           </div>
         </div>
 
-        {/* Catchphrase quote */}
-        <div className="p-3 border-l-4 border-[#FF0080] bg-zinc-50 dark:bg-zinc-900 italic text-[11px] opacity-80 truncate">
+        <p className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-[#0D0D12]/15 dark:border-white/10 italic text-xs opacity-85 truncate">
           "{profile.contract.catchphrase}"
+        </p>
+
+        {/* Key Stats */}
+        <div className="space-y-2 pt-2 border-t border-[#0D0D12]/15 dark:border-white/10">
+          <div>
+            <div className="flex justify-between text-[11px] font-bold tabular-nums mb-1">
+              <span>Charisma</span>
+              <span className="text-[#B800B8] dark:text-[#FF4DFF]">{profile.skills.charisma}/100</span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+              <div className="h-full bg-[#FF00FF]" style={{ width: `${profile.skills.charisma}%` }} />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-[11px] font-bold tabular-nums mb-1">
+              <span>Humor</span>
+              <span className="text-[#2652FF] dark:text-[#5278FF]">{profile.skills.humor}/100</span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+              <div className="h-full bg-[#2652FF]" style={{ width: `${profile.skills.humor}%` }} />
+            </div>
+          </div>
         </div>
-
-        {/* Key Stats Bar Mini-Overview */}
-        <div className="space-y-1.5 pt-2 border-t border-current/20">
-          <div className="flex justify-between text-[10px] font-bold uppercase">
-            <span>CHARISMA</span>
-            <span className="text-[#00FF7F]">{profile.skills.charisma}/100</span>
-          </div>
-          <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800">
-            <div className="h-full bg-[#00FF7F]" style={{ width: `${profile.skills.charisma}%` }} />
-          </div>
-
-          <div className="flex justify-between text-[10px] font-bold uppercase">
-            <span>HUMOR</span>
-            <span className="text-yellow-500">{profile.skills.humor}/100</span>
-          </div>
-          <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800">
-            <div className="h-full bg-yellow-500" style={{ width: `${profile.skills.humor}%` }} />
-          </div>
-        </div>
-
       </div>
 
-      {/* Footer Controls & Payout Earnings */}
-      <div className="p-6 border-t-4 border-current bg-zinc-100 dark:bg-zinc-900 flex justify-between items-center">
+      {/* Footer Controls */}
+      <div className={`p-5 border-t-[3px] border-[#0D0D12] dark:border-white/20 bg-zinc-50 dark:bg-zinc-900/60 flex justify-between items-center gap-3 ${themeStyle.text}`}>
         <div>
-          <span className="text-[10px] font-bold opacity-40 uppercase tracking-widest block">Total Payout</span>
-          <div className="font-bebas text-4xl text-[#00FF7F] leading-none">${earnings.toFixed(2)}</div>
+          <span className="text-[10px] font-bold opacity-50 uppercase block">Total Payout</span>
+          <div className="font-bebas text-3xl text-[#008A52] dark:text-[#00FF99] leading-none tabular-nums">
+            ${earnings.toFixed(2)}
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button 
+          <button
+            type="button"
             onClick={() => onEdit(character)}
-            className="px-4 py-3 border-2 border-current font-bebas text-lg hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors"
+            className="px-3.5 py-2 rounded-lg border-2 border-[#0D0D12] dark:border-white/40 font-bebas text-lg hover:bg-[#99FF00] hover:text-[#0D0D12] transition-colors whitespace-nowrap cn-press"
           >
-            CUSTOMIZE
+            Customize
           </button>
-          <button 
+          <button
+            type="button"
             onClick={() => onStartStudio(character)}
-            className="px-6 py-3 border-2 border-black bg-black text-white hover:bg-[#FF0080] transition-colors font-bebas text-2xl flex items-center gap-2"
+            className="px-5 py-2 rounded-lg border-2 border-[#0D0D12] bg-[#FF00FF] text-[#0D0D12] hover:bg-[#00FF99] transition-colors font-bebas text-xl flex items-center gap-1.5 whitespace-nowrap cn-press"
           >
-            <Play className="w-5 h-5 fill-current" /> GO LIVE
+            <Play className="w-4 h-4 fill-current" />
+            <span>Go Live</span>
           </button>
         </div>
       </div>

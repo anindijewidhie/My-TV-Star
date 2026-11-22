@@ -1,482 +1,1007 @@
 import React, { useState } from 'react';
-import { CharacterProfile, GameState, View } from '../types';
+import { User } from 'firebase/auth';
+import { BroadcastPostRecord, CharacterProfile, GameState, View } from '../types';
 import { AvatarVisual } from './AvatarVisual';
 import { TvLogo } from './TvLogo';
-import { 
-  Tv, Home, Search, Bell, Mail, Bookmark, User, PlusCircle, 
-  MessageSquare, Repeat, Heart, BarChart2, Share, Sparkles, 
-  Play, Edit3, Trash2, DollarSign, ShieldCheck, Flame, TrendingUp, MoreHorizontal
+import { parseHeightCm } from '../utils/metricSizing';
+import {
+  Tv,
+  Home,
+  Search,
+  PlusCircle,
+  MessageSquare,
+  Repeat,
+  Heart,
+  BarChart2,
+  Play,
+  Edit3,
+  Trash2,
+  DollarSign,
+  Flame,
+  Sun,
+  Moon,
+  LogIn,
+  LogOut,
+  CopyPlus,
+  Globe,
+  Lock,
 } from 'lucide-react';
 
 interface XFeedViewProps {
   gameState: GameState;
   setGameState: React.Dispatch<React.SetStateAction<GameState>>;
+  mergedRoster: CharacterProfile[];
+  firebaseUser: User | null;
+  cloudPosts: BroadcastPostRecord[];
   themeStyle: any;
   onOpenNewStarCustomizer: () => void;
   onEditStar: (star: CharacterProfile) => void;
-  onSelectActiveStar: (star: CharacterProfile) => void;
+  onPlayStarInStudio: (star: CharacterProfile) => void;
+  onDeleteStar: (star: CharacterProfile) => void | Promise<void>;
   onNavigateView: (view: View) => void;
+  onSignInGoogle: () => Promise<void>;
+  onSignOut: () => Promise<void>;
+  onCreateCloudPost: (star: CharacterProfile, text: string) => Promise<void>;
+  onEngageCloudPost: (post: BroadcastPostRecord, type: 'like' | 'repost') => Promise<void>;
 }
+
+type EraFilter = 'all' | 'hybrid' | '90s' | '00s';
+type OwnershipFilter = 'all' | 'mine' | 'community';
 
 export const XFeedView: React.FC<XFeedViewProps> = ({
   gameState,
   setGameState,
+  mergedRoster,
+  firebaseUser,
+  cloudPosts,
   themeStyle,
   onOpenNewStarCustomizer,
   onEditStar,
-  onSelectActiveStar,
-  onNavigateView
+  onPlayStarInStudio,
+  onDeleteStar,
+  onNavigateView,
+  onSignInGoogle,
+  onSignOut,
+  onCreateCloudPost,
+  onEngageCloudPost,
 }) => {
-  const [activeTab, setActiveTab] = useState<'forYou' | 'following' | 'trending'>('forYou');
+  const [activeTab, setActiveTab] = useState<'forYou' | 'roster'>('forYou');
+  const [eraFilter, setEraFilter] = useState<EraFilter>('all');
+  const [ownershipFilter, setOwnershipFilter] = useState<OwnershipFilter>('all');
   const [composeText, setComposeText] = useState('');
-  const [selectedStarIdForPost, setSelectedStarIdForPost] = useState<string>(gameState.roster[0]?.id || '');
+  const [isPosting, setIsPosting] = useState(false);
+  const [selectedStarIdForPost, setSelectedStarIdForPost] = useState<string>(
+    mergedRoster[0]?.id || ''
+  );
   const [searchQuery, setSearchQuery] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [engagedLocalIds, setEngagedLocalIds] = useState<Record<string, { liked?: boolean; reposted?: boolean }>>({});
 
-  // Feed posts state
-  const [customPosts, setCustomPosts] = useState<Array<{
-    id: string;
-    starId: string;
-    text: string;
-    timestamp: string;
-    likes: number;
-    reposts: number;
-    replies: number;
-    views: string;
-  }>>([
+  const [localSamplePosts, setLocalSamplePosts] = useState<
+    Array<{
+      id: string;
+      starId: string;
+      authorName?: string;
+      text: string;
+      timestamp: string;
+      likes: number;
+      liked?: boolean;
+      reposts: number;
+      reposted?: boolean;
+      replies: number;
+      views: string;
+    }>
+  >([
     {
       id: 'p-1',
-      starId: gameState.roster[0]?.id || 'star-1',
-      text: 'Ooh Mama! Just styled my hair for prime time broadcast! Check out the pompadour shine!',
+      starId: mergedRoster[0]?.id || 'star-1',
+      authorName: 'mytvstar.id Network',
+      text: 'Ooh Mama! Just styled the pompadour for prime-time broadcast on mytvstar.id! Who wants an autograph?',
       timestamp: '15m',
       likes: 1240,
       reposts: 312,
       replies: 89,
-      views: '45.2K'
+      views: '45.2K',
     },
     {
       id: 'p-2',
-      starId: gameState.roster[1]?.id || 'star-2',
-      text: 'City of Townsville emergency broadcast: Crime is down 98% thanks to Chemical X!',
+      starId: mergedRoster[1]?.id || 'star-2',
+      authorName: 'Townsville Bureau',
+      text: 'Townsville emergency broadcast: Supervillain ratings are down 98% thanks to Chemical X!',
       timestamp: '1h',
       likes: 3890,
       reposts: 954,
       replies: 240,
-      views: '120.8K'
-    }
+      views: '120.8K',
+    },
   ]);
 
-  const handleCreatePost = (e: React.FormEvent) => {
+  const effectiveSelectedStar =
+    mergedRoster.find((s) => s.id === selectedStarIdForPost) || mergedRoster[0];
+
+  const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!composeText.trim()) return;
+    if (!composeText.trim() || !effectiveSelectedStar) return;
+
+    if (firebaseUser) {
+      setIsPosting(true);
+      try {
+        await onCreateCloudPost(effectiveSelectedStar, composeText);
+        setComposeText('');
+      } finally {
+        setIsPosting(false);
+      }
+      return;
+    }
 
     const newPost = {
       id: 'p-' + Date.now(),
-      starId: selectedStarIdForPost || gameState.roster[0]?.id || 'star-1',
+      starId: effectiveSelectedStar.id,
+      authorName: gameState.currentProducer,
       text: composeText,
       timestamp: 'Just now',
       likes: 1,
+      liked: true,
       reposts: 0,
       replies: 0,
-      views: '1'
+      views: '1',
     };
 
-    setCustomPosts([newPost, ...customPosts]);
+    setLocalSamplePosts([newPost, ...localSamplePosts]);
     setComposeText('');
   };
 
-  const handleDeleteStar = (id: string, name: string) => {
-    if (window.confirm(`Are you sure you want to remove ${name} from your TV Network roster?`)) {
-      setGameState(prev => ({
-        ...prev,
-        roster: prev.roster.filter(s => s.id !== id)
-      }));
-    }
+  const toggleLikeSamplePost = (postId: string) => {
+    setLocalSamplePosts((prev) =>
+      prev.map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              liked: !p.liked,
+              likes: p.liked ? p.likes - 1 : p.likes + 1,
+            }
+          : p
+      )
+    );
   };
 
-  const filteredRoster = gameState.roster.filter(s => 
-    s.profile.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.profile.stageTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.profile.contract.preferredGenre.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const toggleRepostSamplePost = (postId: string) => {
+    setLocalSamplePosts((prev) =>
+      prev.map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              reposted: !p.reposted,
+              reposts: p.reposted ? p.reposts - 1 : p.reposts + 1,
+            }
+          : p
+      )
+    );
+  };
+
+  const handleDeleteClick = async (star: CharacterProfile) => {
+    await onDeleteStar(star);
+    setConfirmDeleteId(null);
+  };
+
+  const q = searchQuery.toLowerCase();
+  const filteredRoster = mergedRoster.filter((s) => {
+    if (ownershipFilter === 'mine') {
+      const isMine = firebaseUser ? s.creatorUid === firebaseUser.uid : !s.isStarter;
+      if (!isMine) return false;
+    } else if (ownershipFilter === 'community') {
+      const isOtherPlayer =
+        Boolean(s.creatorUid) && (!firebaseUser || s.creatorUid !== firebaseUser.uid);
+      if (!isOtherPlayer) return false;
+    }
+
+    const matchesSearch =
+      s.profile.name.toLowerCase().includes(q) ||
+      s.profile.stageTitle.toLowerCase().includes(q) ||
+      (s.creatorName || '').toLowerCase().includes(q) ||
+      s.profile.contract.preferredGenre.toLowerCase().includes(q) ||
+      s.profile.appearance.avatarStyle.toLowerCase().includes(q) ||
+      s.profile.appearance.gender.toLowerCase().includes(q) ||
+      (s.profile.appearance.raceEthnicity || '').toLowerCase().includes(q) ||
+      (s.profile.appearance.raceMix || []).some((m) =>
+        m.phenotype.toLowerCase().includes(q)
+      ) ||
+      (s.profile.appearance.bodyShape || '').toLowerCase().includes(q) ||
+      (s.profile.appearance.bodySize || '').toLowerCase().includes(q) ||
+      (s.profile.appearance.bodyType || '').toLowerCase().includes(q) ||
+      (s.profile.outfit.outfit || '').toLowerCase().includes(q) ||
+      (s.profile.outfit.backdropStyle || '').toLowerCase().includes(q) ||
+      `${parseHeightCm(s.profile.appearance.height, s.profile.appearance.heightCm)} cm`.includes(q);
+
+    if (!matchesSearch) return false;
+    if (eraFilter === 'all') return true;
+    const genreAndLook = `${s.profile.contract.preferredGenre} ${s.profile.outfit.outfit} ${s.profile.outfit.badge} ${s.profile.stageTitle} ${s.profile.bio}`.toLowerCase();
+    if (eraFilter === 'hybrid') {
+      return (
+        genreAndLook.includes('late night') ||
+        genreAndLook.includes('runway') ||
+        genreAndLook.includes('hybrid') ||
+        genreAndLook.includes('prime')
+      );
+    }
+    if (eraFilter === '90s') {
+      return (
+        genreAndLook.includes('townsville') ||
+        genreAndLook.includes('powerpuff') ||
+        genreAndLook.includes('johnny') ||
+        genreAndLook.includes('dexter') ||
+        genreAndLook.includes('90s') ||
+        genreAndLook.includes('cul-de-sac')
+      );
+    }
+    return (
+      genreAndLook.includes('titans') ||
+      genreAndLook.includes('samurai') ||
+      genreAndLook.includes('knd') ||
+      genreAndLook.includes('ben 10') ||
+      genreAndLook.includes('foster') ||
+      genreAndLook.includes('2000s') ||
+      genreAndLook.includes('chowder') ||
+      genreAndLook.includes('news') ||
+      genreAndLook.includes('cyber')
+    );
+  });
+
+  const isDark = gameState.theme === 'dark';
 
   return (
-    <div className={`min-h-screen ${themeStyle.bg} ${themeStyle.text} font-mono flex justify-center selection:bg-[#FF0080] selection:text-white`}>
-      <div className="w-full max-w-7xl grid grid-cols-1 md:grid-cols-12 min-h-screen">
-        
-        {/* ================= LEFT SIDEBAR NAVIGATION (X STYLE) ================= */}
-        <aside className="md:col-span-3 lg:col-span-3 border-r-4 border-current p-4 lg:p-6 flex flex-col justify-between sticky top-0 h-screen select-none overflow-y-auto">
-          <div className="space-y-6">
-            {/* My TV Star TV Logo */}
-            <div 
-              onClick={() => onNavigateView('home')} 
-              className="flex items-center gap-3 cursor-pointer group p-2 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+    <div
+      className={`min-h-screen ${themeStyle.bg} ${themeStyle.text} font-sans flex flex-col selection:bg-[#FF00FF] selection:text-[#0D0D12]`}
+    >
+      {/* 1990s–2000s Cartoon Network Checkerboard + Fuchsia Pentadic Ribbon */}
+      <div className="h-2 w-full flex sticky top-0 z-50">
+        <div className="w-28 sm:w-44 h-full cn-checker-sm border-r-2 border-[#0D0D12] shrink-0" />
+        <div className="flex-1 h-full townsville-stripe" />
+      </div>
+
+      <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 flex-1">
+        {/* ================= LEFT SIDEBAR NAVIGATION ================= */}
+        <aside className="md:col-span-3 lg:col-span-3 border-r-[3px] border-[#0D0D12] dark:border-white/25 p-4 lg:p-6 flex flex-col justify-between md:sticky md:top-2 md:h-[calc(100vh-8px)] select-none overflow-y-auto">
+          <div className="space-y-5">
+            {/* Brand Lockup */}
+            <button
+              type="button"
+              onClick={() => onNavigateView('home')}
+              className="w-full flex items-center gap-3 cursor-pointer group p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors text-left"
             >
               <TvLogo size="md" />
-              <div className="flex flex-col">
-                <span className="font-bebas text-3xl tracking-tighter leading-none">MY TV STAR</span>
-                <span className="text-[8px] font-bold tracking-[0.2em] text-[#FF0080] uppercase">CN NETWORK HUB</span>
+              <div className="flex flex-col min-w-0">
+                <span className="font-bebas text-3xl tracking-tight leading-none truncate">
+                  MY TV <span className="text-[#C800C8] dark:text-[#FF4DFF]">STAR</span>
+                </span>
+                <span className="text-[10px] font-mono font-bold text-[#2652FF] dark:text-[#5278FF] truncate">
+                  mytvstar.id · 90s–00s Hub
+                </span>
+              </div>
+            </button>
+
+            {/* Navigation Menu */}
+            <nav className="space-y-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab('forYou')}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bebas text-2xl tracking-wide border-2 transition-colors whitespace-nowrap cn-press ${
+                  activeTab === 'forYou'
+                    ? 'bg-[#FF00FF] text-[#0D0D12] border-[#0D0D12] cn-shadow-sm'
+                    : 'border-transparent hover:border-[#0D0D12] dark:hover:border-white/30'
+                }`}
+              >
+                <Home className="w-5 h-5 shrink-0" />
+                <span className="hidden lg:inline">Home Feed</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('roster')}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bebas text-2xl tracking-wide border-2 transition-colors whitespace-nowrap cn-press ${
+                  activeTab === 'roster'
+                    ? 'bg-[#2652FF] text-white border-[#0D0D12] cn-shadow-sm'
+                    : 'border-transparent hover:border-[#0D0D12] dark:hover:border-white/30'
+                }`}
+              >
+                <Tv className="w-5 h-5 shrink-0" />
+                <span className="hidden lg:inline">Talent Roster</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigateView('donation')}
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bebas text-2xl tracking-wide border-2 border-transparent hover:border-[#0D0D12] dark:hover:border-white/30 transition-colors whitespace-nowrap cn-press"
+              >
+                <DollarSign className="w-5 h-5 text-[#008A52] dark:text-[#00FF99] shrink-0" />
+                <span className="hidden lg:inline">Support &amp; Grants</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setGameState((p) => ({
+                    ...p,
+                    theme: p.theme === 'dark' ? 'light' : 'dark',
+                  }))
+                }
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bebas text-2xl tracking-wide border-2 border-transparent hover:border-[#0D0D12] dark:hover:border-white/30 transition-colors whitespace-nowrap cn-press"
+              >
+                {isDark ? (
+                  <Sun className="w-5 h-5 text-[#99FF00] shrink-0" />
+                ) : (
+                  <Moon className="w-5 h-5 shrink-0" />
+                )}
+                <span className="hidden lg:inline">{isDark ? 'Light Mode' : 'Dark Mode'}</span>
+              </button>
+            </nav>
+
+            {/* Treasury Card in Pentadic Chartreuse */}
+            <div className="rounded-xl border-[3px] border-[#0D0D12] bg-[#99FF00] text-[#0D0D12] cn-shadow-sm hidden lg:block overflow-hidden">
+              <div className="h-2 w-full cn-checker-sm border-b-2 border-[#0D0D12]" />
+              <div className="p-4">
+                <div className="text-[10px] font-mono font-bold uppercase tracking-wider opacity-75">
+                  Network Treasury
+                </div>
+                <div className="font-bebas text-4xl leading-none mt-1 tabular-nums">
+                  ${gameState.money.toFixed(2)}
+                </div>
+                <div className="text-[11px] font-bold mt-1 opacity-80">+$5.00 every 10 mins live</div>
               </div>
             </div>
 
-            {/* Nav Menu Items */}
-            <nav className="space-y-2">
-              <button 
-                onClick={() => setActiveTab('forYou')} 
-                className={`w-full flex items-center gap-4 px-4 py-3 font-bebas text-2xl tracking-wide border-2 transition-all ${
-                  activeTab === 'forYou' ? `${themeStyle.accent} border-current` : 'border-transparent hover:border-current'
-                }`}
-              >
-                <Home className="w-6 h-6" />
-                <span className="hidden lg:inline">HOME FEED</span>
-              </button>
-
-              <button 
-                onClick={() => onNavigateView('roster')} 
-                className="w-full flex items-center gap-4 px-4 py-3 font-bebas text-2xl tracking-wide border-2 border-transparent hover:border-current transition-all"
-              >
-                <Tv className="w-6 h-6" />
-                <span className="hidden lg:inline">TALENT ROSTER</span>
-              </button>
-
-              <button 
-                onClick={() => onNavigateView('donation')} 
-                className="w-full flex items-center gap-4 px-4 py-3 font-bebas text-2xl tracking-wide border-2 border-transparent hover:border-current transition-all"
-              >
-                <DollarSign className="w-6 h-6 text-[#00FF7F]" />
-                <span className="hidden lg:inline">SUPPORT & REWARDS</span>
-              </button>
-
-              <div className="pt-2 border-t-2 border-current/20">
-                <div className="px-4 py-2 text-[10px] font-bold opacity-50 uppercase tracking-widest hidden lg:block">
-                  NETWORK TREASURY
-                </div>
-                <div className="px-4 py-1 font-bebas text-3xl text-[#00FF7F] leading-none">
-                  ${gameState.money.toFixed(2)}
-                </div>
-                <div className="px-4 text-[9px] opacity-60 uppercase hidden lg:block">
-                  +$5.00 EACH 10 MINS
-                </div>
-              </div>
-            </nav>
-
-            {/* Create New Star Button */}
-            <button 
+            {/* Create New Star CTA in Pentadic Spring Mint */}
+            <button
+              type="button"
               onClick={onOpenNewStarCustomizer}
-              className="w-full py-4 px-4 font-bebas text-2xl border-4 border-black bg-[#FF0080] text-white hover:bg-black transition-all flex items-center justify-center gap-2 shadow-none"
+              className="w-full py-3.5 px-4 rounded-xl font-bebas text-2xl border-[3px] border-[#0D0D12] bg-[#00FF99] text-[#0D0D12] hover:bg-[#FF00FF] transition-colors flex items-center justify-center gap-2 cn-shadow-sm whitespace-nowrap cn-press"
             >
-              <PlusCircle className="w-6 h-6" />
-              <span className="hidden lg:inline">CREATE STAR</span>
+              <PlusCircle className="w-5 h-5 shrink-0" />
+              <span className="hidden lg:inline">Create Star</span>
             </button>
           </div>
 
-          {/* Producer Profile Badge Bottom */}
-          <div className="p-3 border-2 border-current bg-zinc-100 dark:bg-zinc-900 flex items-center gap-3">
-            <div className="bg-black text-white dark:bg-white dark:text-black w-9 h-9 border border-current flex items-center justify-center font-bebas text-xl font-bold">
-              ID
+          {/* Producer & Cloud Auth Badge */}
+          <div className="p-3 rounded-xl border-2 border-[#0D0D12] dark:border-white/30 bg-zinc-100 dark:bg-zinc-900 space-y-2.5 mt-6">
+            <div className="flex items-center gap-3">
+              <div className="bg-[#FF00FF] text-[#0D0D12] w-9 h-9 rounded-lg border-2 border-[#0D0D12] flex items-center justify-center font-bebas text-lg shrink-0">
+                {firebaseUser ? (firebaseUser.displayName?.[0] || 'P').toUpperCase() : 'ID'}
+              </div>
+              <div className="hidden lg:flex flex-col overflow-hidden flex-1">
+                <span className="text-xs font-mono font-bold truncate">
+                  {firebaseUser?.displayName || gameState.currentProducer}
+                </span>
+                <span className="text-[11px] opacity-65 truncate">
+                  {firebaseUser ? 'Signed in · Cloud Synced' : 'Guest · mytvstar.id'}
+                </span>
+              </div>
             </div>
-            <div className="hidden lg:flex flex-col overflow-hidden">
-              <span className="text-xs font-bold truncate">{gameState.currentProducer}</span>
-              <span className="text-[9px] text-[#00FF7F] font-bold uppercase">PRODUCER LEVEL 1</span>
-            </div>
+            {firebaseUser ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onSignOut().catch(() => {});
+                }}
+                className="w-full py-1.5 px-2.5 rounded-lg border-2 border-[#0D0D12] dark:border-white/30 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#FF3300] hover:text-white transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden lg:inline">Sign Out</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  onSignInGoogle().catch(() => {});
+                }}
+                className="w-full py-1.5 px-2.5 rounded-lg border-2 border-[#0D0D12] bg-[#00FF99] text-[#0D0D12] text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#99FF00] transition-colors"
+              >
+                <LogIn className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden lg:inline">Sign In With Google</span>
+              </button>
+            )}
           </div>
         </aside>
 
-        {/* ================= CENTER MAIN FEED COLUMN (X STYLE) ================= */}
-        <main className="md:col-span-9 lg:col-span-6 border-r-4 border-current flex flex-col min-h-screen">
-          
+        {/* ================= CENTER MAIN FEED COLUMN ================= */}
+        <main className="md:col-span-9 lg:col-span-6 border-r-[3px] border-[#0D0D12] dark:border-white/25 flex flex-col min-h-screen">
           {/* Feed Header Tabs */}
-          <div className="sticky top-0 z-40 bg-white dark:bg-black border-b-4 border-current flex items-center justify-around h-16 select-none">
-            <button 
-              onClick={() => setActiveTab('forYou')} 
-              className={`flex-1 h-full font-bebas text-2xl flex items-center justify-center gap-2 relative ${
-                activeTab === 'forYou' ? 'text-[#FF0080]' : 'opacity-60 hover:opacity-100'
+          <div className="sticky top-2 z-40 bg-white dark:bg-[#0C0A12] border-b-[3px] border-[#0D0D12] dark:border-white/25 flex items-center h-14 select-none">
+            <button
+              type="button"
+              onClick={() => setActiveTab('forYou')}
+              className={`flex-1 h-full font-bebas text-2xl flex items-center justify-center relative whitespace-nowrap ${
+                activeTab === 'forYou'
+                  ? 'text-[#C800C8] dark:text-[#FF4DFF]'
+                  : 'opacity-60 hover:opacity-100'
               }`}
             >
-              <span>FOR YOU</span>
-              {activeTab === 'forYou' && <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#FF0080]" />}
+              <span>For You</span>
+              {activeTab === 'forYou' && (
+                <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#FF00FF]" />
+              )}
             </button>
 
-            <button 
-              onClick={() => setActiveTab('following')} 
-              className={`flex-1 h-full font-bebas text-2xl flex items-center justify-center gap-2 relative ${
-                activeTab === 'following' ? 'text-[#FF0080]' : 'opacity-60 hover:opacity-100'
+            <button
+              type="button"
+              onClick={() => setActiveTab('roster')}
+              className={`flex-1 h-full font-bebas text-2xl flex items-center justify-center relative whitespace-nowrap ${
+                activeTab === 'roster'
+                  ? 'text-[#2652FF] dark:text-[#5278FF]'
+                  : 'opacity-60 hover:opacity-100'
               }`}
             >
-              <span>NETWORK STARS ({gameState.roster.length})</span>
-              {activeTab === 'following' && <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#FF0080]" />}
+              <span>Network Stars ({mergedRoster.length})</span>
+              {activeTab === 'roster' && (
+                <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#2652FF]" />
+              )}
             </button>
           </div>
 
-          {/* Compose Post Box (X Style) */}
-          <div className="p-4 border-b-4 border-current space-y-4 bg-zinc-50 dark:bg-zinc-950">
-            <form onSubmit={handleCreatePost} className="space-y-3">
-              <div className="flex gap-3 items-start">
-                {gameState.roster.length > 0 && (
-                  <div className="w-12 h-12 border-2 border-black overflow-hidden flex-shrink-0 bg-black">
-                    <AvatarVisual 
-                      profile={gameState.roster.find(s => s.id === selectedStarIdForPost)?.profile || gameState.roster[0].profile}
-                      size="sm" 
+          {/* Broadcast Composer (For You Tab) */}
+          {activeTab === 'forYou' && (
+            <div className="p-4 sm:p-5 border-b-[3px] border-[#0D0D12] dark:border-white/25 bg-zinc-50 dark:bg-zinc-900/40">
+              <form onSubmit={handleCreatePost} className="space-y-3">
+                <div className="flex gap-3 items-start">
+                  {effectiveSelectedStar && (
+                    <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0">
+                      <AvatarVisual
+                        profile={effectiveSelectedStar.profile}
+                        size="xs"
+                        framing="portrait"
+                      />
+                    </div>
+                  )}
+
+                  <div className="flex-1 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold opacity-65">Post as</span>
+                      <select
+                        value={effectiveSelectedStar?.id || ''}
+                        onChange={(e) => setSelectedStarIdForPost(e.target.value)}
+                        className="text-xs font-bold p-1.5 rounded-md border-2 border-[#0D0D12] dark:border-white/30 bg-white dark:bg-zinc-900 outline-none max-w-[230px]"
+                      >
+                        {mergedRoster.map((star) => (
+                          <option key={star.id} value={star.id}>
+                            {star.profile.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <textarea
+                      value={composeText}
+                      onChange={(e) => setComposeText(e.target.value)}
+                      placeholder="Share a live studio update with all players on mytvstar.id..."
+                      rows={2}
+                      className="w-full p-3 rounded-xl border-2 border-[#0D0D12] dark:border-white/30 bg-white dark:bg-zinc-900 text-sm outline-none resize-none focus:border-[#FF00FF]"
                     />
                   </div>
-                )}
-                
-                <div className="flex-1 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold opacity-60 uppercase">POST AS:</span>
-                    <select 
-                      value={selectedStarIdForPost} 
-                      onChange={(e) => setSelectedStarIdForPost(e.target.value)}
-                      className={`text-xs font-bold p-1 border-2 ${themeStyle.border} bg-white dark:bg-black outline-none`}
-                    >
-                      {gameState.roster.map(star => (
-                        <option key={star.id} value={star.id}>
-                          {star.profile.name} (@{star.profile.name.toLowerCase().replace(/\s+/g, '_')})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <textarea 
-                    value={composeText}
-                    onChange={(e) => setComposeText(e.target.value)}
-                    placeholder="What is happening in your TV Studio?!"
-                    rows={2}
-                    className={`w-full p-3 border-2 ${themeStyle.border} bg-white dark:bg-black text-sm font-mono outline-none resize-none focus:border-[#FF0080]`}
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t-2 border-current/20">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#FF0080]">
-                  <Sparkles className="w-4 h-4" />
-                  <span className="hidden sm:inline uppercase">BROADCAST TICKER ACTIVE</span>
                 </div>
 
-                <button 
-                  type="submit"
-                  disabled={!composeText.trim()}
-                  className="px-6 py-2 font-bebas text-xl border-2 border-black bg-black text-white dark:bg-white dark:text-black hover:bg-[#FF0080] hover:text-white transition-all disabled:opacity-40"
-                >
-                  BROADCAST POST
-                </button>
-              </div>
-            </form>
-          </div>
+                <div className="flex items-center justify-between gap-2 pt-2">
+                  <span className="text-xs font-medium opacity-65">
+                    {firebaseUser
+                      ? 'Publishes live to all players on the network'
+                      : 'Sign in with Google to broadcast to all players'}
+                  </span>
 
-          {/* Feed Content: Custom Broadcast Posts */}
-          <div className="divide-y-4 divide-current flex-1">
-            {customPosts.map(post => {
-              const star = gameState.roster.find(s => s.id === post.starId) || gameState.roster[0];
-              if (!star) return null;
+                  <button
+                    type="submit"
+                    disabled={!composeText.trim() || isPosting}
+                    className="px-5 py-2 rounded-lg font-bebas text-xl border-2 border-[#0D0D12] bg-[#FF00FF] text-[#0D0D12] hover:bg-[#99FF00] transition-colors disabled:opacity-40 whitespace-nowrap cn-press"
+                  >
+                    {isPosting ? 'Broadcasting...' : 'Broadcast Post'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
 
-              return (
-                <div key={post.id} className="p-4 sm:p-6 hover:bg-zinc-100/50 dark:hover:bg-zinc-900/50 transition-colors space-y-3">
-                  <div className="flex gap-4 items-start">
-                    {/* Star Avatar Circle */}
-                    <div className="w-14 h-14 border-2 border-black flex-shrink-0 bg-black">
-                      <AvatarVisual profile={star.profile} size="sm" />
-                    </div>
+          {/* Live Community & Showcase Broadcast Posts (For You Tab) */}
+          {activeTab === 'forYou' && (
+            <div className="divide-y-[3px] divide-[#0D0D12]/15 dark:divide-white/15">
+              {cloudPosts.map((post) => {
+                const star =
+                  mergedRoster.find((s) => s.id === post.starId) || mergedRoster[0];
+                if (!star) return null;
+                const localState = engagedLocalIds[post.id] || {};
 
-                    <div className="flex-1 min-w-0 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bebas text-2xl leading-none">{star.profile.name}</span>
-                          <span className="text-xs opacity-60 font-bold">@{star.profile.name.toLowerCase().replace(/\s+/g, '_')}</span>
-                          <span className="text-xs opacity-40">· {post.timestamp}</span>
+                return (
+                  <article
+                    key={post.id}
+                    className="p-4 sm:p-6 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors space-y-3"
+                  >
+                    <div className="flex gap-4 items-start">
+                      <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
+                        <AvatarVisual profile={star.profile} size="xs" framing="portrait" />
+                      </div>
+
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <div className="flex items-center gap-2 flex-wrap text-xs">
+                          <span className="font-bebas text-2xl leading-none">
+                            {post.starName || star.profile.name}
+                          </span>
+                          <span className="opacity-60 font-mono">
+                            by {post.authorName}
+                          </span>
+                          <span aria-hidden="true" className="opacity-40">
+                            ·
+                          </span>
+                          <span className="text-[#008A52] dark:text-[#00FF99] font-bold">
+                            Live Network Post
+                          </span>
                         </div>
-                        <span className="bg-[#FF0080] text-white text-[9px] font-bold px-1.5 py-0.5 uppercase">
-                          {star.profile.appearance.avatarStyle.split(' ')[0]}
-                        </span>
-                      </div>
 
-                      <p className="text-sm font-mono leading-relaxed">{post.text}</p>
+                        <p className="text-sm leading-relaxed">{post.text}</p>
 
-                      <div className="p-2 border-2 border-current bg-zinc-100 dark:bg-zinc-800 text-xs font-mono font-bold flex items-center justify-between">
-                        <span className="text-[#00FF7F]">"{star.profile.contract.catchphrase}"</span>
-                        <button 
-                          onClick={() => {
-                            onSelectActiveStar(star);
-                            onNavigateView('studio');
-                          }}
-                          className="px-3 py-1 font-bebas text-lg bg-[#FF0080] text-white border border-black hover:bg-black transition-colors flex items-center gap-1"
-                        >
-                          <Play className="w-4 h-4 fill-current" />
-                          LAUNCH STUDIO
-                        </button>
-                      </div>
+                        <div className="p-3 rounded-xl border-2 border-[#0D0D12]/20 dark:border-white/20 bg-zinc-100 dark:bg-zinc-900 text-xs font-medium flex items-center justify-between gap-3">
+                          <span className="italic truncate">
+                            "{star.profile.contract.catchphrase}"
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onPlayStarInStudio(star)}
+                            className="px-3.5 py-1.5 rounded-lg font-bebas text-lg bg-[#2652FF] text-white border-2 border-[#0D0D12] hover:bg-[#00FF99] hover:text-[#0D0D12] transition-colors flex items-center gap-1 shrink-0 whitespace-nowrap cn-press"
+                          >
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                            <span>Launch Studio</span>
+                          </button>
+                        </div>
 
-                      {/* X Post Engagement Controls */}
-                      <div className="flex items-center justify-between text-xs font-bold opacity-70 pt-2">
-                        <button className="flex items-center gap-1.5 hover:text-[#FF0080]">
-                          <MessageSquare className="w-4 h-4" />
-                          <span>{post.replies}</span>
-                        </button>
-                        <button className="flex items-center gap-1.5 hover:text-[#00FF7F]">
-                          <Repeat className="w-4 h-4" />
-                          <span>{post.reposts}</span>
-                        </button>
-                        <button className="flex items-center gap-1.5 hover:text-[#FF0080]">
-                          <Heart className="w-4 h-4 fill-current text-[#FF0080]" />
-                          <span>{post.likes}</span>
-                        </button>
-                        <button className="flex items-center gap-1.5">
-                          <BarChart2 className="w-4 h-4" />
-                          <span>{post.views}</span>
-                        </button>
+                        <div className="flex items-center justify-between text-xs font-bold opacity-75 pt-1 tabular-nums">
+                          <button
+                            type="button"
+                            onClick={() => onPlayStarInStudio(star)}
+                            className="flex items-center gap-1.5 hover:text-[#2652FF] dark:hover:text-[#5278FF] transition-colors"
+                          >
+                            <MessageSquare className="w-4 h-4" />
+                            <span>Perform</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!firebaseUser || localState.reposted}
+                            onClick={() => {
+                              setEngagedLocalIds((prev) => ({
+                                ...prev,
+                                [post.id]: { ...prev[post.id], reposted: true },
+                              }));
+                              onEngageCloudPost(post, 'repost').catch(() => {});
+                            }}
+                            className={`flex items-center gap-1.5 transition-colors disabled:opacity-60 ${
+                              localState.reposted
+                                ? 'text-[#008A52] dark:text-[#00FF99]'
+                                : 'hover:text-[#008A52] dark:hover:text-[#00FF99]'
+                            }`}
+                          >
+                            <Repeat className="w-4 h-4" />
+                            <span>{post.repostsCount}</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!firebaseUser || localState.liked}
+                            onClick={() => {
+                              setEngagedLocalIds((prev) => ({
+                                ...prev,
+                                [post.id]: { ...prev[post.id], liked: true },
+                              }));
+                              onEngageCloudPost(post, 'like').catch(() => {});
+                            }}
+                            className={`flex items-center gap-1.5 transition-colors disabled:opacity-60 ${
+                              localState.liked
+                                ? 'text-[#C800C8] dark:text-[#FF4DFF]'
+                                : 'hover:text-[#C800C8] dark:hover:text-[#FF4DFF]'
+                            }`}
+                          >
+                            <Heart className={`w-4 h-4 ${localState.liked ? 'fill-current' : ''}`} />
+                            <span>{post.likesCount}</span>
+                          </button>
+                          <span className="flex items-center gap-1.5">
+                            <BarChart2 className="w-4 h-4" />
+                            <span>{star.playCount ?? 0} plays</span>
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-              );
-            })}
+                  </article>
+                );
+              })}
 
-            {/* TV Star Character Roster Cards inside Feed */}
-            <div className="p-4 bg-black text-white dark:bg-white dark:text-black font-bebas text-3xl tracking-wide flex items-center justify-between">
-              <span>FEATURED NETWORK ROSTER ({filteredRoster.length})</span>
-              <button 
+              {localSamplePosts.map((post) => {
+                const star =
+                  mergedRoster.find((s) => s.id === post.starId) || mergedRoster[0];
+                if (!star) return null;
+
+                return (
+                  <article
+                    key={post.id}
+                    className="p-4 sm:p-6 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors space-y-3"
+                  >
+                    <div className="flex gap-4 items-start">
+                      <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
+                        <AvatarVisual profile={star.profile} size="xs" framing="portrait" />
+                      </div>
+
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <div className="flex items-center gap-2 flex-wrap text-xs">
+                          <span className="font-bebas text-2xl leading-none">
+                            {star.profile.name}
+                          </span>
+                          <span className="opacity-60 font-mono">
+                            @{star.profile.name.toLowerCase().replace(/\s+/g, '_')}
+                          </span>
+                          <span aria-hidden="true" className="opacity-40">
+                            ·
+                          </span>
+                          <span className="opacity-60">{post.timestamp}</span>
+                          <span aria-hidden="true" className="opacity-40">
+                            ·
+                          </span>
+                          <span className="text-[#B800B8] dark:text-[#FF4DFF] font-bold">
+                            {star.profile.appearance.avatarStyle}
+                          </span>
+                        </div>
+
+                        <p className="text-sm leading-relaxed">{post.text}</p>
+
+                        <div className="p-3 rounded-xl border-2 border-[#0D0D12]/20 dark:border-white/20 bg-zinc-100 dark:bg-zinc-900 text-xs font-medium flex items-center justify-between gap-3">
+                          <span className="italic truncate">
+                            "{star.profile.contract.catchphrase}"
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onPlayStarInStudio(star)}
+                            className="px-3.5 py-1.5 rounded-lg font-bebas text-lg bg-[#2652FF] text-white border-2 border-[#0D0D12] hover:bg-[#00FF99] hover:text-[#0D0D12] transition-colors flex items-center gap-1 shrink-0 whitespace-nowrap cn-press"
+                          >
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                            <span>Launch Studio</span>
+                          </button>
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs font-bold opacity-75 pt-1 tabular-nums">
+                          <button
+                            type="button"
+                            onClick={() => onPlayStarInStudio(star)}
+                            className="flex items-center gap-1.5 hover:text-[#2652FF] dark:hover:text-[#5278FF] transition-colors"
+                          >
+                            <MessageSquare className="w-4 h-4" />
+                            <span>{post.replies}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleRepostSamplePost(post.id)}
+                            className={`flex items-center gap-1.5 transition-colors ${
+                              post.reposted
+                                ? 'text-[#008A52] dark:text-[#00FF99]'
+                                : 'hover:text-[#008A52] dark:hover:text-[#00FF99]'
+                            }`}
+                          >
+                            <Repeat className="w-4 h-4" />
+                            <span>{post.reposts}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleLikeSamplePost(post.id)}
+                            className={`flex items-center gap-1.5 transition-colors ${
+                              post.liked
+                                ? 'text-[#C800C8] dark:text-[#FF4DFF]'
+                                : 'hover:text-[#C800C8] dark:hover:text-[#FF4DFF]'
+                            }`}
+                          >
+                            <Heart className={`w-4 h-4 ${post.liked ? 'fill-current' : ''}`} />
+                            <span>{post.likes}</span>
+                          </button>
+                          <span className="flex items-center gap-1.5">
+                            <BarChart2 className="w-4 h-4" />
+                            <span>{post.views}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Featured Network Roster Section Header + Ownership & Era Filters */}
+          <div className="bg-[#99FF00] text-[#0D0D12] border-y-[3px] border-[#0D0D12]">
+            <div className="p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-4 h-7 cn-checker-sm border-2 border-[#0D0D12] shrink-0" />
+                <span className="font-bebas text-3xl tracking-wide truncate">
+                  Network Cast ({filteredRoster.length})
+                </span>
+              </div>
+              <button
+                type="button"
                 onClick={onOpenNewStarCustomizer}
-                className="text-sm font-mono bg-[#FF0080] text-white px-3 py-1 border border-current hover:bg-white hover:text-black"
+                className="text-sm font-bebas tracking-wide bg-[#FF00FF] text-[#0D0D12] px-4 py-1.5 rounded-lg border-2 border-[#0D0D12] hover:bg-[#0D0D12] hover:text-white transition-colors whitespace-nowrap shrink-0 cn-press"
               >
-                + ADD STAR
+                + Add Star
               </button>
             </div>
 
-            {filteredRoster.map(star => (
-              <div key={star.id} className="p-4 sm:p-6 hover:bg-zinc-100/50 dark:hover:bg-zinc-900/50 transition-colors border-b-4 border-current">
-                <div className="flex flex-col sm:flex-row gap-6 items-center">
-                  <div className="w-32 h-32 border-4 border-black flex-shrink-0 bg-black">
-                    <AvatarVisual profile={star.profile} size="md" />
-                  </div>
-
-                  <div className="flex-1 space-y-3 text-center sm:text-left">
-                    <div>
-                      <span className="text-[10px] font-bold text-[#FF0080] tracking-widest uppercase block">
-                        {star.profile.stageTitle}
-                      </span>
-                      <h3 className="font-bebas text-4xl sm:text-5xl leading-none">{star.profile.name}</h3>
-                      <p className="text-xs opacity-70 line-clamp-2 mt-1">{star.profile.bio}</p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-[10px] font-bold uppercase">
-                      <span className="bg-zinc-200 dark:bg-zinc-800 px-2 py-1 border border-current">
-                        STYLE: {star.profile.appearance.avatarStyle}
-                      </span>
-                      <span className="bg-zinc-200 dark:bg-zinc-800 px-2 py-1 border border-current text-[#00FF7F]">
-                        EARNINGS: ${star.earnings.toFixed(2)}
-                      </span>
-                      <span className="bg-zinc-200 dark:bg-zinc-800 px-2 py-1 border border-current text-[#FF0080]">
-                        LEVEL {star.level}
-                      </span>
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
-                      <button 
-                        onClick={() => {
-                          onSelectActiveStar(star);
-                          onNavigateView('studio');
-                        }}
-                        className="px-6 py-2 font-bebas text-2xl border-2 border-black bg-[#FF0080] text-white hover:bg-black transition-all flex items-center gap-2"
-                      >
-                        <Play className="w-5 h-5 fill-current" />
-                        LIVE STUDIO
-                      </button>
-
-                      <button 
-                        onClick={() => onEditStar(star)}
-                        className={`px-4 py-2 font-bebas text-xl border-2 ${themeStyle.border} ${themeStyle.bg} hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-all flex items-center gap-1`}
-                      >
-                        <Edit3 className="w-4 h-4" />
-                        CUSTOMIZE
-                      </button>
-
-                      <button 
-                        onClick={() => handleDeleteStar(star.id, star.profile.name)}
-                        className="p-2 border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-all"
-                        title="Delete Star"
-                      >
-                        <Trash2 className="w-5 h-5" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
+            {/* Ownership & Era Filters */}
+            <div className="px-4 pb-3 space-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: 'all', label: 'All Players & Cast' },
+                  { id: 'mine', label: 'My Stars' },
+                  { id: 'community', label: 'Community Stars' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setOwnershipFilter(tab.id as OwnershipFilter)}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold border-2 border-[#0D0D12] transition-colors whitespace-nowrap ${
+                      ownershipFilter === tab.id
+                        ? 'bg-[#2652FF] text-white'
+                        : 'bg-white text-[#0D0D12] hover:bg-zinc-100'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
-            ))}
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: 'all', label: 'All Eras' },
+                  { id: 'hybrid', label: 'Prime Time & Runway' },
+                  { id: '90s', label: '90s Toon Eras' },
+                  { id: '00s', label: '2000s Action' },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setEraFilter(f.id as EraFilter)}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold border-2 border-[#0D0D12] transition-colors whitespace-nowrap ${
+                      eraFilter === f.id
+                        ? 'bg-[#0D0D12] text-[#99FF00]'
+                        : 'bg-white/90 text-[#0D0D12] hover:bg-white'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="divide-y-[3px] divide-[#0D0D12]/15 dark:divide-white/15 flex-1">
+            {filteredRoster.length === 0 ? (
+              <div className="p-12 text-center space-y-3">
+                <p className="font-bebas text-3xl">No stars match current filters</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setEraFilter('all');
+                    setOwnershipFilter('all');
+                  }}
+                  className="px-4 py-2 rounded-lg border-2 border-[#0D0D12] bg-[#2652FF] text-white font-bebas text-xl"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            ) : (
+              filteredRoster.map((star) => {
+                const isOwnCloudStar = Boolean(
+                  firebaseUser && star.creatorUid && star.creatorUid === firebaseUser.uid
+                );
+                const canDelete = isOwnCloudStar || (!star.creatorUid && !star.isStarter);
+                const canDirectEdit = isOwnCloudStar || (!star.creatorUid && !star.isStarter);
+
+                return (
+                  <div
+                    key={star.id}
+                    className="p-5 sm:p-6 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors"
+                  >
+                    <div className="flex flex-col sm:flex-row gap-6 items-center">
+                      {/* Full Human-Proportioned Character Frame */}
+                      <div className="w-40 h-56 shrink-0">
+                        <AvatarVisual
+                          profile={star.profile}
+                          size="full"
+                          framing="full"
+                          className="rounded-xl cn-shadow-sm"
+                        />
+                      </div>
+
+                      <div className="flex-1 space-y-3 text-center sm:text-left min-w-0">
+                        <div>
+                          <div className="text-xs font-mono text-[#B800B8] dark:text-[#FF4DFF] font-bold flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-0.5">
+                            <span>{star.profile.stageTitle}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>Level {star.level}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>
+                              {isOwnCloudStar
+                                ? `Your Star (${star.isPublic !== false ? 'Public' : 'Private'})`
+                                : star.creatorName
+                                ? `Created by ${star.creatorName}`
+                                : 'Official Showcase'}
+                            </span>
+                            {typeof star.playCount === 'number' && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="inline-flex items-center gap-1 text-[#2652FF] dark:text-[#5278FF]">
+                                  {star.isPublic === false ? (
+                                    <Lock className="w-3 h-3" />
+                                  ) : (
+                                    <Globe className="w-3 h-3" />
+                                  )}
+                                  {star.playCount} Plays
+                                </span>
+                              </>
+                            )}
+                          </div>
+                          <h3 className="font-bebas text-4xl sm:text-5xl leading-none mt-1">
+                            {star.profile.name}
+                          </h3>
+                          <p className="text-sm opacity-75 line-clamp-2 mt-1.5">{star.profile.bio}</p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs font-medium opacity-80">
+                          <span>{star.profile.appearance.gender}</span>
+                          {star.profile.appearance.raceEthnicity && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>{star.profile.appearance.raceEthnicity}</span>
+                            </>
+                          )}
+                          {(star.profile.appearance.bodyShape || star.profile.appearance.bodySize) && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>
+                                {[
+                                  star.profile.appearance.bodyShape,
+                                  star.profile.appearance.bodySize,
+                                  `${parseHeightCm(star.profile.appearance.height, star.profile.appearance.heightCm)} cm`,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </span>
+                            </>
+                          )}
+                          <span aria-hidden="true">·</span>
+                          <span>{star.profile.outfit.outfit}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono font-bold text-[#008A52] dark:text-[#00FF99] tabular-nums">
+                            ${star.earnings.toFixed(2)} earned
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => onPlayStarInStudio(star)}
+                            className="px-5 py-2 rounded-lg font-bebas text-2xl border-2 border-[#0D0D12] bg-[#FF00FF] text-[#0D0D12] hover:bg-[#99FF00] transition-colors flex items-center gap-1.5 whitespace-nowrap cn-press"
+                          >
+                            <Play className="w-4 h-4 fill-current" />
+                            <span>Live Studio</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => onEditStar(star)}
+                            className="px-4 py-2 rounded-lg font-bebas text-xl border-2 border-[#0D0D12] dark:border-white/30 bg-white dark:bg-zinc-900 hover:bg-[#2652FF] hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap cn-press"
+                          >
+                            {canDirectEdit ? (
+                              <>
+                                <Edit3 className="w-4 h-4" />
+                                <span>Customize</span>
+                              </>
+                            ) : (
+                              <>
+                                <CopyPlus className="w-4 h-4" />
+                                <span>Remix &amp; Customize</span>
+                              </>
+                            )}
+                          </button>
+
+                          {canDelete &&
+                            (confirmDeleteId === star.id ? (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteClick(star)}
+                                  className="px-3 py-2 rounded-lg bg-[#FF3300] text-white font-bebas text-lg border-2 border-[#0D0D12]"
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="px-3 py-2 rounded-lg border-2 border-current font-bebas text-lg"
+                                >
+                                  Keep
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(star.id)}
+                                className="p-2.5 rounded-lg border-2 border-[#FF3300] text-[#FF3300] hover:bg-[#FF3300] hover:text-white transition-colors"
+                                title="Delete Star"
+                                aria-label={`Remove ${star.profile.name}`}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </main>
 
-        {/* ================= RIGHT SIDEBAR (X STYLE TRENDING & SEARCH) ================= */}
-        <aside className="hidden lg:block lg:col-span-3 p-6 space-y-6 sticky top-0 h-screen overflow-y-auto select-none">
-          
+        {/* ================= RIGHT SIDEBAR ================= */}
+        <aside className="hidden lg:block lg:col-span-3 p-6 space-y-6 sticky top-2 h-[calc(100vh-8px)] overflow-y-auto select-none">
           {/* Search Box */}
-          <div className={`p-3 border-4 ${themeStyle.border} bg-zinc-100 dark:bg-zinc-900 flex items-center gap-3`}>
-            <Search className="w-5 h-5 opacity-50" />
-            <input 
+          <div className="p-3 rounded-xl border-[3px] border-[#0D0D12] dark:border-white/30 bg-white dark:bg-[#161220] flex items-center gap-2.5">
+            <Search className="w-4 h-4 opacity-50 shrink-0" />
+            <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search TV Star..." 
-              className="bg-transparent text-sm font-mono outline-none w-full"
+              placeholder="Search stars, outfits, phenotypes..."
+              className="bg-transparent text-sm outline-none w-full"
             />
           </div>
 
-          {/* Premium Reward Card */}
-          <div className="p-5 border-4 border-black bg-[#FF0080] text-white space-y-3">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-6 h-6 animate-spin" />
-              <h3 className="font-bebas text-3xl leading-none">PREMIUM NETWORK</h3>
+          {/* Studio Rewards Card in Pentadic Electric Azure */}
+          <div className="rounded-2xl border-[3px] border-[#0D0D12] bg-[#2652FF] text-white overflow-hidden cn-shadow">
+            <div className="h-2.5 w-full cn-checker-sm border-b-2 border-[#0D0D12]" />
+            <div className="p-5 space-y-3">
+              <h3 className="font-bebas text-3xl leading-none">Prime-Time Perks</h3>
+              <p className="text-xs font-medium leading-relaxed text-white/90">
+                Stream live at mytvstar.id to earn $5.00 every 10 minutes. Customize 35 apparel styles
+                and full metric body &amp; facial proportions.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigateView('donation')}
+                className="w-full py-2.5 rounded-lg font-bebas text-xl border-2 border-[#0D0D12] bg-[#99FF00] text-[#0D0D12] hover:bg-[#FF00FF] transition-colors cn-press"
+              >
+                Network Support
+              </button>
             </div>
-            <p className="text-xs font-mono leading-snug">
-              Earn $5.00 every 10 minutes of broadcast streaming. Unlock unlimited Chemical X and custom studio props.
-            </p>
-            <button 
-              onClick={() => onNavigateView('donation')}
-              className="w-full py-2 font-bebas text-xl border-2 border-black bg-black text-white hover:bg-white hover:text-black transition-all"
-            >
-              CLAIM $5 REWARD PERKS
-            </button>
           </div>
 
-          {/* Trending Topics Box (X Style) */}
-          <div className={`border-4 ${themeStyle.border} p-4 space-y-4 bg-zinc-50 dark:bg-zinc-950`}>
-            <h3 className="font-bebas text-3xl border-b-2 border-current pb-2 flex items-center justify-between">
-              <span>WHAT'S HAPPENING</span>
-              <Flame className="w-5 h-5 text-[#FF0080]" />
+          {/* Trending 90s–2000s Channels */}
+          <div className="rounded-2xl border-[3px] border-[#0D0D12] dark:border-white/30 p-4 space-y-3 bg-white dark:bg-[#161220] cn-shadow-sm">
+            <h3 className="font-bebas text-3xl border-b-2 border-[#0D0D12]/15 dark:border-white/15 pb-2 flex items-center justify-between">
+              <span>90s–00s Channels</span>
+              <Flame className="w-5 h-5 text-[#FF3300]" />
             </h3>
 
-            <div className="space-y-4 text-xs font-mono">
-              <div className="space-y-0.5 cursor-pointer hover:bg-zinc-200 dark:hover:bg-zinc-900 p-1">
-                <span className="opacity-50 text-[10px] block uppercase">Entertainment · Trending</span>
-                <span className="font-bold block text-sm">#CityOfTownsville</span>
-                <span className="opacity-60 text-[10px]">142.5K Broadcast Posts</span>
-              </div>
-
-              <div className="space-y-0.5 cursor-pointer hover:bg-zinc-200 dark:hover:bg-zinc-900 p-1">
-                <span className="opacity-50 text-[10px] block uppercase">Cartoon Network · Trending</span>
-                <span className="font-bold block text-sm">#JohnnyBravoHair</span>
-                <span className="opacity-60 text-[10px]">98.4K Broadcast Posts</span>
-              </div>
-
-              <div className="space-y-0.5 cursor-pointer hover:bg-zinc-200 dark:hover:bg-zinc-900 p-1">
-                <span className="opacity-50 text-[10px] block uppercase">Animation · Trending</span>
-                <span className="font-bold block text-sm">#DexterLabInventions</span>
-                <span className="opacity-60 text-[10px]">76.2K Broadcast Posts</span>
-              </div>
-
-              <div className="space-y-0.5 cursor-pointer hover:bg-zinc-200 dark:hover:bg-zinc-900 p-1">
-                <span className="opacity-50 text-[10px] block uppercase">Finance · Trending</span>
-                <span className="font-bold block text-sm">#5Dollar10MinReward</span>
-                <span className="opacity-60 text-[10px]">54.1K Broadcast Posts</span>
-              </div>
+            <div className="space-y-1.5 text-xs">
+              {[
+                { cat: '1998 · Townsville', tag: 'Blossom', count: '142.5K broadcasts' },
+                { cat: '1997 · Prime Time', tag: 'Johnny Bravo', count: '98.4K broadcasts' },
+                { cat: '1996 · Science Lab', tag: 'Dexter', count: '76.2K broadcasts' },
+                { cat: '2003 · Jump City', tag: 'Teen Titans', count: '64.9K broadcasts' },
+                { cat: 'Modern Studio', tag: 'ZEPETO', count: '112.0K broadcasts' },
+              ].map((item) => (
+                <button
+                  key={item.tag}
+                  type="button"
+                  onClick={() => setSearchQuery(item.tag)}
+                  className="w-full text-left p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                >
+                  <span className="opacity-55 text-[10px] block">{item.cat}</span>
+                  <span className="font-bold block text-sm">#{item.tag.replace(/\s+/g, '')}</span>
+                  <span className="opacity-60 text-[11px]">{item.count}</span>
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Footer Copyright */}
-          <div className="text-[10px] opacity-40 font-mono uppercase space-y-1">
-            <p>Terms of Service · Privacy Policy · Cookie Policy</p>
-            <p>© 2026 MY TV STAR, INC.</p>
-          </div>
+          <p className="text-[11px] font-mono opacity-60">mytvstar.id · © 2026 My TV Star Network</p>
         </aside>
-
       </div>
     </div>
   );

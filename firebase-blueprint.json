@@ -1,0 +1,205 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private producer account profile and personal studio settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the producer.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name for the producer.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "producerHandle": {
+          "type": "string",
+          "description": "Studio Producer ID handle.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "money": {
+          "type": "number",
+          "description": "Producer virtual studio treasury balance."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "parentalControlUnder18": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "producerHandle",
+        "money",
+        "theme",
+        "parentalControlUnder18",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SharedStar": {
+      "title": "SharedStar",
+      "description": "A customizable ZEPETO x 90s-00s Cartoon Network hybrid character created by a player and playable by other players.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "creatorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "creatorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "playCount": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "earnings": {
+          "type": "number"
+        },
+        "totalBroadcastMinutes": {
+          "type": "integer"
+        },
+        "showsHostedCount": {
+          "type": "integer"
+        },
+        "profile": {
+          "type": "object",
+          "description": "Complete character appearance, outfit, skills, and contract object."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "creatorUid",
+        "creatorName",
+        "isPublic",
+        "playCount",
+        "level",
+        "earnings",
+        "totalBroadcastMinutes",
+        "showsHostedCount",
+        "profile",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BroadcastPost": {
+      "title": "BroadcastPost",
+      "description": "A public broadcast post authored by a player featuring a star in the network feed.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "starId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "starName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "likesCount": {
+          "type": "integer"
+        },
+        "repostsCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "authorUid",
+        "authorName",
+        "starId",
+        "starName",
+        "text",
+        "isPublic",
+        "likesCount",
+        "repostsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private producer profile, virtual treasury balance, and studio preferences."
+    },
+    "/sharedStars/{starId}": {
+      "schema": { "$ref": "#/entities/SharedStar" },
+      "description": "Unlimited community and player-created characters playable by any player."
+    },
+    "/broadcastPosts/{postId}": {
+      "schema": { "$ref": "#/entities/BroadcastPost" },
+      "description": "Public network feed posts linked to playable stars."
+    }
+  }
+}

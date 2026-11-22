@@ -1,7 +1,8 @@
-import React from 'react';
-import { PlusCircle, User, Sparkles, ShieldCheck, Zap, ArrowRight, Search, Globe, Flame } from 'lucide-react';
+import React, { useState } from 'react';
+import { PlusCircle, User, ArrowRight, ChevronLeft, ChevronRight, Tv, Sparkles, Radio } from 'lucide-react';
 import { GameState } from '../types';
 import { TvLogo } from './TvLogo';
+import { AvatarVisual } from './AvatarVisual';
 
 interface XHomeLandingProps {
   themeStyle: any;
@@ -11,153 +12,338 @@ interface XHomeLandingProps {
   gameState: GameState;
 }
 
+const CN_CHANNEL_BLOCKS = [
+  {
+    era: '1998 · Townsville Prime',
+    show: 'Powerpuff Heroics',
+    accent: '#FF00FF',
+    textDark: true,
+    desc: 'Bold cel-shaded heroines, crisp ink outlines, and high-voltage studio saves.',
+    spotlightIdx: 1,
+  },
+  {
+    era: '1997 · Late Night Comedy',
+    show: 'Bravo Spotlight',
+    accent: '#99FF00',
+    textDark: true,
+    desc: 'Towering pompadours, cool shades, and smooth talk-show charisma.',
+    spotlightIdx: 0,
+  },
+  {
+    era: '1996 · Secret Lab Hour',
+    show: 'Dexter Invention Lab',
+    accent: '#2652FF',
+    textDark: false,
+    desc: 'Retro-futurist gadgets, lab coats, and sharp geometric toon lines.',
+    spotlightIdx: 2,
+  },
+  {
+    era: '2003–2026 · Modern Crossover',
+    show: 'ZEPETO × CN Hybrid',
+    accent: '#00FF99',
+    textDark: true,
+    desc: 'Fashion-proportioned stars with 35 couture outfits & metric sliders.',
+    spotlightIdx: 3,
+  },
+];
+
 export const XHomeLanding: React.FC<XHomeLandingProps> = ({
   themeStyle,
   onEnterRoster,
   onOpenNewStarCustomizer,
   onLoginProducer,
-  gameState
+  gameState,
 }) => {
-  const isDark = gameState.theme === 'dark';
+  const [spotlightIndex, setSpotlightIndex] = useState(0);
+  const roster = gameState.roster;
+  const activeSpotlight = roster[spotlightIndex % Math.max(1, roster.length)];
+
+  const handlePrevStar = () => {
+    if (roster.length === 0) return;
+    setSpotlightIndex((prev) => (prev - 1 + roster.length) % roster.length);
+  };
+
+  const handleNextStar = () => {
+    if (roster.length === 0) return;
+    setSpotlightIndex((prev) => (prev + 1) % roster.length);
+  };
 
   return (
-    <div className={`min-h-screen ${themeStyle.bg} ${themeStyle.text} flex flex-col font-mono selection:bg-[#FF0080] selection:text-white`}>
-      {/* Top Banner Ticker */}
-      <div className="bg-black text-[#00FF7F] dark:bg-white dark:text-black py-2 px-6 border-b-4 border-current text-xs font-bold uppercase tracking-widest flex items-center justify-between overflow-hidden">
-        <div className="flex items-center gap-3 animate-pulse">
-          <span className="bg-[#FF0080] text-white px-2 py-0.5 text-[10px] font-extrabold">LIVE</span>
-          <span>MY TV STAR // 90s & 2000s CARTOON NETWORK TALENT NETWORK</span>
-        </div>
-        <div className="hidden md:flex items-center gap-6 text-[10px]">
-          <span>TREASURY: ${gameState.money.toFixed(2)}</span>
-          <span>REWARD: $5.00 / 10 MINS</span>
-          <span>STATUS: ONLINE</span>
-        </div>
+    <div
+      className={`min-h-screen ${themeStyle.bg} ${themeStyle.text} flex flex-col font-sans halftone-bg selection:bg-[#FF00FF] selection:text-[#0D0D12]`}
+    >
+      {/* 1990s–2000s Cartoon Network Checkerboard + Fuchsia Pentadic Trim */}
+      <div className="h-2.5 w-full flex">
+        <div className="w-28 sm:w-44 h-full cn-checker-sm border-r-2 border-[#0D0D12] shrink-0" />
+        <div className="flex-1 h-full townsville-stripe" />
       </div>
 
-      {/* Main Split Body (X Homepage Style) */}
-      <div className="flex-1 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 items-center p-6 lg:p-12 gap-12 lg:gap-16">
-        {/* Left Column: Massive Iconic Brand TV Logo with M Letter */}
-        <div className="lg:col-span-6 flex flex-col items-center justify-center relative py-8">
-          <div className="relative group">
-            {/* Giant Iconic TV Frame */}
-            <div className={`w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96 border-8 ${themeStyle.border} ${isDark ? 'bg-zinc-900' : 'bg-zinc-100'} flex items-center justify-center relative overflow-hidden p-6`}>
-              <div className="relative flex items-center justify-center group-hover:scale-105 transition-transform">
-                <TvLogo size="giant" />
-              </div>
-
-              {/* Decorative Corner Accents */}
-              <div className="absolute top-2 left-2 bg-black text-white dark:bg-white dark:text-black px-2 py-0.5 text-[10px] font-bold">
-                EST. 1990
-              </div>
-              <div className="absolute bottom-2 right-2 bg-[#FF0080] text-white px-2 py-0.5 text-[10px] font-bold">
-                PG-3+ SAFE
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-8 text-center space-y-2">
-            <span className="text-xs font-bold tracking-[0.4em] opacity-60 uppercase block">
-              CARTOON NETWORK TALENT NETWORK
-            </span>
-            <span className="font-bebas text-3xl sm:text-4xl tracking-tight text-[#00FF7F]">
-              JOHNNY BRAVO // POWERPUFF // DEXTER // KND
+      {/* Clean 3-Zone Top Bar */}
+      <header
+        className={`border-b-[3px] border-[#0D0D12] dark:border-white/25 ${themeStyle.bg}`}
+      >
+        <div className="max-w-7xl mx-auto h-16 px-6 lg:px-10 flex items-center justify-between gap-8">
+          <div className="flex items-center gap-3 whitespace-nowrap shrink-0">
+            <TvLogo size="md" />
+            <span className="font-bebas text-3xl tracking-tight leading-none">
+              MY TV <span className="text-[#C800C8] dark:text-[#FF4DFF]">STAR</span>
             </span>
           </div>
-        </div>
 
-        {/* Right Column: X Landing Text & Sign Up Actions */}
-        <div className="lg:col-span-6 flex flex-col justify-center space-y-8">
-          {/* Headline */}
-          <div className="space-y-4">
-            <h1 className="font-bebas text-7xl sm:text-8xl lg:text-9xl leading-[0.85] tracking-tighter uppercase select-none">
-              HAPPENING <span className="text-[#FF0080]">NOW</span>
-            </h1>
-            <h2 className="font-bebas text-4xl sm:text-5xl lg:text-6xl tracking-tight uppercase opacity-90">
-              JOIN THE GLOBAL TALENT NETWORK TODAY.
-            </h2>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="max-w-md w-full space-y-4 pt-2">
-            {/* Primary Action Button */}
+          <nav className="hidden md:flex items-center gap-6 text-sm font-bold whitespace-nowrap">
             <button
+              type="button"
               onClick={onEnterRoster}
-              className={`w-full py-5 px-8 font-bebas text-4xl tracking-wide border-4 ${themeStyle.border} ${themeStyle.accent} hover:bg-[#FF0080] hover:text-white transition-all flex items-center justify-between group`}
+              className="hover:text-[#C800C8] dark:hover:text-[#FF4DFF] transition-colors whitespace-nowrap shrink-0"
             >
-              <span>ENTER TALENT HUB</span>
-              <ArrowRight className="w-8 h-8 group-hover:translate-x-2 transition-transform" />
+              Talent Hub
             </button>
-
-            {/* Secondary Action Button */}
             <button
+              type="button"
               onClick={onOpenNewStarCustomizer}
-              className="w-full py-4 px-8 font-bebas text-3xl tracking-wide border-4 border-black bg-[#FF0080] text-white hover:bg-black transition-all flex items-center justify-between"
+              className="hover:text-[#2652FF] dark:hover:text-[#5278FF] transition-colors whitespace-nowrap shrink-0"
             >
-              <span className="flex items-center gap-3">
-                <PlusCircle className="w-7 h-7" />
-                CREATE NEW STAR
-              </span>
-              <Sparkles className="w-6 h-6 animate-pulse" />
+              Character Studio
             </button>
-
-            {/* Terms Disclaimer */}
-            <p className="text-[11px] leading-relaxed font-bold opacity-60 uppercase tracking-tight pt-1">
-              By joining, you agree to the Terms of Service and Privacy Policy, including $5.00/10min session payouts, AI teleprompter features, and PG-3+ Parental Control guidelines.
-            </p>
-          </div>
-
-          {/* Already Have An Account / Sign In */}
-          <div className="max-w-md w-full space-y-4 pt-6 border-t-4 border-current">
-            <h3 className="font-bebas text-3xl uppercase tracking-tight">ALREADY A PRODUCER?</h3>
             <button
+              type="button"
               onClick={onLoginProducer}
-              className={`w-full py-4 px-8 font-bebas text-3xl tracking-wide border-4 ${themeStyle.border} bg-transparent hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-all flex items-center justify-center gap-3`}
+              className="hover:text-[#008A52] dark:hover:text-[#00FF99] transition-colors whitespace-nowrap shrink-0"
             >
-              <User className="w-6 h-6" />
-              SIGN IN WITH PRODUCER ID
+              Producer Sign In
             </button>
+            <a
+              href="https://mytvstar.id"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-xs opacity-70 hover:opacity-100 hover:text-[#C800C8] dark:hover:text-[#FF4DFF] transition-colors whitespace-nowrap shrink-0"
+            >
+              mytvstar.id
+            </a>
+          </nav>
+
+          <button
+            type="button"
+            onClick={onEnterRoster}
+            className="px-5 py-2 rounded-lg font-bebas text-xl border-2 border-[#0D0D12] bg-[#99FF00] text-[#0D0D12] hover:bg-[#FF00FF] transition-colors whitespace-nowrap shrink-0 cn-shadow-sm cn-press"
+          >
+            Open Hub
+          </button>
+        </div>
+      </header>
+
+      {/* Main Split Hero */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-6 lg:px-12 py-10 lg:py-14 space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-10 lg:gap-14">
+          {/* Left Column: 90s–00s CN Channel Spotlight Card */}
+          <div className="lg:col-span-6 flex flex-col justify-center">
+            <div className="w-full max-w-md mx-auto rounded-2xl border-4 border-[#0D0D12] dark:border-white/30 bg-white dark:bg-[#161220] overflow-hidden cn-shadow">
+              {/* Checkerboard + 5-Color Pentadic Bumper Header */}
+              <div className="h-3 w-full flex border-b-2 border-[#0D0D12]">
+                <div className="w-20 h-full cn-checker-sm border-r-2 border-[#0D0D12]" />
+                <div className="flex-1 h-full townsville-stripe" />
+              </div>
+
+              <div className="p-6 flex flex-col items-center relative">
+                {/* Spotlight Header */}
+                <div className="w-full flex items-center justify-between mb-4 gap-2">
+                  <div className="text-xs font-mono font-bold uppercase tracking-wider opacity-75 truncate">
+                    mytvstar.id · Cast {spotlightIndex + 1}/{Math.max(1, roster.length)}
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handlePrevStar}
+                      className="p-1.5 rounded-md border-2 border-[#0D0D12] dark:border-white/30 hover:bg-[#2652FF] hover:text-white transition-colors cn-press"
+                      aria-label="Previous featured character"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextStar}
+                      className="p-1.5 rounded-md border-2 border-[#0D0D12] dark:border-white/30 hover:bg-[#FF00FF] hover:text-[#0D0D12] transition-colors cn-press"
+                      aria-label="Next featured character"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Proprietary ZEPETO × Cartoon Network Hybrid Character Preview */}
+                {activeSpotlight ? (
+                  <AvatarVisual
+                    profile={activeSpotlight.profile}
+                    size="lg"
+                    framing="full"
+                    className="rounded-xl"
+                  />
+                ) : (
+                  <div className="w-60 h-80 flex items-center justify-center bg-zinc-100 dark:bg-zinc-900 rounded-xl border-2 border-[#0D0D12]">
+                    <TvLogo size="xl" />
+                  </div>
+                )}
+
+                {/* Spotlight Footer Info */}
+                {activeSpotlight && (
+                  <div className="w-full mt-5 pt-4 border-t-2 border-[#0D0D12]/15 dark:border-white/15 flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <h3 className="font-bebas text-3xl leading-none truncate">
+                        {activeSpotlight.profile.name}
+                      </h3>
+                      <p className="text-xs font-mono opacity-70 truncate mt-0.5">
+                        {activeSpotlight.profile.stageTitle} · {activeSpotlight.profile.appearance.avatarStyle}
+                      </p>
+                    </div>
+                    <span className="font-bebas text-2xl text-[#C800C8] dark:text-[#FF4DFF] shrink-0 tabular-nums">
+                      LVL {activeSpotlight.level}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
-          {/* Live Quick Stats Bar */}
-          <div className="grid grid-cols-3 gap-4 pt-4 text-center border-t-2 border-current/20 max-w-md">
-            <div>
-              <span className="font-bebas text-3xl block text-[#FF0080]">100%</span>
-              <span className="text-[9px] font-bold opacity-60 uppercase">CUSTOMIZABLE</span>
+          {/* Right Column: Editorial 90s–00s CN × Modern Streaming Studio Copy */}
+          <div className="lg:col-span-6 flex flex-col justify-center space-y-7">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2.5 text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#B800B8] dark:text-[#FF4DFF]">
+                <Radio className="w-4 h-4 shrink-0" />
+                <span>1990s–2000s Cartoon Studio · mytvstar.id</span>
+              </div>
+              <h1 className="font-bebas text-6xl sm:text-7xl lg:text-8xl leading-[0.88] tracking-tight uppercase [text-wrap:balance]">
+                90s–00s Toon Energy.{' '}
+                <span className="text-[#C800C8] dark:text-[#FF00FF]">Modern Studio Craft.</span>
+              </h1>
+              <p className="text-base sm:text-lg leading-relaxed opacity-85 max-w-xl">
+                Inspired by classic 1990s &amp; 2000s Cartoon Network hits with a crisp modern twist.
+                Design human-proportioned ZEPETO × Cartoon Network hybrid stars across 35 outfits,
+                full body &amp; facial sliders, and live prime-time broadcasts at{' '}
+                <strong className="font-bold">mytvstar.id</strong>.
+              </p>
             </div>
-            <div>
-              <span className="font-bebas text-3xl block text-[#00FF7F]">$5.00</span>
-              <span className="text-[9px] font-bold opacity-60 uppercase">EVERY 10 MINS</span>
+
+            {/* Primary Actions (Pentadic Fuchsia, Chartreuse, Azure, Spring Mint) */}
+            <div className="max-w-md w-full space-y-3.5">
+              <button
+                type="button"
+                onClick={onEnterRoster}
+                className="w-full py-4 px-7 rounded-xl font-bebas text-3xl tracking-wide border-[3px] border-[#0D0D12] bg-[#FF00FF] text-[#0D0D12] hover:bg-[#99FF00] transition-colors flex items-center justify-between group cn-shadow cn-press"
+              >
+                <span>Enter Talent Hub</span>
+                <ArrowRight className="w-7 h-7 group-hover:translate-x-1.5 transition-transform" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenNewStarCustomizer}
+                className="w-full py-4 px-7 rounded-xl font-bebas text-3xl tracking-wide border-[3px] border-[#0D0D12] bg-[#2652FF] text-white hover:bg-[#00FF99] hover:text-[#0D0D12] transition-colors flex items-center justify-between cn-shadow cn-press"
+              >
+                <span className="flex items-center gap-2.5">
+                  <PlusCircle className="w-6 h-6" />
+                  <span>Create New Star</span>
+                </span>
+                <span className="font-mono text-xs font-bold uppercase">All Colors</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onLoginProducer}
+                className="w-full py-3.5 px-7 rounded-xl font-bebas text-2xl tracking-wide border-[3px] border-[#0D0D12] dark:border-white/40 bg-white dark:bg-[#161220] hover:bg-[#FF3300] hover:text-white transition-colors flex items-center justify-center gap-2.5 cn-press"
+              >
+                <User className="w-5 h-5" />
+                <span>Sign In With Producer ID</span>
+              </button>
             </div>
-            <div>
-              <span className="font-bebas text-3xl block text-amber-500">90s/00s</span>
-              <span className="text-[9px] font-bold opacity-60 uppercase">CN CLASSICS</span>
+
+            {/* 3-Column Metrics Strip */}
+            <div className="grid grid-cols-3 gap-4 pt-5 border-t-2 border-[#0D0D12]/20 dark:border-white/20 max-w-md tabular-nums">
+              <div>
+                <span className="font-bebas text-3xl block text-[#C800C8] dark:text-[#FF4DFF]">35+</span>
+                <span className="text-[11px] font-bold opacity-65">Apparel Silhouettes</span>
+              </div>
+              <div>
+                <span className="font-bebas text-3xl block text-[#008A52] dark:text-[#00FF99]">$5.00</span>
+                <span className="text-[11px] font-bold opacity-65">Per 10 Min Live</span>
+              </div>
+              <div>
+                <span className="font-bebas text-3xl block text-[#2652FF] dark:text-[#5278FF]">${gameState.money.toFixed(0)}</span>
+                <span className="text-[11px] font-bold opacity-65">Studio Treasury</span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* X Footer Links Bar */}
-      <footer className="border-t-4 border-current py-6 px-6 text-center text-[10px] font-bold uppercase tracking-widest opacity-60">
-        <div className="max-w-7xl mx-auto flex flex-wrap justify-center gap-x-6 gap-y-2">
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">About</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Download App</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Help Center</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Terms of Service</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Privacy Policy</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Cookie Policy</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Accessibility</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Ads Info</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Blog</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Careers</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Brand Resources</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Advertising</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Marketing</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">TV Star for Business</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Developers</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Directory</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onEnterRoster(); }} className="hover:underline">Settings</a>
-          <span>© 2026 MY TV STAR, INC.</span>
+        {/* 1990s–2000s Cartoon Network Broadcast Programming Blocks Strip */}
+        <section className="pt-4 border-t-[3px] border-[#0D0D12]/15 dark:border-white/15">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+            <div>
+              <p className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#2652FF] dark:text-[#5278FF]">
+                Broadcast Lineup · Channel Guide
+              </p>
+              <h2 className="font-bebas text-4xl tracking-tight leading-none mt-1">
+                90s &amp; 2000s Studio Inspirations
+              </h2>
+            </div>
+            <span className="text-xs font-mono opacity-65">
+              Click any block to preview its star on stage
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {CN_CHANNEL_BLOCKS.map((block) => (
+              <button
+                key={block.show}
+                type="button"
+                onClick={() => {
+                  if (roster.length > 0) {
+                    setSpotlightIndex(block.spotlightIdx % roster.length);
+                  }
+                }}
+                className="text-left rounded-xl border-[3px] border-[#0D0D12] dark:border-white/30 bg-white dark:bg-[#161220] overflow-hidden hover:-translate-y-1 transition-transform cn-shadow-sm group"
+              >
+                <div
+                  className="px-4 py-2 border-b-2 border-[#0D0D12] flex items-center justify-between text-[11px] font-mono font-bold uppercase"
+                  style={{
+                    backgroundColor: block.accent,
+                    color: block.textDark ? '#0D0D12' : '#FFFFFF',
+                  }}
+                >
+                  <span className="truncate">{block.era}</span>
+                  <Tv className="w-3.5 h-3.5 shrink-0" />
+                </div>
+                <div className="p-4 space-y-1.5">
+                  <div className="font-bebas text-2xl leading-none group-hover:text-[#C800C8] dark:group-hover:text-[#FF4DFF] transition-colors flex items-center justify-between">
+                    <span>{block.show}</span>
+                    <Sparkles className="w-4 h-4 opacity-50 shrink-0" />
+                  </div>
+                  <p className="text-xs opacity-75 leading-relaxed">{block.desc}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      {/* Clean Footer */}
+      <footer className="border-t-[3px] border-[#0D0D12] dark:border-white/20 py-5 px-6 text-xs font-medium opacity-75">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="font-mono font-bold">mytvstar.id</span>
+            <span aria-hidden="true">·</span>
+            <span>© 2026 My TV Star Network</span>
+          </div>
+          <div className="flex flex-wrap gap-6">
+            <button type="button" onClick={onEnterRoster} className="hover:underline">
+              Talent Hub
+            </button>
+            <button type="button" onClick={onOpenNewStarCustomizer} className="hover:underline">
+              Character Studio
+            </button>
+            <button type="button" onClick={onLoginProducer} className="hover:underline">
+              Producer Access
+            </button>
+          </div>
         </div>
       </footer>
     </div>

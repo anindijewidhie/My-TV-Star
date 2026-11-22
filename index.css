@@ -1,1 +1,11 @@
-/* Global Styles for My TV Star */
+/* Global Styles for My TV Star (mytvstar.id) — Fuchsia Pentadic Color System */
+
+.cn-surface-light {
+  background-color: #FAF8FA;
+  color: #0D0D12;
+}
+
+.cn-surface-dark {
+  background-color: #0C0A12;
+  color: #F6F2F8;
+}

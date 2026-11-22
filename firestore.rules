@@ -1,0 +1,347 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Phase 4 Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ================= HELPER PRIMITIVES =================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // ================= ENTITY VALIDATORS =================
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'producerHandle',
+          'money',
+          'theme',
+          'parentalControlUnder18',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'producerHandle',
+          'money',
+          'theme',
+          'parentalControlUnder18',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.producerHandle is string && data.producerHandle.size() >= 1 && data.producerHandle.size() <= 40
+        && data.money is number && data.money >= 0 && data.money <= 100000000
+        && data.theme is string && (data.theme == 'light' || data.theme == 'dark')
+        && data.parentalControlUnder18 is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStarProfileMap(p) {
+      return p is map
+        && p.keys().hasAll(['name', 'stageTitle', 'bio', 'appearance', 'outfit', 'skills', 'contract'])
+        && p.keys().hasOnly(['name', 'stageTitle', 'bio', 'appearance', 'outfit', 'skills', 'contract'])
+        && p.name is string && p.name.size() >= 1 && p.name.size() <= 80
+        && p.stageTitle is string && p.stageTitle.size() >= 1 && p.stageTitle.size() <= 80
+        && p.bio is string && p.bio.size() <= 500
+        && p.appearance is map
+        && p.appearance.keys().hasAll(['gender', 'avatarStyle', 'hairStyle', 'hairColor', 'skinTone', 'eyeColor', 'expression', 'makeupFacialHair', 'height'])
+        && p.appearance.gender is string && p.appearance.gender.size() >= 1 && p.appearance.gender.size() <= 40
+        && p.appearance.avatarStyle is string && p.appearance.avatarStyle == 'ZEPETO × 90s–00s Cartoon Network Hybrid'
+        && p.appearance.hairStyle is string && p.appearance.hairStyle.size() >= 1 && p.appearance.hairStyle.size() <= 80
+        && p.appearance.hairColor is string && p.appearance.hairColor.size() >= 1 && p.appearance.hairColor.size() <= 40
+        && p.appearance.skinTone is string && p.appearance.skinTone.size() >= 1 && p.appearance.skinTone.size() <= 40
+        && p.appearance.eyeColor is string && p.appearance.eyeColor.size() >= 1 && p.appearance.eyeColor.size() <= 40
+        && p.appearance.expression is string && p.appearance.expression.size() >= 1 && p.appearance.expression.size() <= 60
+        && p.appearance.makeupFacialHair is string && p.appearance.makeupFacialHair.size() >= 1 && p.appearance.makeupFacialHair.size() <= 60
+        && p.appearance.height is string && p.appearance.height.size() >= 1 && p.appearance.height.size() <= 20
+        && p.outfit is map
+        && p.outfit.keys().hasAll(['outfit', 'outfitColor', 'eyewear', 'headwear', 'backdropStyle', 'prop', 'badge'])
+        && p.outfit.outfit is string && p.outfit.outfit.size() >= 1 && p.outfit.outfit.size() <= 80
+        && p.outfit.outfitColor is string && p.outfit.outfitColor.size() >= 1 && p.outfit.outfitColor.size() <= 40
+        && p.outfit.eyewear is string && p.outfit.eyewear.size() >= 1 && p.outfit.eyewear.size() <= 60
+        && p.outfit.headwear is string && p.outfit.headwear.size() >= 1 && p.outfit.headwear.size() <= 60
+        && p.outfit.backdropStyle is string && p.outfit.backdropStyle.size() >= 1 && p.outfit.backdropStyle.size() <= 60
+        && p.outfit.prop is string && p.outfit.prop.size() >= 1 && p.outfit.prop.size() <= 60
+        && p.outfit.badge is string && p.outfit.badge.size() >= 1 && p.outfit.badge.size() <= 60
+        && p.skills is map
+        && p.skills.charisma is number && p.skills.charisma >= 0 && p.skills.charisma <= 100
+        && p.skills.humor is number && p.skills.humor >= 0 && p.skills.humor <= 100
+        && p.skills.dramatics is number && p.skills.dramatics >= 0 && p.skills.dramatics <= 100
+        && p.skills.intelligence is number && p.skills.intelligence >= 0 && p.skills.intelligence <= 100
+        && p.skills.musicality is number && p.skills.musicality >= 0 && p.skills.musicality <= 100
+        && p.skills.stunts is number && p.skills.stunts >= 0 && p.skills.stunts <= 100
+        && p.contract is map
+        && p.contract.preferredGenre is string && p.contract.preferredGenre.size() >= 1 && p.contract.preferredGenre.size() <= 80
+        && p.contract.catchphrase is string && p.contract.catchphrase.size() >= 1 && p.contract.catchphrase.size() <= 200
+        && p.contract.perks is list && p.contract.perks.size() <= 20
+        && (p.contract.perks.size() == 0 || p.contract.perks[0] is string);
+    }
+
+    function isValidSharedStar(data, starId) {
+      return data.keys().hasAll([
+          'id',
+          'creatorUid',
+          'creatorName',
+          'isPublic',
+          'playCount',
+          'level',
+          'earnings',
+          'totalBroadcastMinutes',
+          'showsHostedCount',
+          'profile',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'creatorUid',
+          'creatorName',
+          'isPublic',
+          'playCount',
+          'level',
+          'earnings',
+          'totalBroadcastMinutes',
+          'showsHostedCount',
+          'profile',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == starId
+        && isValidId(data.creatorUid)
+        && data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 80
+        && data.isPublic is bool
+        && data.playCount is int && data.playCount >= 0
+        && data.level is int && data.level >= 1 && data.level <= 999
+        && data.earnings is number && data.earnings >= 0
+        && data.totalBroadcastMinutes is int && data.totalBroadcastMinutes >= 0
+        && data.showsHostedCount is int && data.showsHostedCount >= 0
+        && isValidStarProfileMap(data.profile)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBroadcastPost(data, postId) {
+      return data.keys().hasAll([
+          'id',
+          'authorUid',
+          'authorName',
+          'starId',
+          'starName',
+          'text',
+          'isPublic',
+          'likesCount',
+          'repostsCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'authorUid',
+          'authorName',
+          'starId',
+          'starName',
+          'text',
+          'isPublic',
+          'likesCount',
+          'repostsCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == postId
+        && isValidId(data.authorUid)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && isValidId(data.starId)
+        && data.starName is string && data.starName.size() >= 1 && data.starName.size() <= 80
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 400
+        && data.isPublic is bool
+        && data.likesCount is int && data.likesCount >= 0
+        && data.repostsCount is int && data.repostsCount >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ================= COLLECTIONS =================
+
+    // 1. Private User/Producer Profiles
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isVerified()
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isVerified()
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'producerHandle',
+          'money',
+          'theme',
+          'parentalControlUnder18',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // 2. Shared Playable Characters (Unlimited creations, playable by all players)
+    match /sharedStars/{starId} {
+      allow get: if isValidId(starId) && (
+        existing().isPublic == true ||
+        (isSignedIn() && existing().creatorUid == request.auth.uid)
+      );
+      allow list: if existing().isPublic == true ||
+        (isSignedIn() && existing().creatorUid == request.auth.uid);
+
+      allow create: if isValidId(starId)
+        && isVerified()
+        && isValidSharedStar(incoming(), starId)
+        && incoming().creatorUid == request.auth.uid
+        && incoming().playCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(starId)
+        && isVerified()
+        && isValidSharedStar(incoming(), starId)
+        && incoming().id == existing().id
+        && incoming().creatorUid == existing().creatorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action A: Creator edits character design, visibility, or stats
+          (
+            existing().creatorUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'creatorName',
+              'isPublic',
+              'playCount',
+              'level',
+              'earnings',
+              'totalBroadcastMinutes',
+              'showsHostedCount',
+              'profile',
+              'updatedAt'
+            ])
+          )
+          ||
+          // Action B: Another player plays this public character in StudioView
+          (
+            existing().isPublic == true
+            && incoming().profile == existing().profile
+            && incoming().isPublic == existing().isPublic
+            && incoming().playCount >= existing().playCount
+            && incoming().playCount <= existing().playCount + 1
+            && incoming().totalBroadcastMinutes >= existing().totalBroadcastMinutes
+            && incoming().totalBroadcastMinutes <= existing().totalBroadcastMinutes + 60
+            && incoming().earnings >= existing().earnings
+            && incoming().earnings <= existing().earnings + 500
+            && incoming().showsHostedCount >= existing().showsHostedCount
+            && incoming().showsHostedCount <= existing().showsHostedCount + 1
+            && incoming().level >= existing().level
+            && incoming().level <= existing().level + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'playCount',
+              'totalBroadcastMinutes',
+              'earnings',
+              'showsHostedCount',
+              'level',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(starId)
+        && isVerified()
+        && existing().creatorUid == request.auth.uid;
+    }
+
+    // 3. Shared Broadcast Feed Posts
+    match /broadcastPosts/{postId} {
+      allow get: if isValidId(postId) && (
+        existing().isPublic == true ||
+        (isSignedIn() && existing().authorUid == request.auth.uid)
+      );
+      allow list: if existing().isPublic == true ||
+        (isSignedIn() && existing().authorUid == request.auth.uid);
+
+      allow create: if isValidId(postId)
+        && isVerified()
+        && isValidBroadcastPost(incoming(), postId)
+        && incoming().authorUid == request.auth.uid
+        && incoming().likesCount == 0
+        && incoming().repostsCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/sharedStars/$(incoming().starId));
+
+      allow update: if isValidId(postId)
+        && isVerified()
+        && isValidBroadcastPost(incoming(), postId)
+        && incoming().id == existing().id
+        && incoming().authorUid == existing().authorUid
+        && incoming().starId == existing().starId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action A: Author edits text or visibility
+          (
+            existing().authorUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'isPublic', 'updatedAt'])
+          )
+          ||
+          // Action B: Any verified player likes or reposts a public post
+          (
+            existing().isPublic == true
+            && incoming().text == existing().text
+            && incoming().likesCount >= existing().likesCount
+            && incoming().likesCount <= existing().likesCount + 1
+            && incoming().repostsCount >= existing().repostsCount
+            && incoming().repostsCount <= existing().repostsCount + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'repostsCount', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(postId)
+        && isVerified()
+        && existing().authorUid == request.auth.uid;
+    }
+  }
+}

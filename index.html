@@ -3,35 +3,139 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My TV Star - Global Talent Network</title>
+    <title>My TV Star — mytvstar.id | 1990s–2000s Cartoon Network Inspired Studio Game</title>
+    <meta name="description" content="Play My TV Star at mytvstar.id — Create custom ZEPETO × Cartoon Network hybrid stars inspired by 1990s and 2000s animation, customize every body and facial proportion, host live TV shows, and earn $5 every 10 minutes.">
+    <meta property="og:title" content="My TV Star — mytvstar.id">
+    <meta property="og:description" content="1990s–2000s Cartoon Network inspired TV studio simulator with modern ZEPETO × CN hybrid character design, full metric sizing, all-color makeup, and 35 apparel styles.">
+    <meta property="og:url" content="https://mytvstar.id">
+    <meta property="og:type" content="website">
+    <link rel="canonical" href="https://mytvstar.id">
+    <script>
+      window.tailwind = window.tailwind || {};
+      window.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              bebas: ['"Bebas Neue"', 'cursive'],
+              sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+            }
+          }
+        }
+      };
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --magenta: #FF0080;
-            --yellow: #FFFF00;
-            --green: #00FF7F;
-            --bg-light: #ffffff;
-            --bg-dark: #000000;
+            --pentad-fuchsia: #FF00FF;
+            --pentad-fuchsia-deep: #C400C4;
+            --pentad-vermilion: #FF3300;
+            --pentad-chartreuse: #99FF00;
+            --pentad-spring: #00FF99;
+            --pentad-azure: #2652FF;
+            --ink-black: #0D0D12;
+            --cn-paper: #FAF8FA;
+            --cn-night: #0C0A12;
         }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             margin: 0;
             overflow-x: hidden;
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        .font-bebas { font-family: 'Bebas Neue', cursive; }
+        .font-bebas { font-family: 'Bebas Neue', cursive; letter-spacing: 0.025em; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
-        
-        /* Bold Minimalism - Strict Flat Design */
-        * {
-            box-shadow: none !important;
-            text-shadow: none !important;
-            border-radius: 0 !important;
+        .font-sans { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        /* Crisp 90s–2000s Cartoon Network neo-ink shadows in Fuchsia Pentadic harmony */
+        .cn-shadow {
+            box-shadow: 5px 5px 0px #0D0D12;
+            transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .dark .cn-shadow {
+            box-shadow: 5px 5px 0px #FF00FF;
+        }
+        .cn-shadow-sm {
+            box-shadow: 3px 3px 0px #0D0D12;
+            transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .dark .cn-shadow-sm {
+            box-shadow: 3px 3px 0px #00FF99;
+        }
+        .cn-shadow-gold {
+            box-shadow: 5px 5px 0px #99FF00;
+        }
+        .cn-press:active {
+            transform: translate(2px, 2px);
+        }
+
+        /* Classic 1992–2004 Cartoon Network Checkerboard Motif */
+        .cn-checker {
+            background-color: #FFFFFF;
+            background-image:
+                linear-gradient(45deg, #0D0D12 25%, transparent 25%),
+                linear-gradient(-45deg, #0D0D12 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #0D0D12 75%),
+                linear-gradient(-45deg, transparent 75%, #0D0D12 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+        }
+        .cn-checker-sm {
+            background-color: #FFFFFF;
+            background-image:
+                linear-gradient(45deg, #0D0D12 25%, transparent 25%),
+                linear-gradient(-45deg, #0D0D12 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #0D0D12 75%),
+                linear-gradient(-45deg, transparent 75%, #0D0D12 75%);
+            background-size: 10px 10px;
+            background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+        }
+        .dark .cn-checker-sm {
+            background-color: #1F182C;
+            background-image:
+                linear-gradient(45deg, #0D0D12 25%, transparent 25%),
+                linear-gradient(-45deg, #0D0D12 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #0D0D12 75%),
+                linear-gradient(-45deg, transparent 75%, #0D0D12 75%);
+        }
+
+        /* 5-Color Pentadic Ribbon from Fuchsia (300°, 12°, 84°, 156°, 228°) */
+        .townsville-stripe {
+            background: linear-gradient(
+                90deg,
+                #FF00FF 0%, #FF00FF 20%,
+                #FF3300 20%, #FF3300 40%,
+                #99FF00 40%, #99FF00 60%,
+                #00FF99 60%, #00FF99 80%,
+                #2652FF 80%, #2652FF 100%
+            );
+        }
+
+        /* 90s/00s Broadcast Comic Halftone Canvas */
+        .halftone-bg {
+            background-image: radial-gradient(rgba(13, 13, 18, 0.065) 1.35px, transparent 1.35px);
+            background-size: 18px 18px;
+        }
+        .dark .halftone-bg {
+            background-image: radial-gradient(rgba(255, 0, 255, 0.08) 1.35px, transparent 1.35px);
+            background-size: 18px 18px;
+        }
+
+        /* Subtle Modern Broadcast Monitor Scanline Overlay */
+        .cn-crt-scan {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0.03) 0px,
+                rgba(255, 255, 255, 0.03) 1px,
+                transparent 1px,
+                transparent 4px
+            );
         }
 
         .custom-scrollbar::-webkit-scrollbar {
@@ -44,43 +148,33 @@
             background: #111;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #000;
+            background: #0D0D12;
         }
         .dark .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #fff;
+            background: #FF00FF;
         }
-        
+
         @keyframes marquee {
             0% { transform: translateX(0); }
             100% { transform: translateX(-50%); }
         }
         .animate-marquee {
-            animation: marquee 30s linear infinite;
+            animation: marquee 32s linear infinite;
         }
 
-        .btn-bold {
-            transition: transform 0.1s ease;
-        }
-        .btn-bold:active {
-            transform: scale(0.97);
+        @media (prefers-reduced-motion: reduce) {
+            .animate-marquee, .animate-bounce, .animate-pulse, .animate-spin {
+                animation: none !important;
+            }
+            .cn-shadow, .cn-shadow-sm {
+                transition: none !important;
+            }
         }
     </style>
-<script type="importmap">
-{
-  "imports": {
-    "@google/genai": "https://esm.sh/@google/genai@^1.35.0",
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "react": "https://esm.sh/react@^19.2.3",
-    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/"
-  }
-}
-</script>
 <link rel="stylesheet" href="/index.css">
 </head>
-<body class="select-none overflow-x-hidden transition-colors duration-200">
+<body class="overflow-x-hidden transition-colors duration-200">
     <div id="root"></div>
-    <script type="module" src="index.tsx"></script>
-<script type="module" src="/index.tsx"></script>
+    <script type="module" src="/index.tsx"></script>
 </body>
 </html>
