@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My TV Star — mytvstar.id | 1990s–2000s Cartoon Network Inspired Studio Game</title>
-    <meta name="description" content="Play My TV Star at mytvstar.id — Create custom ZEPETO × Cartoon Network hybrid stars inspired by 1990s and 2000s animation, customize every body and facial proportion, host live TV shows, and earn $5 every 10 minutes.">
-    <meta property="og:title" content="My TV Star — mytvstar.id">
-    <meta property="og:description" content="1990s–2000s Cartoon Network inspired TV studio simulator with modern ZEPETO × CN hybrid character design, full metric sizing, all-color makeup, and 35 apparel styles.">
+    <title>My TV Star — mytvstar.id | Sister Game of My Party World</title>
+    <meta name="description" content="Play My TV Star at mytvstar.id — The online social broadcast MMORPG and sister game of My Party World. Create custom characters across 519 human phenotypes with full-spectrum color selection, host live TV shows, and earn rewards.">
+    <meta property="og:title" content="My TV Star — Sister Game of My Party World">
+    <meta property="og:description" content="Online social broadcast MMORPG and sister game of My Party World featuring 519 human phenotypes, PhenoPicky-inspired studio proportions, full-spectrum color customization, and live community stages.">
     <meta property="og:url" content="https://mytvstar.id">
     <meta property="og:type" content="website">
     <link rel="canonical" href="https://mytvstar.id">
@@ -17,7 +17,8 @@
         theme: {
           extend: {
             fontFamily: {
-              bebas: ['"Bebas Neue"', 'cursive'],
+              brand: ['"Fredoka"', '"Plus Jakarta Sans"', 'sans-serif'],
+              bebas: ['"Fredoka"', '"Plus Jakarta Sans"', 'sans-serif'],
               sans: ['"Plus Jakarta Sans"', 'sans-serif'],
               mono: ['"JetBrains Mono"', 'monospace'],
             }
@@ -28,18 +29,18 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --pentad-fuchsia: #FF00FF;
-            --pentad-fuchsia-deep: #C400C4;
-            --pentad-vermilion: #FF3300;
-            --pentad-chartreuse: #99FF00;
-            --pentad-spring: #00FF99;
-            --pentad-azure: #2652FF;
+            --square-fuchsia: #FF00FF;
+            --square-fuchsia-deep: #B800B8;
+            --square-tangerine: #FF8000;
+            --square-emerald: #00E038;
+            --square-cerulean: #0080FF;
+            --square-cerulean-deep: #0068D6;
             --ink-black: #0D0D12;
-            --cn-paper: #FAF8FA;
-            --cn-night: #0C0A12;
+            --studio-paper: #F8F7FA;
+            --studio-night: #0B0912;
         }
 
         body {
@@ -49,33 +50,61 @@
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        .font-bebas { font-family: 'Bebas Neue', cursive; letter-spacing: 0.025em; }
+        /* Shared Sister-Game Franchise Display Font (My Party World & My TV Star) */
+        .font-brand,
+        .font-bebas {
+            font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+        }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
         .font-sans { font-family: 'Plus Jakarta Sans', sans-serif; }
 
-        /* Crisp 90s–2000s Cartoon Network neo-ink shadows in Fuchsia Pentadic harmony */
+        /* Crisp 3D glossy game button highlight */
+        .mmorpg-btn {
+            box-shadow: 0 4px 0 rgba(13, 13, 18, 0.28), 0 10px 20px -8px rgba(13, 13, 18, 0.35);
+            transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.14s ease;
+        }
+        .mmorpg-btn:hover {
+            transform: translateY(-1px);
+        }
+        .mmorpg-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(13, 13, 18, 0.28);
+        }
+        .zepeto-card {
+            box-shadow: 0 8px 24px -10px rgba(13, 13, 18, 0.09), 0 1px 3px rgba(0, 128, 255, 0.04);
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .dark .zepeto-card {
+            box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 0, 255, 0.1);
+        }
+        .zepeto-glass {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
         .cn-shadow {
-            box-shadow: 5px 5px 0px #0D0D12;
+            box-shadow: 3px 3px 0px #0D0D12;
             transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .dark .cn-shadow {
-            box-shadow: 5px 5px 0px #FF00FF;
+            box-shadow: 3px 3px 0px #FF00FF;
         }
         .cn-shadow-sm {
-            box-shadow: 3px 3px 0px #0D0D12;
+            box-shadow: 2px 2px 0px #0D0D12;
             transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .dark .cn-shadow-sm {
-            box-shadow: 3px 3px 0px #00FF99;
+            box-shadow: 2px 2px 0px #0080FF;
         }
         .cn-shadow-gold {
-            box-shadow: 5px 5px 0px #99FF00;
+            box-shadow: 0 18px 45px -15px rgba(255, 128, 0, 0.22);
         }
         .cn-press:active {
-            transform: translate(2px, 2px);
+            transform: scale(0.98);
         }
 
-        /* Classic 1992–2004 Cartoon Network Checkerboard Motif */
+        /* Compact 25% Cartoon Network Checkerboard Accent */
         .cn-checker {
             background-color: #FFFFFF;
             background-image:
@@ -97,7 +126,7 @@
             background-position: 0 0, 0 5px, 5px -5px, -5px 0;
         }
         .dark .cn-checker-sm {
-            background-color: #1F182C;
+            background-color: #1A1626;
             background-image:
                 linear-gradient(45deg, #0D0D12 25%, transparent 25%),
                 linear-gradient(-45deg, #0D0D12 25%, transparent 25%),
@@ -105,53 +134,58 @@
                 linear-gradient(-45deg, transparent 75%, #0D0D12 75%);
         }
 
-        /* 5-Color Pentadic Ribbon from Fuchsia (300°, 12°, 84°, 156°, 228°) */
+        /* 4-Color Square Color Theory Ribbon (300° Fuchsia · 30° Tangerine · 120° Emerald · 210° Cerulean) */
         .townsville-stripe {
             background: linear-gradient(
                 90deg,
-                #FF00FF 0%, #FF00FF 20%,
-                #FF3300 20%, #FF3300 40%,
-                #99FF00 40%, #99FF00 60%,
-                #00FF99 60%, #00FF99 80%,
-                #2652FF 80%, #2652FF 100%
+                #FF00FF 0%, #FF00FF 25%,
+                #FF8000 25%, #FF8000 50%,
+                #00E038 50%, #00E038 75%,
+                #0080FF 75%, #0080FF 100%
             );
         }
 
-        /* 90s/00s Broadcast Comic Halftone Canvas */
+        /* Subtle Studio Dot Backdrop */
         .halftone-bg {
-            background-image: radial-gradient(rgba(13, 13, 18, 0.065) 1.35px, transparent 1.35px);
-            background-size: 18px 18px;
+            background-image: radial-gradient(rgba(13, 13, 18, 0.04) 1.15px, transparent 1.15px);
+            background-size: 20px 20px;
         }
         .dark .halftone-bg {
-            background-image: radial-gradient(rgba(255, 0, 255, 0.08) 1.35px, transparent 1.35px);
-            background-size: 18px 18px;
+            background-image: radial-gradient(rgba(255, 0, 255, 0.06) 1.15px, transparent 1.15px);
+            background-size: 20px 20px;
         }
 
-        /* Subtle Modern Broadcast Monitor Scanline Overlay */
+        /* Subtle Broadcast Scanline Overlay */
         .cn-crt-scan {
             background-image: repeating-linear-gradient(
                 to bottom,
-                rgba(255, 255, 255, 0.03) 0px,
-                rgba(255, 255, 255, 0.03) 1px,
+                rgba(255, 255, 255, 0.025) 0px,
+                rgba(255, 255, 255, 0.025) 1px,
                 transparent 1px,
                 transparent 4px
             );
         }
 
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
         .custom-scrollbar::-webkit-scrollbar {
-            width: 8px;
+            width: 6px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
-            background: #f1f1f1;
-        }
-        .dark .custom-scrollbar::-webkit-scrollbar-track {
-            background: #111;
+            background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #0D0D12;
+            background: rgba(13, 13, 18, 0.25);
+            border-radius: 999px;
         }
         .dark .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #FF00FF;
+            background: rgba(255, 0, 255, 0.45);
         }
 
         @keyframes marquee {
@@ -166,7 +200,7 @@
             .animate-marquee, .animate-bounce, .animate-pulse, .animate-spin {
                 animation: none !important;
             }
-            .cn-shadow, .cn-shadow-sm {
+            .cn-shadow, .cn-shadow-sm, .zepeto-card {
                 transition: none !important;
             }
         }

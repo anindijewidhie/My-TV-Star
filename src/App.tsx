@@ -1,6 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { View, GameState, CharacterProfile, StarProfile, BroadcastPostRecord } from './types';
+import {
+  View,
+  GameState,
+  CharacterProfile,
+  StarProfile,
+  BroadcastPostRecord,
+  CustomPlaceRecord,
+} from './types';
 import { getRandomStarFallback } from './services/aiService';
 import { PROPRIETARY_AVATAR_STYLE } from './data/characterOptions';
 import { auth, signInWithGoogle, signOutUser } from './firebase';
@@ -17,20 +24,42 @@ import {
   updateOwnSharedStar,
   updateUserProducerState,
 } from './services/sharedCharactersService';
+import {
+  createSharedPlace,
+  deleteSharedPlace,
+  recordPublicPlaceVisit,
+  subscribePublicSharedPlaces,
+  subscribeUserPlaces,
+  updateOwnSharedPlace,
+} from './services/sharedPlacesService';
+import {
+  WORLD_PLACES,
+  WorldPlace,
+  createBlankCustomPlace,
+  customPlaceRecordToWorldPlace,
+} from './data/worldPlaces';
 import { Navbar } from './components/Navbar';
 import { Ticker } from './components/Ticker';
 import { CharacterCustomizer } from './components/CharacterCustomizer';
+import { PlaceCreatorView } from './components/PlaceCreatorView';
 import { StudioView } from './components/StudioView';
 import { DonationView } from './components/DonationView';
-import { XHomeLanding } from './components/XHomeLanding';
+import { XHomeLanding, WorldEraFilter } from './components/XHomeLanding';
 import { XFeedView } from './components/XFeedView';
-import { CheckCircle2, LogIn } from 'lucide-react';
+import { TvLogo } from './components/TvLogo';
+import { FourColorBar } from './components/FourColorBar';
+import { CheckCircle2, LogIn, ArrowLeft } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [currentView, setCurrentView] = useState<View>(() => {
-    const isLoggedIn = localStorage.getItem('myTVStar_isLoggedIn') === 'true';
-    return isLoggedIn ? 'roster' : 'home';
-  });
+  const [currentView, setCurrentView] = useState<View>('home');
+  const [previousView, setPreviousView] = useState<View>('home');
+  const [worldEraFilter, setWorldEraFilter] = useState<WorldEraFilter>('all');
+  const [rosterMountKey, setRosterMountKey] = useState(0);
+
+  const navigateTo = (nextView: View) => {
+    setPreviousView((prev) => (currentView !== nextView ? currentView : prev));
+    setCurrentView(nextView);
+  };
 
   const [gameState, setGameState] = useState<GameState>(() => {
     const saved = localStorage.getItem('myTVStar_state');
@@ -92,7 +121,7 @@ export const App: React.FC = () => {
           height: '190 cm'
         },
         outfit: {
-          outfit: 'Johnny Bravo Black Tee & Jeans',
+          outfit: 'Fitted Black Tee & Straight Denim',
           outfitColor: 'Johnny Black & Blue',
           eyewear: 'Johnny Bravo Cool Sunglasses',
           headwear: 'None',
@@ -151,7 +180,7 @@ export const App: React.FC = () => {
           skinTone: 'Townsville Peach',
           skinToneCode: '02 - 05',
           skinUndertone: 'Neutral Cool',
-          eyeShape: 'Powerpuff Giant Round',
+          eyeShape: 'Wide-Set Round',
           eyelidType: 'Double Eyelid',
           eyeColor: 'Powerpuff Giant Pink Eyes',
           noseShape: 'Button / Petite',
@@ -161,11 +190,11 @@ export const App: React.FC = () => {
           makeupFacialHair: 'Townsville Hero Rosy Blush',
           makeupColor: '#FF5C8D',
           makeupSecondaryColor: '#FF1E8A',
-          heightCm: 140,
-          height: '140 cm'
+          heightCm: 158,
+          height: '158 cm'
         },
         outfit: {
-          outfit: 'Powerpuff Heroic Dress',
+          outfit: 'Pleated Mini Skirt & Preppy Knit Vest',
           outfitColor: 'Townsville Blossom Pink',
           eyewear: 'None',
           headwear: 'Blossom Giant Red Hair Bow',
@@ -236,7 +265,7 @@ export const App: React.FC = () => {
           height: '130 cm'
         },
         outfit: {
-          outfit: 'Dexter White Lab Coat & Purple Gloves',
+          outfit: 'Research Lab Coat & Dress Slacks',
           outfitColor: 'Dexter Lab White & Violet',
           eyewear: 'Dexter Thick Lab Glasses',
           headwear: 'None',
@@ -309,7 +338,7 @@ export const App: React.FC = () => {
           height: '180 cm'
         },
         outfit: {
-          outfit: 'Haute Couture Runway Gown',
+          outfit: 'Haute Couture Satin Evening Gown',
           outfitColor: 'Royal Gold',
           eyewear: 'None',
           headwear: 'Diamond Crown',
@@ -383,7 +412,7 @@ export const App: React.FC = () => {
           height: '170 cm'
         },
         outfit: {
-          outfit: 'Sparkling K-Pop Idol Stage Look',
+          outfit: 'K-Pop Stage Crop Jacket & Cargo Skirt',
           outfitColor: 'Cyber Teal',
           eyewear: 'None',
           headwear: 'Newsroom Headset',
@@ -454,7 +483,7 @@ export const App: React.FC = () => {
           height: '180 cm'
         },
         outfit: {
-          outfit: 'Biker Leather Jacket',
+          outfit: 'Biker Leather Jacket & Slim Jeans',
           outfitColor: 'Deep Crimson',
           eyewear: 'Designer Aviators',
           headwear: 'None',
@@ -532,7 +561,7 @@ export const App: React.FC = () => {
           height: '170 cm'
         },
         outfit: {
-          outfit: 'Hybrid ZEPETO-CN Broadcast Suit',
+          outfit: 'Executive Broadcast Anchor Suit',
           outfitColor: '#FF1E8A',
           outfitAccentColor: '#FFD400',
           eyewear: 'None',
@@ -585,14 +614,20 @@ export const App: React.FC = () => {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [publicCloudStars, setPublicCloudStars] = useState<CharacterProfile[]>([]);
   const [userCloudStars, setUserCloudStars] = useState<CharacterProfile[]>([]);
+  const [publicCloudPlaces, setPublicCloudPlaces] = useState<CustomPlaceRecord[]>([]);
+  const [userCloudPlaces, setUserCloudPlaces] = useState<CustomPlaceRecord[]>([]);
   const [cloudPosts, setCloudPosts] = useState<BroadcastPostRecord[]>([]);
 
   const [activeStar, setActiveStar] = useState<CharacterProfile | null>(null);
+  const [activeWorldPlaceId, setActiveWorldPlaceId] = useState<string>('global-plaza');
   const [editingStar, setEditingStar] = useState<CharacterProfile | null>(null);
   const [isCreatingNewStar, setIsCreatingNewStar] = useState(false);
   const [isRemixingStar, setIsRemixingStar] = useState(false);
   const [remixSourceCreator, setRemixSourceCreator] = useState<string | undefined>(undefined);
   const [isSavingStar, setIsSavingStar] = useState(false);
+  const [editingPlace, setEditingPlace] = useState<CustomPlaceRecord | null>(null);
+  const [isCreatingNewPlace, setIsCreatingNewPlace] = useState(false);
+  const [isSavingPlace, setIsSavingPlace] = useState(false);
   const [sessionTime, setSessionTime] = useState(0);
   const [showPayoutToast, setShowPayoutToast] = useState(false);
   const [payoutMessage, setPayoutMessage] = useState('');
@@ -621,27 +656,34 @@ export const App: React.FC = () => {
         }
       } else {
         setUserCloudStars([]);
+        setUserCloudPlaces([]);
       }
     });
     return () => unsub();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Subscribe to all players' public shared characters and public broadcast feed
+  // Subscribe to all players' public shared characters, places, and public broadcast feed
   useEffect(() => {
     const unsubPublicStars = subscribePublicSharedStars(setPublicCloudStars);
+    const unsubPublicPlaces = subscribePublicSharedPlaces(setPublicCloudPlaces);
     const unsubPublicPosts = subscribePublicBroadcastPosts(setCloudPosts);
     return () => {
       unsubPublicStars();
+      unsubPublicPlaces();
       unsubPublicPosts();
     };
   }, []);
 
-  // Subscribe to current user's own shared & private characters
+  // Subscribe to current user's own shared & private characters and places
   useEffect(() => {
     if (!firebaseUser) return;
-    const unsubOwn = subscribeUserStars(firebaseUser.uid, setUserCloudStars);
-    return () => unsubOwn();
+    const unsubOwnStars = subscribeUserStars(firebaseUser.uid, setUserCloudStars);
+    const unsubOwnPlaces = subscribeUserPlaces(firebaseUser.uid, setUserCloudPlaces);
+    return () => {
+      unsubOwnStars();
+      unsubOwnPlaces();
+    };
   }, [firebaseUser]);
 
   // Persist local preferences & sync <html> dark class
@@ -649,6 +691,22 @@ export const App: React.FC = () => {
     localStorage.setItem('myTVStar_state', JSON.stringify(gameState));
     document.documentElement.classList.toggle('dark', gameState.theme === 'dark');
   }, [gameState]);
+
+  // Always reset scroll position cleanly on every page replacement
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [currentView]);
+
+  // Guard against empty editingStar / editingPlace / activeStar routes so users never get stuck
+  useEffect(() => {
+    if (currentView === 'customizer' && !editingStar) {
+      setCurrentView('roster');
+    } else if (currentView === 'placeCreator' && !editingPlace) {
+      setCurrentView('roster');
+    } else if (currentView === 'studio' && !activeStar) {
+      setCurrentView('roster');
+    }
+  }, [currentView, editingStar, editingPlace, activeStar]);
 
   // Sync user settings/theme changes to Firestore when signed in
   useEffect(() => {
@@ -675,6 +733,22 @@ export const App: React.FC = () => {
     }
     return Array.from(map.values());
   }, [userCloudStars, publicCloudStars, gameState.roster]);
+
+  // Combined unlimited places: User's cloud places + Public community places + Guest local places + 7 Starter worlds
+  const mergedPlaces = useMemo<WorldPlace[]>(() => {
+    const map = new Map<string, WorldPlace>();
+    for (const p of userCloudPlaces) map.set(p.id, customPlaceRecordToWorldPlace(p));
+    for (const p of publicCloudPlaces) {
+      if (!map.has(p.id)) map.set(p.id, customPlaceRecordToWorldPlace(p));
+    }
+    for (const p of gameState.customPlaces || []) {
+      if (!map.has(p.id)) map.set(p.id, customPlaceRecordToWorldPlace(p));
+    }
+    for (const w of WORLD_PLACES) {
+      if (!map.has(w.id)) map.set(w.id, w);
+    }
+    return Array.from(map.values());
+  }, [userCloudPlaces, publicCloudPlaces, gameState.customPlaces]);
 
   // Session reward payout timer (Every 600s = 10 mins = $5.00 * salary rate)
   useEffect(() => {
@@ -727,10 +801,10 @@ export const App: React.FC = () => {
 
   const isDark = gameState.theme === 'dark';
   const themeStyle = {
-    bg: isDark ? 'bg-[#0C0A12]' : 'bg-[#FAF8FA]',
-    text: isDark ? 'text-[#F6F2F8]' : 'text-[#0D0D12]',
-    border: isDark ? 'border-white/30' : 'border-[#0D0D12]',
-    accent: isDark ? 'bg-[#C400C4] text-white' : 'bg-[#0D0D12] text-white',
+    bg: isDark ? 'bg-[#0B0912]' : 'bg-[#F8F7FA]',
+    text: isDark ? 'text-[#F6F4FA]' : 'text-[#0D0D12]',
+    border: isDark ? 'border-white/25' : 'border-[#0D0D12]',
+    accent: isDark ? 'bg-[#FF00FF] text-[#0D0D12]' : 'bg-[#0D0D12] text-white',
   };
 
   const handleGoogleSignIn = async () => {
@@ -755,7 +829,7 @@ export const App: React.FC = () => {
     setIsCreatingNewStar(true);
     setIsRemixingStar(false);
     setRemixSourceCreator(undefined);
-    setCurrentView('customizer');
+    navigateTo('customizer');
   };
 
   // Launch Star Customizer for own character OR remix another player's / starter character
@@ -795,7 +869,7 @@ export const App: React.FC = () => {
       setIsRemixingStar(true);
       setRemixSourceCreator(star.creatorName || 'Official Showcase');
     }
-    setCurrentView('customizer');
+    navigateTo('customizer');
   };
 
   // Save customized star to Firestore (for signed-in players) or local roster (when guest)
@@ -852,10 +926,123 @@ export const App: React.FC = () => {
     }
   };
 
-  // Play ANY character (own or created by another player) live in StudioView
-  const handlePlayStarInStudio = (star: CharacterProfile) => {
+  // Open unlimited Isometric Place Creator for a brand new world
+  const handleOpenNewPlaceCreator = () => {
+    const customCount = mergedPlaces.filter((p) => p.isCustom).length;
+    setEditingPlace(createBlankCustomPlace(customCount + 1));
+    setIsCreatingNewPlace(true);
+    navigateTo('placeCreator');
+  };
+
+  // Edit own custom place OR remix any starter/community place into a brand new editable world
+  const handleEditPlace = (place: WorldPlace) => {
+    const isOwnCloud = Boolean(
+      firebaseUser && place.creatorUid && place.creatorUid === firebaseUser.uid
+    );
+    const isLocalCustom = Boolean(place.isCustom && !place.creatorUid);
+    if (isOwnCloud || isLocalCustom) {
+      setEditingPlace({
+        id: place.id,
+        creatorUid: place.creatorUid,
+        creatorName: place.creatorName,
+        isPublic: place.isPublic ?? true,
+        isStarter: false,
+        visitCount: place.visitCount ?? 0,
+        createdAt: Date.now(),
+        data: place.data,
+      });
+      setIsCreatingNewPlace(false);
+    } else {
+      const cloned = createBlankCustomPlace(mergedPlaces.length + 1);
+      setEditingPlace({
+        ...cloned,
+        data: {
+          ...place.data,
+          name: `${place.shortName} Remix`,
+          shortName: `${place.shortName}`.slice(0, 18),
+          tags: [...(place.data.tags || [])],
+          items: (place.data.items || []).map((it, idx) => ({
+            ...it,
+            id: `rmx-${Date.now()}-${idx}`,
+          })),
+        },
+      });
+      setIsCreatingNewPlace(true);
+    }
+    navigateTo('placeCreator');
+  };
+
+  const handleSavePlace = async (record: CustomPlaceRecord, playAfterSave = false) => {
+    setIsSavingPlace(true);
+    let savedId = record.id;
+    try {
+      if (firebaseUser) {
+        if (!isCreatingNewPlace && record.creatorUid === firebaseUser.uid) {
+          await updateOwnSharedPlace(
+            record.id,
+            firebaseUser,
+            record.data,
+            record.isPublic ?? true
+          );
+        } else {
+          const created = await createSharedPlace(
+            firebaseUser,
+            record.data,
+            record.isPublic ?? true
+          );
+          savedId = created.id;
+        }
+      } else {
+        setGameState((prev) => {
+          const existing = prev.customPlaces || [];
+          const exists = existing.some((p) => p.id === record.id);
+          const nextCustomPlaces = exists
+            ? existing.map((p) => (p.id === record.id ? record : p))
+            : [record, ...existing];
+          return { ...prev, customPlaces: nextCustomPlaces };
+        });
+      }
+
+      setEditingPlace(null);
+      setIsCreatingNewPlace(false);
+
+      if (playAfterSave) {
+        const targetStar = activeStar || mergedRoster[0];
+        setActiveWorldPlaceId(savedId);
+        if (targetStar) {
+          setActiveStar(targetStar);
+          navigateTo('studio');
+          return;
+        }
+      }
+      setCurrentView(previousView === 'studio' ? 'studio' : previousView === 'home' ? 'home' : 'roster');
+    } finally {
+      setIsSavingPlace(false);
+    }
+  };
+
+  const handleDeletePlace = async (place: WorldPlace) => {
+    if (firebaseUser && place.creatorUid === firebaseUser.uid) {
+      await deleteSharedPlace(place.id);
+      return;
+    }
+    setGameState((prev) => ({
+      ...prev,
+      customPlaces: (prev.customPlaces || []).filter((p) => p.id !== place.id),
+    }));
+  };
+
+  // Play ANY character (own or created by another player) live in StudioView at a specific world place
+  const handlePlayStarInStudio = (star: CharacterProfile, placeId?: string) => {
     setActiveStar(star);
-    setCurrentView('studio');
+    if (placeId) {
+      setActiveWorldPlaceId(placeId);
+      const foundPlace = mergedPlaces.find((p) => p.id === placeId);
+      if (firebaseUser && foundPlace?.creatorUid && foundPlace.isPublic !== false) {
+        recordPublicPlaceVisit(foundPlace).catch(() => {});
+      }
+    }
+    navigateTo('studio');
     if (firebaseUser && star.creatorUid && star.isPublic !== false) {
       recordPublicStarPlay(star, {
         incrementPlayCount: true,
@@ -895,26 +1082,49 @@ export const App: React.FC = () => {
     }
   };
 
-  // Route 1: Home View (X Landing Page)
+  // Route 1: MMORPG Game Portal Homepage
   if (currentView === 'home') {
     return (
-      <XHomeLanding
-        themeStyle={themeStyle}
-        onEnterRoster={() => {
-          localStorage.setItem('myTVStar_isLoggedIn', 'true');
-          setCurrentView('roster');
-        }}
-        onOpenNewStarCustomizer={handleOpenNewStarCustomizer}
-        onLoginProducer={() => setCurrentView('login')}
-        gameState={{ ...gameState, roster: mergedRoster }}
-      />
+      <div key="view-home" className="page-transition">
+        <XHomeLanding
+          themeStyle={themeStyle}
+          isDark={isDark}
+          onToggleTheme={() =>
+            setGameState((prev) => ({
+              ...prev,
+              theme: prev.theme === 'dark' ? 'light' : 'dark',
+            }))
+          }
+          onEnterRoster={() => {
+            localStorage.setItem('myTVStar_isLoggedIn', 'true');
+            setWorldEraFilter('all');
+            setRosterMountKey((k) => k + 1);
+            navigateTo('roster');
+          }}
+          onOpenWorldFilter={(filter) => {
+            localStorage.setItem('myTVStar_isLoggedIn', 'true');
+            setWorldEraFilter(filter);
+            setRosterMountKey((k) => k + 1);
+            navigateTo('roster');
+          }}
+          onOpenNewStarCustomizer={handleOpenNewStarCustomizer}
+          onOpenNewPlaceCreator={handleOpenNewPlaceCreator}
+          onEditPlace={handleEditPlace}
+          allPlaces={mergedPlaces}
+          onLoginProducer={() => navigateTo('login')}
+          onOpenSupport={() => navigateTo('donation')}
+          onPlayStarInStudio={(star) => handlePlayStarInStudio(star)}
+          onPlayStarInPlace={(star, placeId) => handlePlayStarInStudio(star, placeId)}
+          gameState={{ ...gameState, roster: mergedRoster }}
+        />
+      </div>
     );
   }
 
   // Route 2: Character Customizer Workshop View
   if (currentView === 'customizer' && editingStar) {
     return (
-      <div className={`min-h-screen ${themeStyle.bg}`}>
+      <div key="view-customizer" className={`min-h-screen page-transition ${themeStyle.bg}`}>
         <CharacterCustomizer
           initialProfile={editingStar.profile}
           onSave={handleSaveCustomizedStar}
@@ -923,7 +1133,7 @@ export const App: React.FC = () => {
             setIsCreatingNewStar(false);
             setIsRemixingStar(false);
             setRemixSourceCreator(undefined);
-            setCurrentView('roster');
+            setCurrentView(previousView === 'home' ? 'home' : 'roster');
           }}
           isNewStar={isCreatingNewStar}
           isRemix={isRemixingStar}
@@ -939,34 +1149,70 @@ export const App: React.FC = () => {
     );
   }
 
+  // Route 2.5: Unlimited Isometric Place Creator Studio
+  if (currentView === 'placeCreator' && editingPlace) {
+    return (
+      <div key="view-place-creator" className="page-transition">
+        <PlaceCreatorView
+          initialRecord={editingPlace}
+          isEditingExisting={!isCreatingNewPlace}
+          isSignedIn={Boolean(firebaseUser)}
+          isSaving={isSavingPlace}
+          previewStar={(activeStar || mergedRoster[0])?.profile || null}
+          onSave={handleSavePlace}
+          onCancel={() => {
+            setEditingPlace(null);
+            setIsCreatingNewPlace(false);
+            setCurrentView(
+              previousView === 'studio'
+                ? 'studio'
+                : previousView === 'home'
+                ? 'home'
+                : 'roster'
+            );
+          }}
+        />
+      </div>
+    );
+  }
+
   // Route 3: Live TV Studio View
   if (currentView === 'studio' && activeStar) {
     return (
-      <StudioView
-        character={activeStar}
-        sessionTime={sessionTime}
-        onEndStream={() => setCurrentView('roster')}
-        onUpdateCharacter={handleUpdateCharacterInPlace}
-        parentalControlMode={gameState.parentalControlUnder18}
-      />
+      <div key="view-studio" className="page-transition">
+        <StudioView
+          character={activeStar}
+          sessionTime={sessionTime}
+          initialPlaceId={activeWorldPlaceId}
+          onChangePlace={setActiveWorldPlaceId}
+          allPlaces={mergedPlaces}
+          onOpenNewPlaceCreator={handleOpenNewPlaceCreator}
+          onEditPlace={handleEditPlace}
+          onEndStream={() => setCurrentView(previousView === 'home' ? 'home' : 'roster')}
+          onUpdateCharacter={handleUpdateCharacterInPlace}
+          parentalControlMode={gameState.parentalControlUnder18}
+        />
+      </div>
     );
   }
 
   // Route 4: Donation / Support View
   if (currentView === 'donation') {
+    const returnTarget: View = previousView === 'home' ? 'home' : 'roster';
     return (
-      <div className={`min-h-screen ${themeStyle.bg}`}>
+      <div key="view-donation" className={`min-h-screen page-transition ${themeStyle.bg}`}>
         <Ticker borderStyle={themeStyle.border} />
         <Navbar
           currentView={currentView}
-          setCurrentView={setCurrentView}
+          setCurrentView={navigateTo}
           gameState={gameState}
           setGameState={setGameState}
           themeStyle={themeStyle}
           onOpenNewStarCustomizer={handleOpenNewStarCustomizer}
         />
         <DonationView
-          onReturnHome={() => setCurrentView('roster')}
+          onReturnHome={() => setCurrentView(returnTarget)}
+          returnLabel={returnTarget === 'home' ? 'Return To Game Portal' : 'Return To Talent Hub'}
           themeStyle={themeStyle}
           producerId={firebaseUser?.displayName || gameState.currentProducer}
         />
@@ -977,29 +1223,40 @@ export const App: React.FC = () => {
   // Route 5: Producer Login View
   if (currentView === 'login') {
     return (
-      <div className={`min-h-screen ${themeStyle.bg} ${themeStyle.text} flex flex-col font-sans halftone-bg`}>
+      <div
+        key="view-login"
+        className={`min-h-screen page-transition ${themeStyle.bg} ${themeStyle.text} flex flex-col font-sans halftone-bg`}
+      >
         <Navbar
           currentView={currentView}
-          setCurrentView={setCurrentView}
+          setCurrentView={navigateTo}
           gameState={gameState}
           setGameState={setGameState}
           themeStyle={themeStyle}
           onOpenNewStarCustomizer={handleOpenNewStarCustomizer}
         />
-        <main className="flex-1 flex items-center justify-center p-6">
-          <div className="bg-white dark:bg-[#161220] rounded-2xl border-4 border-[#0D0D12] dark:border-white/30 overflow-hidden max-w-lg w-full cn-shadow">
-            <div className="h-3 w-full flex border-b-2 border-[#0D0D12]">
-              <div className="w-24 h-full cn-checker-sm border-r-2 border-[#0D0D12]" />
-              <div className="flex-1 h-full townsville-stripe" />
-            </div>
-            <div className="p-10 lg:p-12 flex flex-col gap-6">
-              <div className="border-b-2 border-[#0D0D12]/15 dark:border-white/15 pb-4 space-y-1">
-                <p className="text-xs font-mono font-bold uppercase tracking-widest text-[#B800B8] dark:text-[#FF55FF]">
-                  mytvstar.id · 90s–00s Studio Access
-                </p>
-                <h2 className="font-bebas text-5xl tracking-tight uppercase leading-none">
-                  Producer Login
-                </h2>
+        <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
+          <div className="zepeto-card rounded-3xl border-2 border-[#0D0D12]/15 dark:border-white/20 bg-white dark:bg-[#14101E] overflow-hidden max-w-lg w-full shadow-xl">
+            <FourColorBar heightClass="h-2.5" />
+            <div className="p-5 sm:p-8 lg:p-10 flex flex-col gap-5 sm:gap-6">
+              <div className="flex items-start justify-between gap-4 border-b border-[#0D0D12]/12 dark:border-white/15 pb-4">
+                <div className="space-y-2">
+                  <TvLogo size="md" variant="mytvstar" layout="lockup" />
+                  <p className="text-[11px] sm:text-xs font-mono font-bold uppercase tracking-widest text-[#B800B8] dark:text-[#FF5CFF]">
+                    Sister Game of My Party World
+                  </p>
+                  <h2 className="font-brand text-3xl sm:text-4xl tracking-tight leading-none">
+                    Producer Sign In
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCurrentView(previousView === 'roster' ? 'roster' : 'home')}
+                  className="min-h-[40px] px-3 rounded-xl border border-[#0D0D12]/15 dark:border-white/20 text-xs font-bold flex items-center gap-1.5 hover:bg-[#FF8000] hover:text-[#0D0D12] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back</span>
+                </button>
               </div>
 
               <button
@@ -1007,15 +1264,15 @@ export const App: React.FC = () => {
                 onClick={async () => {
                   try {
                     await handleGoogleSignIn();
-                    setCurrentView('roster');
+                    navigateTo('roster');
                   } catch (err) {
                     console.error('Google sign in failed:', err);
                   }
                 }}
-                className="w-full py-4 rounded-xl font-bebas text-3xl border-[3px] border-[#0D0D12] bg-[#00FF99] text-[#0D0D12] hover:bg-[#99FF00] transition-colors flex items-center justify-center gap-3 cn-shadow-sm cn-press"
+                className="w-full min-h-[52px] py-3.5 px-4 rounded-2xl font-brand text-lg sm:text-xl border-2 border-[#0D0D12] bg-[#00E038] text-[#0D0D12] hover:bg-[#FF8000] transition-colors flex items-center justify-center gap-2.5 mmorpg-btn"
               >
-                <LogIn className="w-6 h-6" />
-                <span>Continue With Google (Shared Cloud)</span>
+                <LogIn className="w-5 h-5 shrink-0" />
+                <span>Continue With Google</span>
               </button>
 
               <div className="text-center text-xs font-mono uppercase opacity-55">
@@ -1029,7 +1286,7 @@ export const App: React.FC = () => {
                 <input
                   value={gameState.currentProducer}
                   onChange={(e) => setGameState((p) => ({ ...p, currentProducer: e.target.value }))}
-                  className="w-full p-4 rounded-xl text-3xl font-bebas border-[3px] border-[#0D0D12]/30 dark:border-white/30 bg-zinc-100 dark:bg-zinc-900 outline-none focus:border-[#FF00FF]"
+                  className="w-full p-3.5 sm:p-4 rounded-2xl text-xl sm:text-2xl font-brand border border-[#0D0D12]/18 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                 />
               </div>
 
@@ -1037,11 +1294,11 @@ export const App: React.FC = () => {
                 type="button"
                 onClick={() => {
                   localStorage.setItem('myTVStar_isLoggedIn', 'true');
-                  setCurrentView('roster');
+                  navigateTo('roster');
                 }}
-                className="w-full py-4 rounded-xl font-bebas text-3xl border-[3px] border-[#0D0D12] bg-[#FF00FF] text-[#0D0D12] hover:bg-[#99FF00] transition-colors cn-shadow-sm cn-press"
+                className="w-full min-h-[52px] py-3.5 px-4 rounded-2xl font-brand text-xl sm:text-2xl border-2 border-[#0D0D12] bg-[#FF00FF] text-[#0D0D12] hover:bg-[#0068D6] hover:text-white transition-colors mmorpg-btn"
               >
-                Access Talent Hub
+                Enter Talent Hub
               </button>
             </div>
           </div>
@@ -1052,7 +1309,7 @@ export const App: React.FC = () => {
 
   // Route 6: Roster / Talent Hub View (X Feed Layout)
   return (
-    <>
+    <div key={`view-roster-${rosterMountKey}`} className="page-transition">
       <XFeedView
         gameState={gameState}
         setGameState={setGameState}
@@ -1060,11 +1317,17 @@ export const App: React.FC = () => {
         firebaseUser={firebaseUser}
         cloudPosts={cloudPosts}
         themeStyle={themeStyle}
+        initialEraFilter={worldEraFilter}
         onOpenNewStarCustomizer={handleOpenNewStarCustomizer}
+        onOpenNewPlaceCreator={handleOpenNewPlaceCreator}
+        onEditPlace={handleEditPlace}
+        onDeletePlace={handleDeletePlace}
+        allPlaces={mergedPlaces}
         onEditStar={handleEditStar}
-        onPlayStarInStudio={handlePlayStarInStudio}
+        onPlayStarInStudio={(star) => handlePlayStarInStudio(star)}
+        onPlayStarInPlace={(star, placeId) => handlePlayStarInStudio(star, placeId)}
         onDeleteStar={handleDeleteStar}
-        onNavigateView={(view) => setCurrentView(view)}
+        onNavigateView={(view) => navigateTo(view)}
         onSignInGoogle={handleGoogleSignIn}
         onSignOut={signOutUser}
         onCreateCloudPost={async (star, text) => {
@@ -1076,16 +1339,16 @@ export const App: React.FC = () => {
 
       {/* Global Toast Payout Popup */}
       {showPayoutToast && (
-        <div className="fixed bottom-8 right-8 z-[300] rounded-xl bg-[#00FF99] border-4 border-[#0D0D12] p-6 font-bebas text-4xl text-[#0D0D12] flex items-center gap-6 cn-shadow">
-          <CheckCircle2 className="w-10 h-10 shrink-0" />
-          <div>
-            <div className="leading-none">{payoutMessage}</div>
+        <div className="fixed bottom-20 md:bottom-8 left-4 right-4 sm:left-auto sm:right-8 z-[300] rounded-3xl bg-[#00E038] border border-[#0D0D12]/25 p-4 sm:p-5 font-bebas text-2xl sm:text-3xl text-[#0D0D12] flex items-center gap-4 cn-shadow">
+          <CheckCircle2 className="w-8 h-8 sm:w-10 sm:h-10 shrink-0" />
+          <div className="min-w-0">
+            <div className="leading-none truncate">{payoutMessage}</div>
             <span className="text-xs font-mono font-bold tracking-widest mt-1 block uppercase opacity-75">
               10-Minute Gameplay Payout Credited
             </span>
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };

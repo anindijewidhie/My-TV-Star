@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, GameState } from '../types';
-import { Sun, Moon, ShieldCheck, ShieldAlert, PlusCircle } from 'lucide-react';
+import { Sun, Moon, ShieldCheck, ShieldAlert, PlusCircle, Menu, X } from 'lucide-react';
 import { TvLogo } from './TvLogo';
+import { FourColorBar } from './FourColorBar';
 
 interface NavbarProps {
   currentView: View;
@@ -20,6 +21,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   themeStyle,
   onOpenNewStarCustomizer,
 }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isDark = gameState.theme === 'dark';
 
   const toggleTheme = () => {
@@ -36,37 +38,36 @@ export const Navbar: React.FC<NavbarProps> = ({
     }));
   };
 
+  const handleNavigate = (view: View) => {
+    setMobileMenuOpen(false);
+    setCurrentView(view);
+  };
+
   return (
     <header
-      className={`sticky top-0 z-[100] ${themeStyle.bg} ${themeStyle.text} border-b-[3px] border-[#0D0D12] dark:border-white/25 select-none`}
+      className={`sticky top-0 z-[100] zepeto-glass ${themeStyle.text} border-b border-[#0D0D12]/15 dark:border-white/15 select-none`}
     >
-      {/* 1990s–2000s Cartoon Network Checkerboard + Fuchsia Pentadic Spectrum Trim */}
-      <div className="h-2 w-full flex">
-        <div className="w-24 sm:w-36 h-full cn-checker-sm border-r-2 border-[#0D0D12] shrink-0" />
-        <div className="flex-1 h-full townsville-stripe" />
-      </div>
+      {/* Full-Width 4-Color Square Color Theory Bar */}
+      <FourColorBar heightClass="h-2" />
 
-      <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
-        {/* Zone 1: Brand Wordmark */}
+      <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-6">
+        {/* Zone 1: Shared Sister-Game Brand Wordmark */}
         <button
           type="button"
-          onClick={() => setCurrentView('home')}
-          className="flex items-center gap-3 group whitespace-nowrap shrink-0 text-left focus-visible:outline-2 focus-visible:outline-[#FF00FF]"
+          onClick={() => handleNavigate('home')}
+          className="flex items-center whitespace-nowrap shrink-0 text-left min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF00FF]"
         >
-          <TvLogo size="md" className="group-hover:scale-105 transition-transform" />
-          <span className="font-bebas text-3xl tracking-tight leading-none">
-            MY TV <span className="text-[#C800C8] dark:text-[#FF4DFF]">STAR</span>
-          </span>
+          <TvLogo size="md" variant="mytvstar" layout="lockup" />
         </button>
 
-        {/* Zone 2: Clean Single-Line Navigation Links */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-bold whitespace-nowrap">
+        {/* Zone 2: Clean Single-Line Navigation Links (Desktop & Tablet >= 768px) */}
+        <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-bold whitespace-nowrap">
           <button
             type="button"
-            onClick={() => setCurrentView('home')}
-            className={`whitespace-nowrap shrink-0 hover:text-[#C800C8] dark:hover:text-[#FF4DFF] transition-colors ${
+            onClick={() => handleNavigate('home')}
+            className={`whitespace-nowrap shrink-0 min-h-[44px] px-1 hover:text-[#B800B8] dark:hover:text-[#FF5CFF] transition-colors ${
               currentView === 'home'
-                ? 'text-[#C800C8] dark:text-[#FF4DFF] underline underline-offset-4 decoration-2'
+                ? 'text-[#B800B8] dark:text-[#FF5CFF] underline underline-offset-4 decoration-2'
                 : ''
             }`}
           >
@@ -74,10 +75,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setCurrentView('roster')}
-            className={`whitespace-nowrap shrink-0 hover:text-[#2652FF] dark:hover:text-[#5278FF] transition-colors ${
+            onClick={() => handleNavigate('roster')}
+            className={`whitespace-nowrap shrink-0 min-h-[44px] px-1 hover:text-[#005CC4] dark:hover:text-[#4DA6FF] transition-colors ${
               currentView === 'roster'
-                ? 'text-[#2652FF] dark:text-[#5278FF] underline underline-offset-4 decoration-2'
+                ? 'text-[#005CC4] dark:text-[#4DA6FF] underline underline-offset-4 decoration-2'
                 : ''
             }`}
           >
@@ -85,36 +86,36 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setCurrentView('donation')}
-            className={`whitespace-nowrap shrink-0 hover:text-[#008A52] dark:hover:text-[#00FF99] transition-colors ${
+            onClick={() => handleNavigate('donation')}
+            className={`whitespace-nowrap shrink-0 min-h-[44px] px-1 hover:text-[#008020] dark:hover:text-[#2EE652] transition-colors ${
               currentView === 'donation'
-                ? 'text-[#008A52] dark:text-[#00FF99] underline underline-offset-4 decoration-2'
+                ? 'text-[#008020] dark:text-[#2EE652] underline underline-offset-4 decoration-2'
                 : ''
             }`}
           >
             Support
           </button>
-          <span className="font-mono text-xs tabular-nums opacity-70 whitespace-nowrap shrink-0">
+          <span className="font-mono text-xs tabular-nums opacity-65 whitespace-nowrap shrink-0 hidden lg:inline">
             ${gameState.money.toFixed(2)} · mytvstar.id
           </span>
         </nav>
 
         {/* Zone 3: Controls & Primary CTA */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={toggleParentalControl}
-            className={`px-3 py-1.5 rounded-lg border-2 border-[#0D0D12] dark:border-white/40 text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cn-press ${
+            className={`min-h-[44px] px-3 rounded-xl border border-[#0D0D12]/15 dark:border-white/20 text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cn-press ${
               gameState.parentalControlUnder18
-                ? 'bg-[#00FF99] text-[#0D0D12]'
-                : 'bg-zinc-100 dark:bg-zinc-800'
+                ? 'bg-[#00E038] text-[#0D0D12] border-[#0D0D12]/25'
+                : 'bg-white/85 dark:bg-[#14101E]/85'
             }`}
             title="Toggle PG-3+ Parental Control"
           >
             {gameState.parentalControlUnder18 ? (
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4 shrink-0" />
             ) : (
-              <ShieldAlert className="w-4 h-4" />
+              <ShieldAlert className="w-4 h-4 shrink-0" />
             )}
             <span className="hidden sm:inline">
               {gameState.parentalControlUnder18 ? 'PG-3+' : 'All Ages'}
@@ -124,23 +125,73 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={toggleTheme}
-            className="p-2 rounded-lg border-2 border-[#0D0D12] dark:border-white/40 hover:bg-[#99FF00] hover:text-[#0D0D12] transition-colors shrink-0 cn-press"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[#0D0D12]/15 dark:border-white/20 bg-white/85 dark:bg-[#14101E]/85 hover:bg-[#FF8000] hover:text-[#0D0D12] transition-colors shrink-0 cn-press"
             title="Toggle Light or Dark Theme"
             aria-label="Toggle Light or Dark Theme"
           >
-            {isDark ? <Sun className="w-4 h-4 text-[#99FF00]" /> : <Moon className="w-4 h-4" />}
+            {isDark ? <Sun className="w-4 h-4 text-[#FF9E3D]" /> : <Moon className="w-4 h-4" />}
           </button>
 
           <button
             type="button"
-            onClick={onOpenNewStarCustomizer}
-            className="px-4 py-2 rounded-lg font-bebas text-xl tracking-wide border-2 border-[#0D0D12] bg-[#FF00FF] text-[#0D0D12] hover:bg-[#00FF99] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cn-shadow-sm cn-press"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenNewStarCustomizer();
+            }}
+            className="min-h-[44px] px-3.5 sm:px-4 rounded-xl font-bebas text-lg sm:text-xl tracking-wide border border-[#0D0D12]/20 bg-[#FF00FF] text-[#0D0D12] hover:bg-[#00E038] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cn-shadow-sm cn-press"
           >
-            <PlusCircle className="w-4 h-4" />
+            <PlusCircle className="w-4 h-4 shrink-0" />
             <span>Create Star</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[#0D0D12]/15 dark:border-white/20 bg-white/85 dark:bg-[#14101E]/85"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
+
+      {/* Responsive Mobile Navigation Drawer (< md) */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-t border-[#0D0D12]/12 dark:border-white/15 px-4 py-3 space-y-1.5 bg-white/95 dark:bg-[#14101E]/95">
+          <button
+            type="button"
+            onClick={() => handleNavigate('home')}
+            className={`w-full min-h-[44px] px-4 rounded-xl text-left font-bebas text-2xl flex items-center justify-between transition-colors ${
+              currentView === 'home' ? 'bg-[#FF00FF]/18 text-[#B800B8] dark:text-[#FF5CFF]' : ''
+            }`}
+          >
+            <span>Home</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNavigate('roster')}
+            className={`w-full min-h-[44px] px-4 rounded-xl text-left font-bebas text-2xl flex items-center justify-between transition-colors ${
+              currentView === 'roster' ? 'bg-[#0080FF]/18 text-[#005CC4] dark:text-[#4DA6FF]' : ''
+            }`}
+          >
+            <span>Talent Hub</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNavigate('donation')}
+            className={`w-full min-h-[44px] px-4 rounded-xl text-left font-bebas text-2xl flex items-center justify-between transition-colors ${
+              currentView === 'donation' ? 'bg-[#00E038]/20 text-[#008020] dark:text-[#2EE652]' : ''
+            }`}
+          >
+            <span>Support &amp; Grants</span>
+          </button>
+          <div className="pt-2 px-4 flex items-center justify-between text-xs font-mono opacity-75 border-t border-[#0D0D12]/10 dark:border-white/10">
+            <span>Treasury: ${gameState.money.toFixed(2)}</span>
+            <span>mytvstar.id</span>
+          </div>
+        </div>
+      )}
     </header>
   );
 };

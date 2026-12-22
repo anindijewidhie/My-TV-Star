@@ -77,45 +77,42 @@ export const EYE_COLOR_MAP: Record<string, string> = {
 };
 
 export const UNIVERSAL_COLOR_SWATCHES: string[] = [
-  '#FF0080', // Hot Magenta
-  '#FF1493', // Blossom Pink
-  '#FF3B30', // Crimson Red
-  '#FF6B00', // Flame Orange
-  '#FFD700', // Johnny Gold
-  '#FFEA00', // Electric Yellow
-  '#76FF03', // Lime Toon
-  '#00FF7F', // Studio Mint
-  '#00C853', // Buttercup Green
-  '#00E5FF', // Bubbles Cyan
-  '#0088FF', // Hero Blue
-  '#3F51B5', // Indigo
-  '#8A2BE2', // Dexter Violet
-  '#D500F9', // Neon Purple
-  '#FFFFFF', // Pure White
-  '#BDBDBD', // Silver Chrome
-  '#5D4037', // Espresso Brown
-  '#141418', // Johnny Black
+  // Neutrals & Metallics
+  '#FFFFFF', '#F5F5F4', '#E4E4E7', '#BDBDBD', '#71717A', '#3F3F46', '#18181B', '#0D0D12',
+  // Warm Reds, Pinks & Corals
+  '#FFB3C6', '#FF7BA8', '#FF1493', '#FF0080', '#E11D48', '#FF3B30', '#B71C1C', '#7F1D1D',
+  // Oranges, Peaches & Golds
+  '#FFD8B1', '#FF9E64', '#FF6B00', '#D97706', '#FFD700', '#FFEA00', '#FEF08A', '#A16207',
+  // Greens & Teals
+  '#BBF7D0', '#76FF03', '#00E038', '#00C853', '#15803D', '#00FF7F', '#14B8A6', '#0F766E',
+  // Cyans, Blues & Indigos
+  '#BAE6FD', '#00E5FF', '#38BDF8', '#0088FF', '#0068D6', '#1E3A8A', '#3F51B5', '#1E1B4B',
+  // Purples, Lavenders & Browns
+  '#E9D5FF', '#C084FC', '#8A2BE2', '#D500F9', '#6B21A8', '#D7A98C', '#8D5524', '#3B2314',
+];
+
+export const NATURAL_HAIR_SWATCHES: string[] = [
+  '#0D0D12', '#1C1917', '#2B1E17', '#3B2314', '#4A2E1E', '#6D3D1E', '#8B5A2B', '#A66E38',
+  '#C68642', '#D4A559', '#E8C57B', '#F5E8B8', '#FFFFFF', '#CFD8DC', '#71717A', '#9A3412',
+  '#B5471D', '#E11D48', '#FF99CC', '#C084FC', '#38BDF8', '#00E038', '#FF8000', '#FF00FF',
+];
+
+export const NATURAL_EYE_SWATCHES: string[] = [
+  '#1A120E', '#2E1B12', '#3E2723', '#5C3A28', '#795548', '#A16207', '#D97706', '#B45309',
+  '#4D7C0F', '#15803D', '#10B981', '#00E676', '#0D9488', '#0284C7', '#2979FF', '#7DD3FC',
+  '#64748B', '#94A3B8', '#6366F1', '#8B5CF6', '#D500F9', '#FF007F', '#FF1744', '#FFD700',
+];
+
+export const LIP_BLUSH_SWATCHES: string[] = [
+  '#FFE4E6', '#FBCFE8', '#FDA4AF', '#FB7185', '#F43F8E', '#E84A7F', '#E11D48', '#BE123C',
+  '#9F1239', '#7F1D1D', '#FDBA74', '#FB923C', '#EA580C', '#C2410C', '#D69E8E', '#B56E61',
+  '#9A5248', '#7C3A33', '#5C2420', '#C084FC', '#9333EA', '#581C87', '#3B0764', '#18181B',
 ];
 
 export const SKIN_COLOR_SWATCHES: string[] = [
-  '#FFF0E6', // Porcelain Alabaster
-  '#FFE4D6', // Porcelain Ivory
-  '#FFD2B2', // Townsville Peach
-  '#F5C396', // Warm Cream
-  '#E0AC69', // Warm Almond
-  '#D8B384', // Warm Olive
-  '#D7995B', // Honey Bronze
-  '#B87A4B', // Caramel Amber
-  '#965A38', // Rich Chestnut
-  '#7D4728', // Warm Sienna
-  '#5C3A28', // Deep Espresso
-  '#3B2219', // Deep Ebony
-  '#FFC0CB', // Courage Pink
-  '#FFE066', // Toon Gold
-  '#76FF03', // Alien Lime
-  '#00E5FF', // Cyber Cyan
-  '#B388FF', // Cosmic Lavender
-  '#CFD8DC', // Android Chrome
+  '#FFF7F2', '#FFF0E6', '#FFE4D6', '#FADBC4', '#FFD2B2', '#F5C396', '#E5BC9A', '#E0AC69',
+  '#D8B384', '#D7995B', '#C69C4D', '#B87A4B', '#965A38', '#7D4728', '#5C3A28', '#3B2219',
+  '#2B170F', '#FFC0CB', '#FFE066', '#76FF03', '#00E5FF', '#B388FF', '#CFD8DC', '#64748B',
 ];
 
 export function isValidHex(color: string): boolean {
@@ -132,6 +129,53 @@ export function expandHex(hex: string): string {
     return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
   }
   return '#FF0080';
+}
+
+export function hexToRgb(hex: string): [number, number, number] {
+  const full = expandHex(hex);
+  const num = parseInt(full.slice(1), 16);
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+export function rgbToHex(r: number, g: number, b: number): string {
+  const clamp = (n: number) => Math.min(255, Math.max(0, Math.round(n)));
+  return `#${((1 << 24) + (clamp(r) << 16) + (clamp(g) << 8) + clamp(b)).toString(16).slice(1).toUpperCase()}`;
+}
+
+export function hexToHsl(hex: string): [number, number, number] {
+  const [rRaw, gRaw, bRaw] = hexToRgb(hex);
+  const r = rRaw / 255;
+  const g = gRaw / 255;
+  const b = bRaw / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+
+  if (d !== 0) {
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r:
+        h = (g - b) / d + (g < b ? 6 : 0);
+        break;
+      case g:
+        h = (b - r) / d + 2;
+        break;
+      case b:
+        h = (r - g) / d + 4;
+        break;
+    }
+    h *= 60;
+  }
+
+  return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+}
+
+export function generateShadeRamp(hex: string): string[] {
+  const [h, s] = hexToHsl(hex);
+  return [14, 30, 48, 66, 84].map((l) => hslToHex(h, s, l));
 }
 
 export function resolveHexColor(
@@ -160,26 +204,17 @@ export function resolveHexColor(
 }
 
 /**
- * Adjusts brightness of a #RRGGBB hex color for crisp 90s Cartoon Network cel-shading.
+ * Adjusts brightness of a #RRGGBB hex color for crisp 3D cel-shading.
  */
 export function adjustHex(color: string, amount: number): string {
   if (!isValidHex(color)) return color;
-  const full = expandHex(color);
-  const num = parseInt(full.slice(1), 16);
-  const r = Math.min(255, Math.max(0, ((num >> 16) & 0xff) + amount));
-  const g = Math.min(255, Math.max(0, ((num >> 8) & 0xff) + amount));
-  const b = Math.min(255, Math.max(0, (num & 0xff) + amount));
-  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase()}`;
+  const [r, g, b] = hexToRgb(color);
+  return rgbToHex(r + amount, g + amount, b + amount);
 }
 
 export function getContrastInk(color: string): '#000000' | '#FFFFFF' {
   if (!isValidHex(color)) return '#FFFFFF';
-  const full = expandHex(color);
-  const num = parseInt(full.slice(1), 16);
-  const r = (num >> 16) & 0xff;
-  const g = (num >> 8) & 0xff;
-  const b = num & 0xff;
-  // Relative luminance heuristic
+  const [r, g, b] = hexToRgb(color);
   const yiq = (r * 299 + g * 587 + b * 114) / 1000;
   return yiq >= 145 ? '#000000' : '#FFFFFF';
 }
@@ -191,7 +226,7 @@ export function randomVibrantHex(): string {
   return hslToHex(h, s, l);
 }
 
-function hslToHex(h: number, s: number, l: number): string {
+export function hslToHex(h: number, s: number, l: number): string {
   const sNorm = s / 100;
   const lNorm = l / 100;
   const a = sNorm * Math.min(lNorm, 1 - lNorm);

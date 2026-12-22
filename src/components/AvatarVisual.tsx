@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { StarProfile } from '../types';
+import { IsometricAngle, StarProfile } from '../types';
 import {
   HAIR_COLOR_MAP,
   SKIN_TONE_MAP,
@@ -25,6 +25,9 @@ interface AvatarVisualProps {
   framing?: 'full' | 'portrait';
   isLive?: boolean;
   activeMoveAnimation?: boolean;
+  transparentBg?: boolean;
+  isometric?: boolean;
+  isometricAngle?: IsometricAngle;
   className?: string;
 }
 
@@ -34,6 +37,9 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
   framing,
   isLive = false,
   activeMoveAnimation = false,
+  transparentBg = false,
+  isometric = true,
+  isometricAngle,
   className = '',
 }) => {
   const uid = useId().replace(/:/g, '');
@@ -48,7 +54,12 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
   const skinHighlight = adjustHex(skinHex, 20);
 
   const hairHex = resolveHexColor(appearance.hairColor, HAIR_COLOR_MAP, '#FFD700');
-  const hairHighlight = adjustHex(hairHex, 42);
+  const hasCustomHairHighlight = Boolean(
+    appearance.hairHighlightColor && appearance.hairHighlightColor.trim()
+  );
+  const hairHighlight = hasCustomHairHighlight
+    ? resolveHexColor(appearance.hairHighlightColor, HAIR_COLOR_MAP, adjustHex(hairHex, 42))
+    : adjustHex(hairHex, 42);
   const hairShadow = adjustHex(hairHex, -34);
 
   const outfitHex = resolveHexColor(outfit.outfitColor, OUTFIT_COLOR_MAP, '#FF1E8A');
@@ -56,14 +67,14 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
   const outfitHighlight = adjustHex(outfitHex, 30);
 
   const eyeHexLeft = resolveHexColor(appearance.eyeColor, EYE_COLOR_MAP, '#FF1E8A');
-  const eyeDarkLeft = adjustHex(eyeHexLeft, -40);
-  const eyeLightLeft = adjustHex(eyeHexLeft, 45);
+  const eyeDarkLeft = adjustHex(eyeHexLeft, -44);
+  const eyeLightLeft = adjustHex(eyeHexLeft, 48);
 
   const eyeHexRight = appearance.secondaryEyeColor
     ? resolveHexColor(appearance.secondaryEyeColor, EYE_COLOR_MAP, eyeHexLeft)
     : eyeHexLeft;
-  const eyeDarkRight = adjustHex(eyeHexRight, -40);
-  const eyeLightRight = adjustHex(eyeHexRight, 45);
+  const eyeDarkRight = adjustHex(eyeHexRight, -44);
+  const eyeLightRight = adjustHex(eyeHexRight, 48);
 
   const accentHex = resolveHexColor(
     outfit.outfitAccentColor,
@@ -78,16 +89,69 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
     OUTFIT_COLOR_MAP,
     '#FFD400'
   );
+
+  const hasCustomBottomsColor = Boolean(outfit.bottomsColor && outfit.bottomsColor.trim());
+  const customBottomsHex = hasCustomBottomsColor
+    ? resolveHexColor(outfit.bottomsColor, OUTFIT_COLOR_MAP, outfitShadow)
+    : '';
+
+  const hasCustomSocksColor = Boolean(outfit.socksColor && outfit.socksColor.trim());
+  const socksHex = hasCustomSocksColor
+    ? resolveHexColor(outfit.socksColor, OUTFIT_COLOR_MAP, '#F8FAFC')
+    : '#F8FAFC';
+  const socksHighlight = adjustHex(socksHex, 24);
+  const socksShadow = adjustHex(socksHex, -26);
+  const socksTrim = adjustHex(socksHex, -42);
+
+  const hasCustomShoeColor = Boolean(outfit.shoeColor && outfit.shoeColor.trim());
+  const shoeHex = hasCustomShoeColor
+    ? resolveHexColor(outfit.shoeColor, OUTFIT_COLOR_MAP, '#241E33')
+    : '';
+
+  const hasCustomPropColor = Boolean(outfit.propColor && outfit.propColor.trim());
+  const propHex = hasCustomPropColor
+    ? resolveHexColor(outfit.propColor, OUTFIT_COLOR_MAP, '#FFD400')
+    : '';
+
   const hasCustomMakeupColor = Boolean(appearance.makeupColor && appearance.makeupColor.trim());
   const hasCustomLipColor = Boolean(
     appearance.makeupSecondaryColor && appearance.makeupSecondaryColor.trim()
   );
+  const hasCustomBlushColor = Boolean(appearance.blushColor && appearance.blushColor.trim());
+  const hasCustomNailColor = Boolean(appearance.nailColor && appearance.nailColor.trim());
+
   const makeupHex = hasCustomMakeupColor
     ? resolveHexColor(appearance.makeupColor, OUTFIT_COLOR_MAP, '#FF1E8A')
     : '';
   const makeupSecondaryHex = hasCustomLipColor
     ? resolveHexColor(appearance.makeupSecondaryColor, OUTFIT_COLOR_MAP, '#D50032')
     : '';
+  const blushHex = hasCustomBlushColor
+    ? resolveHexColor(appearance.blushColor, OUTFIT_COLOR_MAP, '#FF7BA8')
+    : makeupHex || '#FF7BA8';
+  const scleraHex = appearance.scleraColor && appearance.scleraColor.trim()
+    ? resolveHexColor(appearance.scleraColor, OUTFIT_COLOR_MAP, '#FFFFFF')
+    : '#FFFFFF';
+  const nailHex = hasCustomNailColor
+    ? resolveHexColor(appearance.nailColor, OUTFIT_COLOR_MAP, '#FF4D94')
+    : '';
+
+  // My Party World × ZEPETO Soft 3D Vinyl/Toy Self-Tinted Contours
+  const inkCol = '#2A1F3D';
+  const softContour = adjustHex(skinShadow, -26);
+  const skinEdge = adjustHex(skinShadow, -13);
+  const hairEdge = adjustHex(hairShadow, -15);
+  const browColor = appearance.eyebrowColor && appearance.eyebrowColor.trim()
+    ? resolveHexColor(appearance.eyebrowColor, HAIR_COLOR_MAP, adjustHex(hairShadow, -26))
+    : adjustHex(hairShadow, -26);
+  const facialHairHex = appearance.facialHairColor && appearance.facialHairColor.trim()
+    ? resolveHexColor(appearance.facialHairColor, HAIR_COLOR_MAP, hairHex)
+    : hairHex;
+  const facialHairEdge = adjustHex(facialHairHex, -32);
+  const facialHairHighlight = adjustHex(facialHairHex, 28);
+  const eyelashHex = appearance.eyelashColor && appearance.eyelashColor.trim()
+    ? resolveHexColor(appearance.eyelashColor, HAIR_COLOR_MAP, inkCol)
+    : inkCol;
 
   const dimensionClasses = {
     xs: 'w-12 h-12',
@@ -125,15 +189,15 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
   const eyelidType = resolveEffectiveEyelidType(appearance);
   const isDoubleEyelid = eyelidType === 'Double Eyelid';
 
-  // Height scaling from 120 cm (0.78x) to 200 cm (1.04x), keeping feet anchored cleanly at y=316
+  // Uniform height scaling from 120 cm (0.82x) to 200 cm (1.02x) so face & limb proportions never squash vertically
   const heightNorm = (metrics.heightCm - 120) / (200 - 120); // 0 .. 1
-  const heightScale = 0.78 + heightNorm * 0.26;
+  const heightScale = 0.82 + heightNorm * 0.20;
 
-  // Golden-ratio ZEPETO x 90s-00s CN proportions relative to ~39-44px head width
-  const shHalf = clamp((metrics.shoulderCm / 42) * 30.5, 22, 44);
-  const bustHalf = clamp((metrics.bustCm / 90) * 25.5, 17.5, Math.max(43, shHalf * 1.08));
-  const waHalf = clamp((metrics.waistCm / 74) * 20.5, 13.5, 42);
-  const hiHalf = clamp((metrics.hipCm / 96) * 26.5, 18.5, 45);
+  // Real-Human Anatomical Body Proportions (~6.46 heads tall, balanced shoulder/chest/waist/hip silhouette)
+  const shHalf = clamp((metrics.shoulderCm / 42) * 25.0, 19.0, 38.0);
+  const bustHalf = clamp((metrics.bustCm / 90) * 20.6, 15.0, Math.max(36.0, shHalf * 1.05));
+  const waHalf = clamp((metrics.waistCm / 74) * 15.2, 11.2, 33.5);
+  const hiHalf = clamp((metrics.hipCm / 96) * 22.0, 15.6, 37.5);
 
   // Overall mass/size scale factor derived from weight relative to height
   const heightMeters = metrics.heightCm / 100;
@@ -143,15 +207,15 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
   let limbExtra = 0;
   let muscleDef = false;
   if (bodyTypeStr.includes('Ectomorph') || bodyTypeStr.includes('Slender') || bodyTypeStr.includes('Tall & Lanky')) {
-    limbExtra = -0.9;
+    limbExtra = -0.8;
   } else if (bodyTypeStr.includes('Muscular') || bodyTypeStr.includes('Bodybuilder') || bodyTypeStr.includes('Swimmer')) {
-    limbExtra = 2.2;
+    limbExtra = 1.8;
     muscleDef = true;
   } else if (bodyTypeStr.includes('Mesomorph')) {
-    limbExtra = 1.1;
+    limbExtra = 0.85;
     muscleDef = true;
   } else if (bodyTypeStr.includes('Endomorph') || bodyTypeStr.includes('Stocky') || bodyTypeStr.includes('Lush')) {
-    limbExtra = 1.9;
+    limbExtra = 1.5;
   }
 
   const shL = 110 - shHalf;
@@ -163,140 +227,139 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
   const hiL = 110 - hiHalf;
   const hiR = 110 + hiHalf;
 
-  const legWidthTop = clamp((13.4 * sizeScale + limbExtra * 0.48) * metrics.legScale, 8.5, 24);
-  const legWidthAnkle = clamp(5.9 * sizeScale * (0.7 + 0.3 * metrics.legScale), 4.3, 11.5);
-  const armStrokeInner = clamp((7.8 * sizeScale + limbExtra * 0.72) * metrics.armScale, 5.4, 15.2);
-  const armStrokeOuter = armStrokeInner + 5.4;
+  const legWidthTop = clamp((10.8 * sizeScale + limbExtra * 0.48) * metrics.legScale, 7.6, 20.5);
+  const legWidthAnkle = clamp(3.9 * sizeScale * (0.72 + 0.28 * metrics.legScale), 3.0, 8.2);
+  const armStrokeInner = clamp((6.1 * sizeScale + limbExtra * 0.62) * metrics.armScale, 4.6, 12.6);
 
-  const neckHalf = clamp(6.0 * (0.72 + sizeScale * 0.28) * metrics.neckWidth, 4.4, 12.2);
+  const neckHalf = clamp(4.45 * (0.74 + sizeScale * 0.26) * metrics.neckWidth, 3.5, 8.8);
   const jawRoundness =
-    (sizeScale >= 1.15 ? 3.5 : isMascJaw ? 0 : 2) + broadFaceWeight * 2.2;
+    (sizeScale >= 1.15 ? 2.2 : isMascJaw ? 0 : 1.2) + broadFaceWeight * 1.4;
 
-  // ZEPETO × Cartoon Network Face Shape geometry scaled by adjustable headWidth & jawWidth
+  // Natural Real-Human Cranium & Facial Contour (~6.46 heads tall total height ratio)
   const faceShapeStr = appearance.faceShape || (isMascJaw ? 'Square (Strong Chiseled Jaw)' : 'Oval (Balanced)');
-  let baseTempleX = 19 + jawRoundness * 0.38;
-  let baseJawX = 17 + jawRoundness * 0.52;
-  let baseChinW = 7.2 + jawRoundness * 0.38;
-  let headChinY = 67.5;
-  let headTopY = 22.5;
+  let baseTempleX = 20.6 + jawRoundness * 0.24;
+  let baseJawX = 17.8 + jawRoundness * 0.34;
+  let baseChinW = 6.2 + jawRoundness * 0.26;
+  let headChinY = 63.0;
+  let headTopY = 15.0;
   let headCheekCurve = true;
 
   if (faceShapeStr.includes('Round')) {
-    baseTempleX = 21.5;
-    baseJawX = 20.5;
-    baseChinW = 11.2;
-    headChinY = 66;
+    baseTempleX = 23.4;
+    baseJawX = 22.0;
+    baseChinW = 10.6;
+    headChinY = 63.0;
     headCheekCurve = true;
   } else if (faceShapeStr.includes('Square')) {
-    baseTempleX = 19.5;
-    baseJawX = 19.5;
-    baseChinW = 12;
-    headChinY = 67;
+    baseTempleX = 22.6;
+    baseJawX = 21.4;
+    baseChinW = 11.4;
+    headChinY = 63.6;
     headCheekCurve = false;
   } else if (faceShapeStr.includes('Heart')) {
-    baseTempleX = 21;
-    baseJawX = 14.8;
-    baseChinW = 4.6;
-    headChinY = 68;
+    baseTempleX = 23.0;
+    baseJawX = 16.8;
+    baseChinW = 5.0;
+    headChinY = 64.2;
   } else if (faceShapeStr.includes('Diamond')) {
-    baseTempleX = 17.8;
-    baseJawX = 21;
-    baseChinW = 5.4;
-    headChinY = 68;
+    baseTempleX = 21.0;
+    baseJawX = 22.4;
+    baseChinW = 5.6;
+    headChinY = 64.2;
   } else if (faceShapeStr.includes('Oblong')) {
-    baseTempleX = 17.5;
-    baseJawX = 16.5;
-    baseChinW = 7.4;
-    headChinY = 70;
-    headTopY = 20;
+    baseTempleX = 20.6;
+    baseJawX = 18.6;
+    baseChinW = 7.2;
+    headChinY = 65.4;
+    headTopY = 11.2;
   } else if (faceShapeStr.includes('Triangle / Pear')) {
-    baseTempleX = 16.5;
-    baseJawX = 21.5;
-    baseChinW = 12.2;
-    headChinY = 67;
+    baseTempleX = 20.0;
+    baseJawX = 22.6;
+    baseChinW = 11.8;
+    headChinY = 63.6;
     headCheekCurve = false;
   } else if (faceShapeStr.includes('Inverted Triangle')) {
-    baseTempleX = 21.5;
-    baseJawX = 15;
-    baseChinW = 4.8;
-    headChinY = 67;
+    baseTempleX = 23.2;
+    baseJawX = 16.8;
+    baseChinW = 5.0;
+    headChinY = 63.6;
   } else if (faceShapeStr.includes('Bravo')) {
-    baseTempleX = 19;
-    baseJawX = 21;
-    baseChinW = 14;
-    headChinY = 69;
+    baseTempleX = 22.2;
+    baseJawX = 22.8;
+    baseChinW = 12.8;
+    headChinY = 64.6;
     headCheekCurve = false;
   }
 
   const headTempleX = baseTempleX * faceAdj.headWidth;
   const headJawX = baseJawX * faceAdj.headWidth * (0.4 + 0.6 * faceAdj.jawWidth);
   const headChinW = baseChinW * faceAdj.jawWidth;
-  const earRadius = 4.5 * faceAdj.earSize;
+  const earRadius = 4.35 * faceAdj.earSize;
 
   const headPath = headCheekCurve
-    ? `M ${110 - headTempleX},43 C ${110 - headTempleX},${headTopY} ${110 + headTempleX},${headTopY} ${110 + headTempleX},43 Q ${110 + headJawX + 1.8},56 ${110 + headChinW},${headChinY} Q 110,${headChinY + 2.5} ${110 - headChinW},${headChinY} Q ${110 - headJawX - 1.8},56 ${110 - headTempleX},43 Z`
-    : `M ${110 - headTempleX},43 C ${110 - headTempleX},${headTopY} ${110 + headTempleX},${headTopY} ${110 + headTempleX},43 L ${110 + headJawX},57 L ${110 + headChinW},${headChinY} L ${110 - headChinW},${headChinY} L ${110 - headJawX},57 Z`;
+    ? `M ${110 - headTempleX},41.0 C ${110 - headTempleX},${headTopY} ${110 + headTempleX},${headTopY} ${110 + headTempleX},41.0 C ${110 + headTempleX - 0.3},49.2 ${110 + headJawX + 0.9},55.0 ${110 + headChinW},${headChinY} Q 110,${headChinY + 2.4} ${110 - headChinW},${headChinY} C ${110 - headJawX - 0.9},55.0 ${110 - headTempleX + 0.3},49.2 ${110 - headTempleX},41.0 Z`
+    : `M ${110 - headTempleX},41.0 C ${110 - headTempleX},${headTopY} ${110 + headTempleX},${headTopY} ${110 + headTempleX},41.0 L ${110 + headJawX},54.8 L ${110 + headChinW},${headChinY} L ${110 - headChinW},${headChinY} L ${110 - headJawX},54.8 Z`;
 
-  // ZEPETO × CN Eye Shape geometry + adjustable eyeSize, eyeSpacing & eyeTilt + Double/Single Eyelid
-  const eyeShapeStr = appearance.eyeShape || 'Powerpuff Giant Round';
-  let baseEyeRx = 6 + almondWeight * 0.6;
-  let baseEyeRy = 6.8 - almondWeight * 1.1;
+  // Natural Real-Human Eye Proportions + adjustable eyeSize, eyeSpacing & eyeTilt
+  const eyeShapeStr = appearance.eyeShape || 'Almond';
+  let baseEyeRx = 5.95 + almondWeight * 0.42;
+  let baseEyeRy = 4.15 - almondWeight * 0.38;
   let baseEyeTilt = 0;
   let baseEyeSpread = 9.2;
   let hasHoodedLid = false;
   let hasDeepSetRing = false;
 
   if (eyeShapeStr.includes('Powerpuff')) {
-    baseEyeRx = 6.3;
-    baseEyeRy = 7.0;
+    baseEyeRx = 6.7;
+    baseEyeRy = 6.0;
   } else if (eyeShapeStr.includes('Almond')) {
-    baseEyeRx = 6.6;
-    baseEyeRy = 5.0;
-    baseEyeTilt = -5;
+    baseEyeRx = 6.7;
+    baseEyeRy = 4.75;
+    baseEyeTilt = -4;
   } else if (eyeShapeStr.includes('Cat-Eye') || eyeShapeStr.includes('Upturned')) {
-    baseEyeRx = 6.5;
-    baseEyeRy = 5.0;
-    baseEyeTilt = -12;
+    baseEyeRx = 6.8;
+    baseEyeRy = 4.55;
+    baseEyeTilt = -9;
   } else if (eyeShapeStr.includes('Downturned')) {
-    baseEyeRx = 6.2;
-    baseEyeRy = 5.3;
-    baseEyeTilt = 10;
+    baseEyeRx = 6.45;
+    baseEyeRy = 4.9;
+    baseEyeTilt = 7;
   } else if (eyeShapeStr.includes('Hooded')) {
-    baseEyeRx = 6.2;
-    baseEyeRy = 5.0;
+    baseEyeRx = 6.5;
+    baseEyeRy = 4.6;
     hasHoodedLid = true;
   } else if (eyeShapeStr.includes('Monolid')) {
-    baseEyeRx = 6.4;
-    baseEyeRy = 4.5;
+    baseEyeRx = 6.75;
+    baseEyeRy = 4.1;
   } else if (eyeShapeStr.includes('Deep-Set')) {
-    baseEyeRx = 5.8;
-    baseEyeRy = 5.6;
+    baseEyeRx = 6.35;
+    baseEyeRy = 4.75;
     hasDeepSetRing = true;
   } else if (eyeShapeStr.includes('Wide-Set')) {
-    baseEyeRx = 5.8;
-    baseEyeRy = 6.4;
-    baseEyeSpread = 10.6;
+    baseEyeRx = 6.45;
+    baseEyeRy = 5.1;
+    baseEyeSpread = 10.9;
   } else if (eyeShapeStr.includes('Close-Set')) {
-    baseEyeRx = 5.6;
-    baseEyeRy = 5.8;
-    baseEyeSpread = 7.4;
+    baseEyeRx = 6.15;
+    baseEyeRy = 4.75;
+    baseEyeSpread = 8.4;
   } else if (eyeShapeStr.includes('Narrow') || eyeShapeStr.includes('Squint')) {
-    baseEyeRx = 6.4;
-    baseEyeRy = 3.7;
+    baseEyeRx = 6.6;
+    baseEyeRy = 3.5;
   }
 
-  const eyeRx = clamp(baseEyeRx * faceAdj.eyeSize, 3.4, 9.8);
-  const eyeRy = clamp(baseEyeRy * faceAdj.eyeSize, 2.6, 10.2);
+  const eyeRx = clamp(baseEyeRx * faceAdj.eyeSize, 4.0, 9.8);
+  const eyeRy = clamp(baseEyeRy * faceAdj.eyeSize, 3.0, 8.8);
   const eyeTilt = clamp(baseEyeTilt + faceAdj.eyeTilt, -24, 24);
-  const eyeSpread = clamp(baseEyeSpread * faceAdj.eyeSpacing, 5.8, Math.max(8, headTempleX - 5));
+  const eyeSpread = clamp(baseEyeSpread * faceAdj.eyeSpacing, 7.0, Math.max(9.0, headTempleX - 4.7));
 
   const leftEyeX = 110 - eyeSpread;
   const rightEyeX = 110 + eyeSpread;
 
-  // Dynamic leg & ankle horizontal anchors aligned with hip width
-  const hipStanceShift = clamp((hiHalf - 26.5) * 0.38, -3, 8);
-  const leftAnkleX = 97 - hipStanceShift;
-  const rightAnkleX = 123 + hipStanceShift;
+  // Natural Real-Life ZEPETO Standing Stance aligned with hip width
+  const hipStanceShift = clamp((hiHalf - 21.8) * 0.34, -2, 7.5);
+  const leftAnkleX = 101.2 - hipStanceShift;
+  const rightAnkleX = 118.8 + hipStanceShift;
 
   const noseShapeStr = appearance.noseShape || 'Button / Petite';
   const mouthShapeStr = appearance.mouthShape || 'Balanced Medium Lips';
@@ -361,55 +424,73 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
   const hairWidthSpread = clamp(headTempleX + 7 + (hairLenCm / 120) * 16, 26, 46);
   const hairMidY = 44 + (hairDropY - 44) * 0.52;
 
-  // Parametric Apparel Categories (all 35 outfit styles fit any bust/waist/hip cleanly)
+  // Real-Life ZEPETO Apparel Categories (35 real-life outfits + legacy aliases)
   const isFullGown =
     ofName.includes('Gown') ||
     ofName.includes('Ballgown') ||
-    ofName.includes('Evening Dress') ||
+    ofName.includes('Gala') ||
+    ofName.includes('Evening') ||
     ofName.includes('Hanbok') ||
     ofName.includes('Sari') ||
-    ofName.includes('Cheongsam') ||
-    ofName.includes('Qipao') ||
     ofName.includes('Robe') ||
-    ofName.includes('Kaftan');
-  const isMiniSkirtOrDress =
-    ofName.includes('Dress') ||
-    ofName.includes('Skirt') ||
-    ofName.includes('Idol Stage') ||
     ofName.includes('Kimono') ||
-    ofName.includes('Cloak');
-  const isDressOrRobe = isFullGown || isMiniSkirtOrDress;
+    ofName.includes('Kaftan');
+  const isMidiSkirtOrDress =
+    ofName.includes('Midi') ||
+    ofName.includes('Slip Dress') ||
+    ofName.includes('Wrap') ||
+    ofName.includes('Cheongsam') ||
+    ofName.includes('Qipao');
+  const isMiniSkirtOrDress =
+    !isFullGown &&
+    !isMidiSkirtOrDress &&
+    (ofName.includes('Dress') ||
+      ofName.includes('Skirt') ||
+      ofName.includes('Idol Stage') ||
+      ofName.includes('Cloak'));
+  const isDressOrRobe = isFullGown || isMidiSkirtOrDress || isMiniSkirtOrDress;
   const isCropOrExposedMidriff =
-    ofName.includes('Crop') ||
+    (ofName.includes('Crop') && !ofName.includes('Cardigan')) ||
     ofName.includes('Corset') ||
+    ofName.includes('Bustier') ||
     ofName.includes('Sari') ||
-    ofName.includes('Yoga');
+    (ofName.includes('Yoga') && !ofName.includes('Zip'));
   const isSleevelessTop =
-    ofName.includes('Tank') ||
-    ofName.includes('Gown') ||
-    ofName.includes('Ballgown') ||
-    ofName.includes('Sari') ||
-    ofName.includes('Corset') ||
-    ofName.includes('Yoga') ||
-    ofName.includes('Powerpuff Heroic Dress') ||
-    ofName.includes('Idol');
+    !ofName.includes('Cardigan') &&
+    (ofName.includes('Tank') ||
+      ofName.includes('Gown') ||
+      ofName.includes('Ballgown') ||
+      ofName.includes('Gala') ||
+      ofName.includes('Slip Dress') ||
+      ofName.includes('Corset') ||
+      ofName.includes('Bustier') ||
+      (ofName.includes('Yoga') && !ofName.includes('Zip')) ||
+      ofName.includes('Powerpuff Heroic Dress') ||
+      ofName.includes('Idol Stage'));
   const isLabCoat = ofName.includes('Lab Coat');
-  const isTrenchCoat = ofName.includes('Trench');
+  const isTrenchCoat = ofName.includes('Trench') || ofName.includes('Overcoat');
   const isJeans = ofName.includes('Jeans') || ofName.includes('Denim');
   const isShorts = ofName.includes('Shorts');
   const isLeggingsOrTightPants =
     ofName.includes('Yoga') ||
+    ofName.includes('Leggings') ||
     ofName.includes('Bodysuit') ||
     ofName.includes('Superhero');
   const isBaggyOrFlarePants =
     ofName.includes('Cargo') ||
+    ofName.includes('Wide-Leg') ||
     ofName.includes('Flare') ||
+    ofName.includes('Parachute') ||
+    ofName.includes('Joggers') ||
     ofName.includes('Track') ||
     ofName.includes('Jumpsuit');
   const isShortSleeveTop =
     !isSleevelessTop &&
     (ofName.includes('Tee') ||
-      ofName.includes('Crop') ||
+      ofName.includes('Crop Top') ||
+      ofName.includes('Camp Shirt') ||
+      ofName.includes('Wrap') ||
+      ofName.includes('Sari') ||
       ofName.includes('Flame Racer') ||
       ofName.includes('Apron') ||
       ofName.includes('Dashiki') ||
@@ -428,11 +509,15 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
       ofName.includes('Tuxedo') ||
       ofName.includes('Suit') ||
       ofName.includes('Blazer') ||
+      ofName.includes('Oxford') ||
+      ofName.includes('Cardigan') ||
+      ofName.includes('Knit') ||
+      ofName.includes('Vest') ||
       ofName.includes('Hanbok') ||
       ofName.includes('Robe') ||
       ofName.includes('Cloak') ||
       ofName.includes('Sweater') ||
-      ofName.includes('Cyberpunk') ||
+      ofName.includes('Techwear') ||
       ofName.includes('Bodysuit') ||
       ofName.includes('Jumpsuit'));
   const hasSleeves = hasLongSleeves || isShortSleeveTop;
@@ -440,79 +525,244 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
   const upperGarmentFill = isLabCoat
     ? '#F8FAFC'
     : ofName.includes('Trench')
-    ? '#C89D7C'
-    : ofName.includes('Corset') || (ofName.includes('Denim') && !ofName.includes('Bomber') && !ofName.includes('Johnny'))
+    ? '#C9A882'
+    : ofName.includes('Overcoat')
+    ? '#475569'
+    : ofName.includes('Oxford')
+    ? '#F1F5F9'
+    : ofName.includes('Linen')
+    ? '#F5EFE6'
+    : ofName.includes('Apron')
+    ? '#60A5FA'
+    : ofName.includes('Corset') || ofName.includes('Denim Jacket') || (ofName.includes('Denim') && !ofName.includes('Bomber') && !ofName.includes('Johnny') && !ofName.includes('Straight') && !ofName.includes('Shorts') && !ofName.includes('Wide-Leg') && !ofName.includes('Letterman'))
     ? '#2563EB'
     : outfitHex;
-  const upperGarmentShadow = isLabCoat
+  const upperGarmentShadow = isLabCoat || ofName.includes('Oxford')
     ? '#CBD5E1'
     : adjustHex(upperGarmentFill, -32);
-  const upperGarmentHighlight = isLabCoat
+  const upperGarmentHighlight = isLabCoat || ofName.includes('Oxford')
     ? '#FFFFFF'
     : adjustHex(upperGarmentFill, 28);
 
-  const pantsFill = isJeans
-    ? '#1D4ED8'
+  const shortsFabricFill = hasCustomBottomsColor
+    ? customBottomsHex
+    : ofName.includes('Denim')
+    ? '#1E40AF'
+    : ofName.includes('Linen')
+    ? '#C8B89E'
+    : outfitShadow;
+
+  const pantsFill = isShorts || isDressOrRobe
+    ? skinHex
+    : hasCustomBottomsColor
+    ? customBottomsHex
+    : isJeans && !ofName.includes('Skirt')
+    ? '#1E40AF'
+    : ofName.includes('Chinos')
+    ? '#B89B72'
+    : ofName.includes('Joggers')
+    ? '#334155'
+    : ofName.includes('Parachute')
+    ? '#475569'
+    : ofName.includes('Overcoat')
+    ? '#1E293B'
     : ofName.includes('Tuxedo') ||
-      ofName.includes('Anchor Suit') ||
+      ofName.includes('Anchor') ||
+      ofName.includes('Trousers') ||
+      ofName.includes('Slacks') ||
       ofName.includes('Biker') ||
       ofName.includes('Yoga') ||
-      ofName.includes('Cargo') ||
-      ofName.includes('Cyberpunk')
-    ? '#18181B'
+      ofName.includes('Leggings') ||
+      ofName.includes('Cargo Pants') ||
+      ofName.includes('Tapered Cargos') ||
+      ofName.includes('Techwear')
+    ? '#1E1B26'
     : isLabCoat
-    ? '#4C1D95'
-    : isShorts
-    ? skinHex
-    : isCropOrExposedMidriff || isFullGown || isMiniSkirtOrDress
-    ? (ofName.includes('Hanbok') || ofName.includes('Sari') || ofName.includes('Gown') || ofName.includes('Cheongsam') ? skinHex : outfitShadow)
+    ? '#334155'
     : outfitShadow;
 
   const armFill = isLabCoat
     ? '#F8FAFC'
-    : isTrenchCoat
-    ? '#C89D7C'
+    : ofName.includes('Trench')
+    ? '#C9A882'
+    : ofName.includes('Overcoat')
+    ? '#475569'
+    : ofName.includes('Preppy Knit Vest') || ofName.includes('Oxford')
+    ? '#F8FAFC'
+    : ofName.includes('Letterman')
+    ? '#F8FAFC'
+    : ofName.includes('Cardigan')
+    ? adjustHex(outfitHex, 18)
     : hasLongSleeves
     ? upperGarmentFill
     : skinHex;
   const handFill = ofName.includes('Dexter') ? '#8A2BE2' : skinHex;
+  const garmentEdge = adjustHex(upperGarmentShadow, -20);
+  const pantsEdge = adjustHex(pantsFill, -32);
 
-  const pupilOffsetX = isSideEye ? 1.5 : 0;
+  const pupilOffsetX = isSideEye ? 1.2 : 0;
+
+  const resolvedAngle: IsometricAngle = isometric
+    ? (isometricAngle ?? appearance.isometricAngle ?? 'left')
+    : 'front';
+  const isoSkewDeg =
+    resolvedAngle === 'left' ? -1.85 : resolvedAngle === 'right' ? 1.85 : 0;
+  const isoScaleX = resolvedAngle === 'front' ? 1 : 0.962;
+  const isoLightDx =
+    resolvedAngle === 'left' ? 3.2 : resolvedAngle === 'right' ? -3.2 : 0;
+  const isoHeadCx =
+    resolvedAngle === 'left' ? '32%' : resolvedAngle === 'right' ? '68%' : '38%';
+  const isoPlinthShift =
+    resolvedAngle === 'left' ? -1.5 : resolvedAngle === 'right' ? 1.5 : 0;
 
   const svgViewBox =
-    activeFraming === 'portrait' ? '54 0 112 114' : '0 -16 220 350';
+    activeFraming === 'portrait' ? '44 -12 132 124' : '0 -18 220 374';
+
+  const isPartyFull = false;
+  const partyBodyTransform: string | undefined = undefined;
+  const partyHeadTransform: string | undefined = undefined;
 
   const bodyTransform =
     activeFraming === 'full'
-      ? `translate(110, 316) scale(1, ${heightScale.toFixed(3)}) translate(-110, -316)`
+      ? `translate(110, 326) skewY(${isoSkewDeg}) scale(${(heightScale * isoScaleX).toFixed(3)}, ${heightScale.toFixed(3)}) translate(-110, -326)`
+      : isoSkewDeg !== 0
+      ? `translate(110, 48) skewY(${(isoSkewDeg * 0.65).toFixed(2)}) scale(${isoScaleX.toFixed(3)}, 1) translate(-110, -48)`
       : undefined;
 
-  // Apparel-optimized anatomical torso path: Neck Base -> Trapezius -> Deltoid Shoulder -> Bust -> Waist -> Hip -> Pelvis
+  const plinthTopFill = adjustHex(backdropHex, 28);
+  const plinthLeftFill = adjustHex(accentHex, -12);
+  const plinthRightFill = adjustHex(accentHex, -46);
+  const plinthHalfW = Math.min(62, Math.max(40, 42 * sizeScale));
+  const plinthHalfH = Math.round(plinthHalfW * 0.42);
+  const plinthDepth = 13;
+  const plinthCY = 327;
+  const plinthCX = 110 + isoPlinthShift;
+
+  // Sleek ZEPETO anatomical torso path: Neck Base (y=76.5) -> Shoulder (y=86) -> Bust (y=104) -> Waist (y=124) -> Hip Swell (y=149) -> Pelvis (y=164)
   const neckBaseL = 110 - neckHalf * 1.38;
   const neckBaseR = 110 + neckHalf * 1.38;
   const isRoundedMidsection =
     bodyShapeStr.includes('Round') ||
     bodyShapeStr.includes('Oval') ||
     bodyShapeStr.includes('Diamond');
-  const torsoPath = isRoundedMidsection
-    ? `M ${shL},87 Q ${(shL + neckBaseL) * 0.5},82 ${neckBaseL},79 Q 110,81 ${neckBaseR},79 Q ${(shR + neckBaseR) * 0.5},82 ${shR},87 Q ${Math.max(bustR, waR + 4)},108 ${Math.max(waR + 4, bustR - 1)},134 Q ${(Math.max(waR + 4, bustR - 1) + hiR) * 0.54},152 ${hiR},167 Q 110,171 ${hiL},167 Q ${(Math.min(waL - 4, bustL + 1) + hiL) * 0.46},152 ${Math.min(waL - 4, bustL + 1)},134 Q ${Math.min(bustL, waL - 4)},108 ${shL},87 Z`
-    : `M ${shL},87 Q ${(shL + neckBaseL) * 0.5},82 ${neckBaseL},79 Q 110,81 ${neckBaseR},79 Q ${(shR + neckBaseR) * 0.5},82 ${shR},87 Q ${bustR},108 ${waR},134 Q ${(waR + hiR) * 0.52},152 ${hiR},167 Q 110,171 ${hiL},167 Q ${(waL + hiL) * 0.48},152 ${waL},134 Q ${bustL},108 ${shL},87 Z`;
+  const effBustHalf = isRoundedMidsection ? Math.max(bustHalf, waHalf + 4) : bustHalf;
+  const effWaHalf = isRoundedMidsection ? Math.max(waHalf + 4, bustHalf - 1) : waHalf;
+  const effBustL = 110 - effBustHalf;
+  const effBustR = 110 + effBustHalf;
+  const effWaL = 110 - effWaHalf;
+  const effWaR = 110 + effWaHalf;
+  // Exact interpolated torso width where skirts/gowns attach at y=128 (16% from y=124 toward y=149)
+  const skirtWaHalf = effWaHalf * 0.84 + hiHalf * 0.16;
+  const skirtWaL = 110 - skirtWaHalf;
+  const skirtWaR = 110 + skirtWaHalf;
+  const shoulderSpan = Math.max(4, neckBaseL - shL);
+
+  // Real-Human Anatomical Torso Path: Trapezius -> Deltoid Shoulder -> Ribcage/Bust -> Organic Waist -> Iliac Crest -> Pelvis
+  const torsoPath = `M ${shL},85.5 C ${shL + shoulderSpan * 0.25},80.2 ${neckBaseL - shoulderSpan * 0.25},78.0 ${neckBaseL},76.2 Q 110,78.4 ${neckBaseR},76.2 C ${neckBaseR + shoulderSpan * 0.25},78.0 ${shR - shoulderSpan * 0.25},80.2 ${shR},85.5 C ${shR + 0.6},93.5 ${effBustR + 0.6},99.0 ${effBustR},105.5 C ${effBustR - 0.8},113.5 ${effWaR + 0.3},118.5 ${effWaR},124.0 C ${effWaR - 0.1},132.5 ${hiR - 0.5},139.0 ${hiR},149.0 C ${hiR + 0.2},155.5 ${hiR - 0.5},160.5 ${hiR - 1.4},164.2 Q 110,166.8 ${hiL + 1.4},164.2 C ${hiL + 0.5},160.5 ${hiL - 0.2},155.5 ${hiL},149.0 C ${hiL + 0.5},139.0 ${effWaL + 0.1},132.5 ${effWaL},124.0 C ${effWaL - 0.3},118.5 ${effBustL + 0.8},113.5 ${effBustL},105.5 C ${effBustL - 0.6},99.0 ${shL - 0.6},93.5 ${shL},85.5 Z`;
+
+  const isMultiPieceBottom =
+    !isDressOrRobe &&
+    !isLabCoat &&
+    !isTrenchCoat &&
+    !ofName.includes('Jumpsuit') &&
+    !ofName.includes('Bodysuit') &&
+    !ofName.includes('Dashiki') &&
+    !ofName.includes('Sari') &&
+    !ofName.includes('Kimono') &&
+    !ofName.includes('Hanbok');
+
+  const multiPieceBottomStartY =
+    isCropOrExposedMidriff ||
+    ofName.includes('High-Waist') ||
+    ofName.includes('Wide-Leg') ||
+    ofName.includes('Yoga') ||
+    ofName.includes('Leggings')
+      ? 135
+      : ofName.includes('Hoodie') ||
+        ofName.includes('Puffer') ||
+        ofName.includes('Jacket') ||
+        ofName.includes('Bomber') ||
+        ofName.includes('Letterman') ||
+        ofName.includes('Blazer') ||
+        ofName.includes('Tuxedo') ||
+        ofName.includes('Anchor') ||
+        ofName.includes('Techwear') ||
+        ofName.includes('Apron')
+      ? 154
+      : 148;
+
+  // Anatomically Sculpted Real-Human Legs (outer quadriceps, inner adductor, patella knee, asymmetric gastrocnemius calf & slim Achilles ankle)
+  const lKneeC = (hiL + 110) * 0.25 + leftAnkleX * 0.75;
+  const rKneeC = (hiR + 110) * 0.25 + rightAnkleX * 0.75;
+  const kneeHalf = clamp(legWidthTop * (isBaggyOrFlarePants ? 0.68 : 0.48), 3.9, 11.8);
+  const calfHalf = clamp(legWidthTop * (isBaggyOrFlarePants ? 0.72 : 0.56), 4.4, 12.6);
+  const ankleHalf = clamp(legWidthAnkle * (isBaggyOrFlarePants ? 1.42 : 0.8), 3.0, 11.2);
+
+  const lKneeOut = Math.max(46, lKneeC - kneeHalf);
+  const lKneeIn = Math.min(108.5, lKneeC + kneeHalf);
+  const lCalfOut = Math.max(46, (lKneeC * 0.25 + leftAnkleX * 0.75) - calfHalf * 1.04);
+  const lCalfIn = Math.min(108.5, (lKneeC * 0.25 + leftAnkleX * 0.75) + calfHalf * 0.94);
+  const lAnkOut = Math.max(46, leftAnkleX - ankleHalf);
+  const lAnkIn = Math.min(108.7, leftAnkleX + ankleHalf);
+
+  const rKneeIn = Math.max(111.5, rKneeC - kneeHalf);
+  const rKneeOut = Math.min(174, rKneeC + kneeHalf);
+  const rCalfIn = Math.max(111.5, (rKneeC * 0.25 + rightAnkleX * 0.75) - calfHalf * 0.94);
+  const rCalfOut = Math.min(174, (rKneeC * 0.25 + rightAnkleX * 0.75) + calfHalf * 1.04);
+  const rAnkIn = Math.max(111.3, rightAnkleX - ankleHalf);
+  const rAnkOut = Math.min(174, rightAnkleX + ankleHalf);
+
+  // Exact leg centerline at knee-high sock cuff (y=254) so stripes & cuff curves follow calf slope
+  const lSockCX = lKneeC * 0.42 + leftAnkleX * 0.58;
+  const rSockCX = rKneeC * 0.42 + rightAnkleX * 0.58;
+  // Real-Human Proportional Footwear synced to slender ankle width
+  const shoeToeOut = clamp(ankleHalf * 1.38, 5.2, 10.6);
+  const shoeHeelIn = clamp(ankleHalf * 0.32, 1.3, 2.6);
+
+  // Shared anatomical arm, elbow, forearm angle, wrist & grip coordinates (used by BOTH arms and Layer 12 hand props)
+  const lShX = shL + 2.4;
+  const lElX = Math.max(25, shL - 4.6);
+  const lWrX = Math.max(23, Math.min(shL - 3.4, hiL - 4.4));
+  const rShX = shR - 2.4;
+  const rElX = Math.min(195, shR + 4.6);
+  const rWrX = Math.min(197, Math.max(shR + 3.4, hiR + 4.4));
+  const armUpperHalf = armStrokeInner * 0.47;
+  const armElbowHalf = armStrokeInner * 0.36;
+  const armWristHalf = Math.max(1.9, armStrokeInner * 0.26);
+  const lWristAngle = clamp((Math.atan2(lElX - lWrX, 158 - 124) * 180) / Math.PI, -18, 18);
+  const rWristAngle = clamp((Math.atan2(rElX - rWrX, 158 - 124) * 180) / Math.PI, -18, 18);
+  const rWristRad = (rWristAngle * Math.PI) / 180;
+  const rGripX = rWrX - Math.sin(rWristRad) * 8.6;
+  const rGripY = 158 + Math.cos(rWristRad) * 8.6;
+
+  // Multi-curve anatomical human leg silhouettes (hip -> quad -> knee -> gastrocnemius calf -> Achilles -> ankle)
+  const lMidThighOut = Math.max(45, hiL * 0.72 + lKneeOut * 0.28 - (isBaggyOrFlarePants ? 0.6 : 1.8));
+  const lMidThighIn = Math.min(109.2, 110 * 0.62 + lKneeIn * 0.38 + (isBaggyOrFlarePants ? 0.5 : 0.2));
+  const rMidThighOut = Math.min(175, hiR * 0.72 + rKneeOut * 0.28 + (isBaggyOrFlarePants ? 0.6 : 1.8));
+  const rMidThighIn = Math.max(110.8, 110 * 0.62 + rKneeIn * 0.38 - (isBaggyOrFlarePants ? 0.5 : 0.2));
+
+  const leftLegPath = `M ${hiL + 0.4},150 C ${(hiL + 110) * 0.45},156 ${(hiL + 110) * 0.78},161.5 110,165.5 C ${lMidThighIn},188 ${lKneeIn + 0.6},216 ${lKneeIn},232 C ${lKneeIn - 0.1},240 ${lCalfIn + 1.0},252 ${lCalfIn},262 C ${lCalfIn - 0.6},278 ${lAnkIn + 0.8},294 ${lAnkIn},307 L ${lAnkOut},307 C ${lAnkOut - 0.7},294 ${lCalfOut - 0.6},278 ${lCalfOut},262 C ${lCalfOut - 0.5},251 ${lKneeOut - 0.2},240 ${lKneeOut},232 C ${lKneeOut - 0.8},215 ${lMidThighOut},182 ${hiL + 0.4},150 Z`;
+  const rightLegPath = `M 110,165.5 C ${(hiR + 110) * 0.78},161.5 ${(hiR + 110) * 0.45},156 ${hiR - 0.4},150 C ${rMidThighOut},182 ${rKneeOut + 0.8},215 ${rKneeOut},232 C ${rKneeOut + 0.2},240 ${rCalfOut + 0.5},251 ${rCalfOut},262 C ${rCalfOut + 0.6},278 ${rAnkOut + 0.7},294 ${rAnkOut},307 L ${rAnkIn},307 C ${rAnkIn - 0.8},294 ${rCalfIn + 0.6},278 ${rCalfIn},262 C ${rCalfIn - 1.0},252 ${rKneeIn + 0.1},240 ${rKneeIn},232 C ${rKneeIn - 0.6},216 ${rMidThighIn},188 110,165.5 Z`;
 
   return (
     <div
-      className={`relative flex items-center justify-center select-none overflow-hidden border-[3px] border-[#0D0D12] ${dimensionClasses} ${
-        activeMoveAnimation ? 'animate-bounce' : ''
-      } ${className}`}
+      className={`relative flex items-center justify-center select-none overflow-hidden ${
+        transparentBg
+          ? 'bg-transparent border-0'
+          : 'border border-[#0D0D12]/15 dark:border-white/15 bg-white/75 dark:bg-[#14101E]/75'
+      } ${dimensionClasses} ${activeMoveAnimation ? 'animate-bounce' : ''} ${className}`}
     >
       {/* Dynamic Selectable Background Scene */}
-      <BackgroundSceneLayer
-        styleName={outfit.backdropStyle}
-        primaryHex={backdropHex}
-        secondaryHex={backdropSecondaryHex}
-      />
+      {!transparentBg && (
+        <BackgroundSceneLayer
+          styleName={outfit.backdropStyle}
+          primaryHex={backdropHex}
+          secondaryHex={backdropSecondaryHex}
+        />
+      )}
 
-      {isLive && (
-        <div className="absolute top-2 left-2 bg-[#FF3300] text-white px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase tracking-widest border-2 border-[#0D0D12] z-20">
+      {isLive && !transparentBg && (
+        <div className="absolute top-2.5 left-2.5 bg-[#FF8000] text-[#0D0D12] px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-widest border border-[#0D0D12]/25 z-20">
           ON AIR
         </div>
       )}
@@ -526,66 +776,214 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
           <clipPath id={`torso-clip-${uid}`}>
             <path d={torsoPath} />
           </clipPath>
+          <clipPath id={`upper-torso-outline-clip-${uid}`}>
+            <rect x="0" y="0" width="220" height={multiPieceBottomStartY} />
+          </clipPath>
+          <clipPath id={`lower-torso-outline-clip-${uid}`}>
+            <rect x="0" y={multiPieceBottomStartY} width="220" height={Math.max(0, 151 - multiPieceBottomStartY)} />
+          </clipPath>
+          <clipPath id={`bare-shoulder-outline-clip-${uid}`}>
+            <rect x="0" y="0" width="220" height="92" />
+          </clipPath>
+          <clipPath id={`torso-body-below-shoulders-clip-${uid}`}>
+            <rect x="0" y="92" width="220" height="84" />
+          </clipPath>
+          <clipPath id={`skirt-torso-outline-clip-${uid}`}>
+            <rect x="0" y="0" width="220" height={ofName.includes('Hanbok') ? 112 : 129} />
+          </clipPath>
+          <clipPath id={`coat-torso-outline-clip-${uid}`}>
+            <rect x="0" y="0" width="220" height="161" />
+          </clipPath>
+          <clipPath id={`left-leg-clip-${uid}`}>
+            <path d={leftLegPath} />
+          </clipPath>
+          <clipPath id={`right-leg-clip-${uid}`}>
+            <path d={rightLegPath} />
+          </clipPath>
+          <clipPath id={`sock-band-clip-${uid}`}>
+            <rect x="0" y="254" width="220" height="60" />
+          </clipPath>
           <clipPath id={`head-clip-${uid}`}>
             <path d={headPath} />
           </clipPath>
           <clipPath id={`left-eye-clip-${uid}`}>
-            <ellipse cx={leftEyeX} cy="45" rx={eyeRx} ry={eyeRy} />
+            <ellipse cx={leftEyeX} cy="44" rx={eyeRx} ry={eyeRy} />
           </clipPath>
           <clipPath id={`right-eye-clip-${uid}`}>
-            <ellipse cx={rightEyeX} cy="45" rx={eyeRx} ry={eyeRy} />
+            <ellipse cx={rightEyeX} cy="44" rx={eyeRx} ry={eyeRy} />
           </clipPath>
-          {/* Proprietary ZEPETO × CN 3D-Toon Cel Gradients */}
-          <radialGradient id={`skin-grad-${uid}`} cx="38%" cy="32%" r="72%">
+          {/* ZEPETO Soft Airbrush & Subtle Ambient Drop Shadow Filters */}
+          <filter id={`zepeto-blur-${uid}`} x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="1.8" />
+          </filter>
+          <filter id={`zepeto-drop-${uid}`} x="-20%" y="-15%" width="140%" height="135%">
+            <feDropShadow
+              dx={isoLightDx}
+              dy="2.6"
+              stdDeviation="1.9"
+              floodColor="#1D162B"
+              floodOpacity={resolvedAngle === 'front' ? '0.18' : '0.24'}
+            />
+          </filter>
+          {/* My Party World 3D Glossy Vinyl Skin, Limb, Garment, Hair & Ring-Light Iris Gradients */}
+          <radialGradient id={`skin-grad-${uid}`} cx={isoHeadCx} cy="24%" r="76%">
             <stop offset="0%" stopColor={skinHighlight} />
-            <stop offset="55%" stopColor={skinHex} />
-            <stop offset="100%" stopColor={skinShadow} />
+            <stop offset="46%" stopColor={skinHex} />
+            <stop offset="86%" stopColor={skinShadow} />
+            <stop offset="100%" stopColor={adjustHex(skinShadow, -8)} />
           </radialGradient>
-          <linearGradient id={`garment-grad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={upperGarmentHighlight} />
-            <stop offset="48%" stopColor={upperGarmentFill} />
+          <linearGradient id={`skin-limb-grad-${uid}`} x1={resolvedAngle === 'right' ? '100%' : '0%'} y1="0%" x2={resolvedAngle === 'right' ? '0%' : '100%'} y2="0%">
+            <stop offset="0%" stopColor={skinHighlight} />
+            <stop offset="44%" stopColor={skinHex} />
+            <stop offset="100%" stopColor={skinShadow} />
+          </linearGradient>
+          <linearGradient id={`garment-grad-${uid}`} x1={resolvedAngle === 'right' ? '100%' : '0%'} y1="0%" x2={resolvedAngle === 'right' ? '0%' : '100%'} y2="100%">
+            <stop offset="0%" stopColor={adjustHex(upperGarmentHighlight, 8)} />
+            <stop offset="46%" stopColor={upperGarmentFill} />
             <stop offset="100%" stopColor={upperGarmentShadow} />
           </linearGradient>
-          <linearGradient id={`hair-grad-${uid}`} x1="0%" y1="0%" x2="80%" y2="100%">
-            <stop offset="0%" stopColor={hairHighlight} />
-            <stop offset="45%" stopColor={hairHex} />
-            <stop offset="100%" stopColor={hairShadow} />
+          <linearGradient id={`pants-grad-${uid}`} x1={resolvedAngle === 'right' ? '100%' : '0%'} y1="0%" x2={resolvedAngle === 'right' ? '0%' : '100%'} y2="0%">
+            <stop offset="0%" stopColor={adjustHex(pantsFill, 28)} />
+            <stop offset="48%" stopColor={pantsFill} />
+            <stop offset="100%" stopColor={adjustHex(pantsFill, -18)} />
           </linearGradient>
+          <linearGradient id={`hair-grad-${uid}`} x1={resolvedAngle === 'right' ? '85%' : '15%'} y1="0%" x2={resolvedAngle === 'right' ? '15%' : '85%'} y2="100%">
+            <stop offset="0%" stopColor={adjustHex(hairHighlight, 10)} />
+            <stop offset={hasCustomHairHighlight ? '36%' : '44%'} stopColor={hairHex} />
+            <stop offset="100%" stopColor={hasCustomHairHighlight ? adjustHex(hairHighlight, -8) : hairShadow} />
+          </linearGradient>
+          <linearGradient id={`facial-hair-grad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={facialHairHighlight} />
+            <stop offset="50%" stopColor={facialHairHex} />
+            <stop offset="100%" stopColor={facialHairEdge} />
+          </linearGradient>
+          <radialGradient id={`iris-left-${uid}`} cx="50%" cy="62%" r="60%">
+            <stop offset="0%" stopColor={eyeLightLeft} />
+            <stop offset="48%" stopColor={eyeHexLeft} />
+            <stop offset="86%" stopColor={eyeDarkLeft} />
+            <stop offset="100%" stopColor={adjustHex(eyeDarkLeft, -26)} />
+          </radialGradient>
+          <radialGradient id={`iris-right-${uid}`} cx="50%" cy="62%" r="60%">
+            <stop offset="0%" stopColor={eyeLightRight} />
+            <stop offset="48%" stopColor={eyeHexRight} />
+            <stop offset="86%" stopColor={eyeDarkRight} />
+            <stop offset="100%" stopColor={adjustHex(eyeDarkRight, -26)} />
+          </radialGradient>
+          <radialGradient id={`cheek-blush-${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={blushHex} stopOpacity={hasCustomBlushColor ? '0.68' : '0.52'} />
+            <stop offset="60%" stopColor={blushHex} stopOpacity={hasCustomBlushColor ? '0.30' : '0.20'} />
+            <stop offset="100%" stopColor={blushHex} stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`skin-head-shade-${uid}`} cx={isoHeadCx} cy="26%" r="74%">
+            <stop offset="0%" stopColor={skinHighlight} stopOpacity="0.64" />
+            <stop offset="48%" stopColor={skinHex} stopOpacity="0" />
+            <stop offset="100%" stopColor={adjustHex(skinShadow, -10)} stopOpacity="0.44" />
+          </radialGradient>
+          <radialGradient id={`pedestal-glow-${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.78" />
+            <stop offset="58%" stopColor={accentHex} stopOpacity="0.30" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </radialGradient>
         </defs>
 
-        <g transform={bodyTransform}>
-          {/* Ground Shadow */}
-          {activeFraming === 'full' && (
-            <ellipse
-              cx="110"
-              cy="318"
-              rx={Math.min(58, 38 * sizeScale)}
-              ry="7"
-              fill="#0D0D12"
-              opacity="0.35"
+        {/* ZEPETO 3D Isometric Diamond Plinth & Grounding (sits flat below skew transform) */}
+        {activeFraming === 'full' && isometric && !transparentBg && (
+          <g id="iso-plinth">
+            {/* Soft floating drop shadow beneath plinth */}
+            <polygon
+              points={`${plinthCX},${plinthCY - plinthHalfH + plinthDepth + 9} ${plinthCX + plinthHalfW + 5},${plinthCY + plinthDepth + 9} ${plinthCX},${plinthCY + plinthHalfH + plinthDepth + 9} ${plinthCX - plinthHalfW - 5},${plinthCY + plinthDepth + 9}`}
+              fill={inkCol}
+              opacity="0.16"
+              filter={`url(#zepeto-blur-${uid})`}
             />
+            {/* Left extruded isometric face */}
+            <polygon
+              points={`${plinthCX - plinthHalfW},${plinthCY} ${plinthCX},${plinthCY + plinthHalfH} ${plinthCX},${plinthCY + plinthHalfH + plinthDepth} ${plinthCX - plinthHalfW},${plinthCY + plinthDepth}`}
+              fill={plinthLeftFill}
+              stroke="#0D0D12"
+              strokeOpacity="0.22"
+              strokeWidth="0.9"
+              strokeLinejoin="round"
+            />
+            {/* Right extruded isometric face */}
+            <polygon
+              points={`${plinthCX + plinthHalfW},${plinthCY} ${plinthCX},${plinthCY + plinthHalfH} ${plinthCX},${plinthCY + plinthHalfH + plinthDepth} ${plinthCX + plinthHalfW},${plinthCY + plinthDepth}`}
+              fill={plinthRightFill}
+              stroke="#0D0D12"
+              strokeOpacity="0.26"
+              strokeWidth="0.9"
+              strokeLinejoin="round"
+            />
+            {/* Top diamond stage face */}
+            <polygon
+              points={`${plinthCX},${plinthCY - plinthHalfH} ${plinthCX + plinthHalfW},${plinthCY} ${plinthCX},${plinthCY + plinthHalfH} ${plinthCX - plinthHalfW},${plinthCY}`}
+              fill={plinthTopFill}
+              stroke="#FFFFFF"
+              strokeOpacity="0.65"
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+            {/* Inner square-color rim accents */}
+            <polygon
+              points={`${plinthCX},${plinthCY - plinthHalfH + 4} ${plinthCX + plinthHalfW - 9},${plinthCY} ${plinthCX},${plinthCY + plinthHalfH - 4} ${plinthCX - plinthHalfW + 9},${plinthCY}`}
+              fill={`url(#pedestal-glow-${uid})`}
+              stroke={accentHex}
+              strokeOpacity="0.45"
+              strokeWidth="0.8"
+            />
+            {/* 4-color Square Color Theory front edge bar */}
+            <line x1={plinthCX - plinthHalfW} y1={plinthCY + plinthDepth - 2} x2={plinthCX - plinthHalfW * 0.5} y2={plinthCY + plinthHalfH * 0.5 + plinthDepth - 2} stroke="#FF00FF" strokeWidth="2.4" />
+            <line x1={plinthCX - plinthHalfW * 0.5} y1={plinthCY + plinthHalfH * 0.5 + plinthDepth - 2} x2={plinthCX} y2={plinthCY + plinthHalfH + plinthDepth - 2} stroke="#FF8000" strokeWidth="2.4" />
+            <line x1={plinthCX} y1={plinthCY + plinthHalfH + plinthDepth - 2} x2={plinthCX + plinthHalfW * 0.5} y2={plinthCY + plinthHalfH * 0.5 + plinthDepth - 2} stroke="#00E038" strokeWidth="2.4" />
+            <line x1={plinthCX + plinthHalfW * 0.5} y1={plinthCY + plinthHalfH * 0.5 + plinthDepth - 2} x2={plinthCX + plinthHalfW} y2={plinthCY + plinthDepth - 2} stroke="#0080FF" strokeWidth="2.4" />
+          </g>
+        )}
+
+        <g transform={bodyTransform} filter={isometric ? `url(#zepeto-drop-${uid})` : undefined}>
+          {/* ZEPETO 3D Studio Floor Glow & Grounded Isometric Contact Shadow */}
+          {activeFraming === 'full' && (
+            <>
+              {(!isometric || transparentBg) && (
+                <polygon
+                  points={`110,${325 - 10} ${110 + Math.min(48, 30 * sizeScale)},325 110,${325 + 10} ${110 - Math.min(48, 30 * sizeScale)},325`}
+                  fill={inkCol}
+                  opacity={transparentBg ? '0.28' : '0.18'}
+                  filter={`url(#zepeto-blur-${uid})`}
+                />
+              )}
+              <ellipse
+                cx={110 + isoLightDx * 1.1}
+                cy="326"
+                rx={Math.min(40, 25 * sizeScale)}
+                ry="4.2"
+                fill={inkCol}
+                opacity="0.24"
+                filter={`url(#zepeto-blur-${uid})`}
+              />
+            </>
           )}
 
-          {/* ================= 1. BACK HAIR LAYER (ADJUSTABLE METRIC LENGTH 0-120 CM) ================= */}
+          {/* ================= 1. BACK HAIR LAYER (MY PARTY WORLD VOLUME + METRIC LENGTH 0-120 CM) ================= */}
           <g id="back-hair">
+            <g transform={partyBodyTransform}>
             {!isShavedZeroCm && (
               <>
                 {(isPonytail || isHybridPompTail) && hairLenCm >= 4 && (
                   <>
                     <path
-                      d={`M 91,34 Q ${110 - hairWidthSpread * 0.95},${hairMidY} ${110 - hairWidthSpread * 0.85},${hairDropY} Q 110,${Math.min(286, hairDropY + 8)} ${110 + hairWidthSpread * 0.85},${hairDropY} Q ${110 + hairWidthSpread * 0.95},${hairMidY} 129,34 Z`}
-                      fill={hairShadow}
-                      stroke="#0D0D12"
-                      strokeWidth="3.4"
+                      d={`M ${110 - headTempleX - 1},34 Q ${110 - hairWidthSpread * 0.92},${hairMidY} ${110 - hairWidthSpread * 0.82},${hairDropY} Q 110,${Math.min(286, hairDropY + 8)} ${110 + hairWidthSpread * 0.82},${hairDropY} Q ${110 + hairWidthSpread * 0.92},${hairMidY} ${110 + headTempleX + 1},34 Z`}
+                      fill={`url(#hair-grad-${uid})`}
+                      stroke={hairEdge}
+                      strokeWidth="1.05"
                       strokeLinejoin="round"
                     />
                     <path
-                      d={`M 96,42 Q ${110 - hairWidthSpread * 0.45},${hairMidY} ${110 - hairWidthSpread * 0.35},${Math.max(52, hairDropY - 6)}`}
+                      d={`M ${110 - headTempleX * 0.72},42 Q ${110 - hairWidthSpread * 0.44},${hairMidY} ${110 - hairWidthSpread * 0.34},${Math.max(52, hairDropY - 6)}`}
                       fill="none"
                       stroke={hairHighlight}
-                      strokeWidth="2.2"
+                      strokeWidth="2.4"
                       strokeLinecap="round"
-                      opacity="0.65"
+                      opacity="0.72"
                     />
                   </>
                 )}
@@ -593,68 +991,49 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
                 {(isWaves || isLongStraight || isLongBob || (!isBoxBraids && !isLocs && !isPonytail && !isHybridPompTail && !isPigtails && !isVoluminousCurls && !isAfro && !isHijab && !isTurban && !isHood && hairLenCm >= 14)) && hairLenCm >= 6 && (
                   <>
                     <path
-                      d={`M 86,32 Q ${110 - hairWidthSpread - (isWaves ? 5 : 0)},${hairMidY} ${110 - hairWidthSpread * 0.88},${hairDropY} Q 110,${Math.min(286, hairDropY + (isWaves ? 10 : 5))} ${110 + hairWidthSpread * 0.88},${hairDropY} Q ${110 + hairWidthSpread + (isWaves ? 5 : 0)},${hairMidY} 134,32 Z`}
+                      d={`M ${110 - headTempleX - 3.5},32 Q ${110 - hairWidthSpread - (isWaves ? 4 : 0)},${hairMidY} ${110 - hairWidthSpread * 0.84},${hairDropY} Q 110,${Math.min(286, hairDropY + (isWaves ? 10 : 5))} ${110 + hairWidthSpread * 0.84},${hairDropY} Q ${110 + hairWidthSpread + (isWaves ? 4 : 0)},${hairMidY} ${110 + headTempleX + 3.5},32 Z`}
                       fill={`url(#hair-grad-${uid})`}
-                      stroke="#0D0D12"
-                      strokeWidth="3.4"
+                      stroke={hairEdge}
+                      strokeWidth="1.05"
                       strokeLinejoin="round"
                     />
                     {hairLenCm >= 28 && (
                       <>
                         <path
-                          d={`M ${110 - hairWidthSpread * 0.56},66 Q ${110 - hairWidthSpread * 0.72},${hairMidY} ${110 - hairWidthSpread * 0.62},${hairDropY - 6}`}
+                          d={`M ${110 - hairWidthSpread * 0.54},66 Q ${110 - hairWidthSpread * 0.7},${hairMidY} ${110 - hairWidthSpread * 0.6},${hairDropY - 6}`}
                           fill="none"
                           stroke={hairShadow}
-                          strokeWidth="1.8"
+                          strokeWidth="1.6"
                           strokeLinecap="round"
-                          opacity="0.55"
+                          opacity="0.42"
                         />
                         <path
-                          d={`M ${110 + hairWidthSpread * 0.56},66 Q ${110 + hairWidthSpread * 0.72},${hairMidY} ${110 + hairWidthSpread * 0.62},${hairDropY - 6}`}
+                          d={`M ${110 + hairWidthSpread * 0.54},66 Q ${110 + hairWidthSpread * 0.7},${hairMidY} ${110 + hairWidthSpread * 0.6},${hairDropY - 6}`}
                           fill="none"
                           stroke={hairShadow}
-                          strokeWidth="1.8"
+                          strokeWidth="1.6"
                           strokeLinecap="round"
-                          opacity="0.55"
+                          opacity="0.42"
                         />
                       </>
                     )}
-                  </>
-                )}
-
-                {isSpaceBuns && (
-                  <>
-                    <circle cx="84" cy="24" r={8.5 * clamp(hairTopScale, 0.7, 1.35)} fill={hairHex} stroke="#0D0D12" strokeWidth="3.2" />
-                    <circle cx="136" cy="24" r={8.5 * clamp(hairTopScale, 0.7, 1.35)} fill={hairHex} stroke="#0D0D12" strokeWidth="3.2" />
-                    <path d="M 80,21 Q 84,17 88,21" fill="none" stroke={hairHighlight} strokeWidth="2" strokeLinecap="round" />
-                    <path d="M 132,21 Q 136,17 140,21" fill="none" stroke={hairHighlight} strokeWidth="2" strokeLinecap="round" />
-                  </>
-                )}
-
-                {isChignonOrHalo && (
-                  <>
-                    <circle cx="110" cy="20" r={9.5 * clamp(hairTopScale, 0.7, 1.35)} fill={hairShadow} stroke="#0D0D12" strokeWidth="3" />
-                    <ellipse cx="110" cy="68" rx={12 * clamp(hairTopScale, 0.75, 1.4)} ry={6 + Math.min(hairLenCm, 40) * 0.14} fill={hairShadow} stroke="#0D0D12" strokeWidth="3" />
                   </>
                 )}
 
                 {isVoluminousCurls && hairLenCm >= 6 && (
                   <>
-                    <circle cx="110" cy="28" r={18 + Math.min(hairLenCm, 45) * 0.16} fill={hairHex} stroke="#0D0D12" strokeWidth="3.2" />
-                    <circle cx="83" cy="48" r={11 + Math.min(hairLenCm, 40) * 0.12} fill={hairHex} stroke="#0D0D12" strokeWidth="3.2" />
-                    <circle cx="137" cy="48" r={11 + Math.min(hairLenCm, 40) * 0.12} fill={hairHex} stroke="#0D0D12" strokeWidth="3.2" />
                     {hairDropY >= 68 && (
                       <>
-                        <circle cx={110 - hairWidthSpread * 0.78} cy={Math.min(hairDropY - 8, 90)} r="13" fill={hairShadow} stroke="#0D0D12" strokeWidth="3.2" />
-                        <circle cx={110 + hairWidthSpread * 0.78} cy={Math.min(hairDropY - 8, 90)} r="13" fill={hairShadow} stroke="#0D0D12" strokeWidth="3.2" />
+                        <circle cx={110 - hairWidthSpread * 0.75} cy={Math.min(hairDropY - 8, 90)} r="12" fill={hairShadow} stroke={hairEdge} strokeWidth="1.05" />
+                        <circle cx={110 + hairWidthSpread * 0.75} cy={Math.min(hairDropY - 8, 90)} r="12" fill={hairShadow} stroke={hairEdge} strokeWidth="1.05" />
                       </>
                     )}
                     {hairDropY >= 105 && (
                       <path
-                        d={`M 84,56 Q ${110 - hairWidthSpread * 1.05},${hairMidY} ${110 - hairWidthSpread * 0.85},${hairDropY} Q 110,${hairDropY + 10} ${110 + hairWidthSpread * 0.85},${hairDropY} Q ${110 + hairWidthSpread * 1.05},${hairMidY} 136,56 Z`}
+                        d={`M ${110 - headTempleX - 5},54 Q ${110 - hairWidthSpread * 1.02},${hairMidY} ${110 - hairWidthSpread * 0.82},${hairDropY} Q 110,${hairDropY + 10} ${110 + hairWidthSpread * 0.82},${hairDropY} Q ${110 + hairWidthSpread * 1.02},${hairMidY} ${110 + headTempleX + 5},54 Z`}
                         fill={hairShadow}
-                        stroke="#0D0D12"
-                        strokeWidth="3.2"
+                        stroke={hairEdge}
+                        strokeWidth="1.05"
                       />
                     )}
                   </>
@@ -662,22 +1041,25 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
 
                 {isBoxBraids && hairLenCm >= 4 && (
                   <>
-                    {[78, 84, 90, 130, 136, 142].map((bx, i) => {
-                      const startY = 34 + (i % 2) * 2;
+                    {[-11, -5.5, 0].flatMap((dx, i) => [
+                      { bx: 110 - headTempleX - 3 + dx * 0.65, idx: i },
+                      { bx: 110 + headTempleX + 3 - dx * 0.65, idx: i + 3 },
+                    ]).map(({ bx, idx }) => {
+                      const startY = 33 + (idx % 2) * 2;
                       const bLen = Math.max(14, hairDropY - startY);
                       return (
-                        <g key={bx}>
+                        <g key={`${bx}-${idx}`}>
                           <rect
-                            x={bx - 3}
+                            x={bx - 2.6}
                             y={startY}
-                            width="6"
+                            width="5.2"
                             height={bLen}
-                            rx="3"
-                            fill={hairHex}
-                            stroke="#0D0D12"
-                            strokeWidth="2.4"
+                            rx="2.6"
+                            fill={`url(#hair-grad-${uid})`}
+                            stroke={hairEdge}
+                            strokeWidth="0.95"
                           />
-                          <circle cx={bx} cy={startY + bLen} r="2.6" fill={accentHex} stroke="#0D0D12" strokeWidth="1.5" />
+                          <circle cx={bx} cy={startY + bLen} r="2.4" fill={accentHex} stroke={hairEdge} strokeWidth="0.9" />
                         </g>
                       );
                     })}
@@ -686,23 +1068,26 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
 
                 {isLocs && hairLenCm >= 4 && (
                   <>
-                    {[79, 86, 93, 127, 134, 141].map((lx, i) => {
-                      const endY = Math.max(50, hairDropY - (i % 2) * 4);
-                      const ctrlX = lx + (i < 3 ? -5 : 5);
+                    {[-9, -3.5, 2].flatMap((dx, i) => [
+                      { lx: 110 - headTempleX - 2 + dx * 0.7, side: -1, idx: i },
+                      { lx: 110 + headTempleX + 2 - dx * 0.7, side: 1, idx: i + 3 },
+                    ]).map(({ lx, side, idx }) => {
+                      const endY = Math.max(50, hairDropY - (idx % 2) * 4);
+                      const ctrlX = lx + side * 4.5;
                       return (
-                        <g key={lx}>
+                        <g key={`${lx}-${idx}`}>
                           <path
-                            d={`M ${lx},32 Q ${ctrlX},${(32 + endY) * 0.52} ${lx + (i < 3 ? -3 : 3)},${endY}`}
+                            d={`M ${lx},32 Q ${ctrlX},${(32 + endY) * 0.52} ${lx + side * 2.5},${endY}`}
                             fill="none"
-                            stroke="#0D0D12"
-                            strokeWidth="7.5"
+                            stroke={hairEdge}
+                            strokeWidth="5.0"
                             strokeLinecap="round"
                           />
                           <path
-                            d={`M ${lx},32 Q ${ctrlX},${(32 + endY) * 0.52} ${lx + (i < 3 ? -3 : 3)},${endY}`}
+                            d={`M ${lx},32 Q ${ctrlX},${(32 + endY) * 0.52} ${lx + side * 2.5},${endY}`}
                             fill="none"
                             stroke={hairHex}
-                            strokeWidth="4"
+                            strokeWidth="3.5"
                             strokeLinecap="round"
                           />
                         </g>
@@ -711,324 +1096,528 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
                   </>
                 )}
 
-                {isAfro && (
-                  <>
-                    <circle cx="110" cy="36" r={clamp(22 + hairLenCm * 0.32, 22, 42)} fill={hairHex} stroke="#0D0D12" strokeWidth="3.5" />
-                    {hairDropY >= 100 && (
-                      <path
-                        d={`M 82,48 Q ${110 - hairWidthSpread * 0.95},${hairMidY} ${110 - hairWidthSpread * 0.78},${hairDropY} Q 110,${hairDropY + 8} ${110 + hairWidthSpread * 0.78},${hairDropY} Q ${110 + hairWidthSpread * 0.95},${hairMidY} 138,48 Z`}
-                        fill={hairShadow}
-                        stroke="#0D0D12"
-                        strokeWidth="3.2"
-                      />
-                    )}
-                  </>
+                {isAfro && hairDropY >= 100 && (
+                  <path
+                    d={`M ${110 - headTempleX - 7},47 Q ${110 - hairWidthSpread * 0.92},${hairMidY} ${110 - hairWidthSpread * 0.75},${hairDropY} Q 110,${hairDropY + 8} ${110 + hairWidthSpread * 0.75},${hairDropY} Q ${110 + hairWidthSpread * 0.92},${hairMidY} ${110 + headTempleX + 7},47 Z`}
+                    fill={hairShadow}
+                    stroke={hairEdge}
+                    strokeWidth="1.05"
+                  />
                 )}
 
-                {isPigtails && hairLenCm >= 4 && (
+                {isPigtails && hairLenCm > 22 && (
                   <>
-                    {hairLenCm <= 22 ? (
-                      <>
-                        <circle cx="80" cy="44" r={9 + hairLenCm * 0.25} fill={hairHex} stroke="#0D0D12" strokeWidth="3.4" />
-                        <circle cx="140" cy="44" r={9 + hairLenCm * 0.25} fill={hairHex} stroke="#0D0D12" strokeWidth="3.4" />
-                      </>
-                    ) : (
-                      <>
-                        <path
-                          d={`M 88,40 Q 64,${44 + (hairDropY - 44) * 0.45} 74,${hairDropY} Q 86,${hairDropY + 4} 91,56 Z`}
-                          fill={hairHex}
-                          stroke="#0D0D12"
-                          strokeWidth="3.4"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d={`M 132,40 Q 156,${44 + (hairDropY - 44) * 0.45} 146,${hairDropY} Q 134,${hairDropY + 4} 129,56 Z`}
-                          fill={hairHex}
-                          stroke="#0D0D12"
-                          strokeWidth="3.4"
-                          strokeLinejoin="round"
-                        />
-                      </>
-                    )}
-                    <circle cx="89" cy="42" r="3" fill={accentHex} stroke="#0D0D12" strokeWidth="2" />
-                    <circle cx="131" cy="42" r="3" fill={accentHex} stroke="#0D0D12" strokeWidth="2" />
-                  </>
-                )}
-
-                {isFloppyEars && (
-                  <>
-                    <ellipse cx="83" cy={46 + Math.min(18, hairLenCm * 0.28)} rx="6.5" ry={12 + Math.min(20, hairLenCm * 0.35)} transform={`rotate(14 83 ${46 + Math.min(18, hairLenCm * 0.28)})`} fill={hairHex} stroke="#0D0D12" strokeWidth="3.2" />
-                    <ellipse cx="137" cy={46 + Math.min(18, hairLenCm * 0.28)} rx="6.5" ry={12 + Math.min(20, hairLenCm * 0.35)} transform={`rotate(-14 137 ${46 + Math.min(18, hairLenCm * 0.28)})`} fill={hairHex} stroke="#0D0D12" strokeWidth="3.2" />
+                    <path
+                      d={`M ${110 - headTempleX - 2},39 Q ${110 - headTempleX - 24},${44 + (hairDropY - 44) * 0.45} ${110 - headTempleX - 14},${hairDropY} Q ${110 - headTempleX - 3},${hairDropY + 4} ${110 - headTempleX + 1},55 Z`}
+                      fill={`url(#hair-grad-${uid})`}
+                      stroke={hairEdge}
+                      strokeWidth="1.05"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d={`M ${110 + headTempleX + 2},39 Q ${110 + headTempleX + 24},${44 + (hairDropY - 44) * 0.45} ${110 + headTempleX + 14},${hairDropY} Q ${110 + headTempleX + 3},${hairDropY + 4} ${110 + headTempleX - 1},55 Z`}
+                      fill={`url(#hair-grad-${uid})`}
+                      stroke={hairEdge}
+                      strokeWidth="1.05"
+                      strokeLinejoin="round"
+                    />
                   </>
                 )}
               </>
             )}
+            </g>
 
-            {isHijab && (
-              <path
-                d={`M 80,${Math.max(80, Math.min(165, hairDropY))} Q 78,18 110,18 Q 142,18 140,${Math.max(80, Math.min(165, hairDropY))} Q 124,${Math.max(88, Math.min(174, hairDropY + 8))} 110,${Math.max(86, Math.min(172, hairDropY + 6))} Q 96,${Math.max(88, Math.min(174, hairDropY + 8))} 80,${Math.max(80, Math.min(165, hairDropY))} Z`}
-                fill={hairHex}
-                stroke="#0D0D12"
-                strokeWidth="3.5"
-                strokeLinejoin="round"
-              />
-            )}
-            {isTurban && (
-              <path
-                d="M 85,46 Q 82,12 110,12 Q 138,12 135,46 Q 122,38 110,40 Q 98,38 85,46 Z"
-                fill={hairHex}
-                stroke="#0D0D12"
-                strokeWidth="3.4"
-                strokeLinejoin="round"
-              />
-            )}
-            {isHood && (
-              <path
-                d="M 83,76 Q 82,16 110,16 Q 138,16 137,76 Z"
-                fill={upperGarmentShadow}
-                stroke="#0D0D12"
-                strokeWidth="3.5"
-                strokeLinejoin="round"
-              />
-            )}
+            {/* Crown & Head-Attached Back Hair scaled with My Party World Head */}
+            <g transform={partyHeadTransform}>
+              {!isShavedZeroCm && (
+                <>
+                  {isSpaceBuns && (
+                    <>
+                      <circle cx={110 - headTempleX - 6} cy={headTopY + 3} r={8.0 * clamp(hairTopScale, 0.7, 1.32)} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                      <circle cx={110 + headTempleX + 6} cy={headTopY + 3} r={8.0 * clamp(hairTopScale, 0.7, 1.32)} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                      <path d={`M ${110 - headTempleX - 10},${headTopY} Q ${110 - headTempleX - 6},${headTopY - 4} ${110 - headTempleX - 2},${headTopY}`} fill="none" stroke={hairHighlight} strokeWidth="2.2" strokeLinecap="round" opacity="0.88" />
+                      <path d={`M ${110 + headTempleX + 2},${headTopY} Q ${110 + headTempleX + 6},${headTopY - 4} ${110 + headTempleX + 10},${headTopY}`} fill="none" stroke={hairHighlight} strokeWidth="2.2" strokeLinecap="round" opacity="0.88" />
+                    </>
+                  )}
+                  {isChignonOrHalo && (
+                    <>
+                      <circle cx="110" cy={headTopY - 1} r={9.0 * clamp(hairTopScale, 0.7, 1.35)} fill={hairShadow} stroke={hairEdge} strokeWidth="1.0" />
+                      <ellipse cx="110" cy={headChinY + 4} rx={11.5 * clamp(hairTopScale, 0.75, 1.35)} ry={5.5 + Math.min(hairLenCm, 40) * 0.14} fill={hairShadow} stroke={hairEdge} strokeWidth="1.0" />
+                    </>
+                  )}
+                  {isVoluminousCurls && hairLenCm >= 6 && (
+                    <>
+                      <circle cx="110" cy={headTopY + 6} r={16.5 + Math.min(hairLenCm, 45) * 0.15} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                      <circle cx={110 - headTempleX - 6} cy="47" r={10.2 + Math.min(hairLenCm, 40) * 0.11} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                      <circle cx={110 + headTempleX + 6} cy="47" r={10.2 + Math.min(hairLenCm, 40) * 0.11} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                    </>
+                  )}
+                  {isAfro && (
+                    <circle cx="110" cy="36" r={clamp(headTempleX + 4 + hairLenCm * 0.28, 21, 38)} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.05" />
+                  )}
+                  {isPigtails && hairLenCm >= 4 && (
+                    <>
+                      {hairLenCm <= 22 && (
+                        <>
+                          <circle cx={110 - headTempleX - 9} cy="43" r={8.2 + hairLenCm * 0.24} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                          <circle cx={110 + headTempleX + 9} cy="43" r={8.2 + hairLenCm * 0.24} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                        </>
+                      )}
+                      <circle cx={110 - headTempleX - 1} cy="41" r="2.9" fill={accentHex} stroke={hairEdge} strokeWidth="0.9" />
+                      <circle cx={110 + headTempleX + 1} cy="41" r="2.9" fill={accentHex} stroke={hairEdge} strokeWidth="0.9" />
+                    </>
+                  )}
+                  {isFloppyEars && (
+                    <>
+                      <ellipse cx={110 - headTempleX - 7} cy={45 + Math.min(18, hairLenCm * 0.28)} rx="6.0" ry={11 + Math.min(19, hairLenCm * 0.34)} transform={`rotate(14 ${110 - headTempleX - 7} ${45 + Math.min(18, hairLenCm * 0.28)})`} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                      <ellipse cx={110 + headTempleX + 7} cy={45 + Math.min(18, hairLenCm * 0.28)} rx="6.0" ry={11 + Math.min(19, hairLenCm * 0.34)} transform={`rotate(-14 ${110 + headTempleX + 7} ${45 + Math.min(18, hairLenCm * 0.28)})`} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                    </>
+                  )}
+                </>
+              )}
+
+              {isHijab && (
+                <path
+                  d={`M ${110 - headTempleX - 8},${Math.max(76, Math.min(isPartyFull ? 112 : 162, hairDropY))} Q ${110 - headTempleX - 10},${headTopY - 2} 110,${headTopY - 2} Q ${110 + headTempleX + 10},${headTopY - 2} ${110 + headTempleX + 8},${Math.max(76, Math.min(isPartyFull ? 112 : 162, hairDropY))} Q ${110 + headTempleX * 0.65},${Math.max(84, Math.min(isPartyFull ? 118 : 170, hairDropY + 8))} 110,${Math.max(82, Math.min(isPartyFull ? 116 : 168, hairDropY + 6))} Q ${110 - headTempleX * 0.65},${Math.max(84, Math.min(isPartyFull ? 118 : 170, hairDropY + 8))} ${110 - headTempleX - 8},${Math.max(76, Math.min(isPartyFull ? 112 : 162, hairDropY))} Z`}
+                  fill={`url(#hair-grad-${uid})`}
+                  stroke={hairEdge}
+                  strokeWidth="1.05"
+                  strokeLinejoin="round"
+                />
+              )}
+              {isTurban && (
+                <path
+                  d={`M ${110 - headTempleX - 4},45 Q ${110 - headTempleX - 7},${headTopY - 7} 110,${headTopY - 7} Q ${110 + headTempleX + 7},${headTopY - 7} ${110 + headTempleX + 4},45 Q ${110 + headTempleX * 0.6},37 110,39 Q ${110 - headTempleX * 0.6},37 ${110 - headTempleX - 4},45 Z`}
+                  fill={`url(#hair-grad-${uid})`}
+                  stroke={hairEdge}
+                  strokeWidth="1.05"
+                  strokeLinejoin="round"
+                />
+              )}
+              {isHood && (
+                <path
+                  d={`M ${110 - headTempleX - 6},74 Q ${110 - headTempleX - 7},${headTopY - 4} 110,${headTopY - 4} Q ${110 + headTempleX + 7},${headTopY - 4} ${110 + headTempleX + 6},74 Z`}
+                  fill={upperGarmentShadow}
+                  stroke={garmentEdge}
+                  strokeWidth="1.05"
+                  strokeLinejoin="round"
+                />
+              )}
+            </g>
           </g>
 
-          {/* ================= 2. CONTOURED HUMAN LEGS & DYNAMICALLY ALIGNED FOOTWEAR ================= */}
+          {/* Compact My Party World Body Container (Legs, Arms, Neck, Torso) */}
+          <g transform={partyBodyTransform}>
+          {/* ================= 2. MY PARTY WORLD SCULPTED LEGS, CALF-HUGGING SOCKS & CHUNKY 3D FOOTWEAR ================= */}
           <g id="human-legs">
-            {/* Left Leg (Hip -> Thigh -> Knee -> Calf -> Ankle) */}
+            {/* Left & Right Anatomically Tapered Legs */}
             <path
-              d={`M ${hiL + 1.5},164 L 109.2,164 Q ${109 - legWidthTop * 0.14},200 ${109 - legWidthTop * 0.18},232 Q ${leftAnkleX + legWidthAnkle * 1.12},264 ${
-                leftAnkleX + legWidthAnkle * (isBaggyOrFlarePants ? 1.32 : 0.78)
-              },298 L ${
-                leftAnkleX - legWidthAnkle * (isBaggyOrFlarePants ? 1.32 : 0.78)
-              },298 Q ${Math.max(46, leftAnkleX - legWidthTop * (isBaggyOrFlarePants ? 1.08 : 0.84))},262 ${Math.max(48, (hiL + leftAnkleX) * 0.5 - legWidthTop * 0.52)},232 Q ${hiL - 2},198 ${hiL + 1.5},164 Z`}
-              fill={pantsFill}
-              stroke="#0D0D12"
-              strokeWidth="3.3"
+              d={leftLegPath}
+              fill={pantsFill === skinHex ? `url(#skin-limb-grad-${uid})` : `url(#pants-grad-${uid})`}
+              stroke={pantsFill === skinHex ? skinEdge : pantsEdge}
+              strokeWidth="1.0"
               strokeLinejoin="round"
             />
-            {/* Right Leg */}
             <path
-              d={`M 110.8,164 L ${hiR - 1.5},164 Q ${hiR + 2},198 ${Math.min(172, (hiR + rightAnkleX) * 0.5 + legWidthTop * 0.52)},232 Q ${Math.min(174, rightAnkleX + legWidthTop * (isBaggyOrFlarePants ? 1.08 : 0.84))},262 ${
-                rightAnkleX + legWidthAnkle * (isBaggyOrFlarePants ? 1.32 : 0.78)
-              },298 L ${
-                rightAnkleX - legWidthAnkle * (isBaggyOrFlarePants ? 1.32 : 0.78)
-              },298 Q ${rightAnkleX - legWidthAnkle * 1.12},264 ${111 + legWidthTop * 0.18},232 Q ${111 + legWidthTop * 0.14},200 110.8,164 Z`}
-              fill={pantsFill}
-              stroke="#0D0D12"
-              strokeWidth="3.3"
+              d={rightLegPath}
+              fill={pantsFill === skinHex ? `url(#skin-limb-grad-${uid})` : `url(#pants-grad-${uid})`}
+              stroke={pantsFill === skinHex ? skinEdge : pantsEdge}
+              strokeWidth="1.0"
               strokeLinejoin="round"
             />
 
-            {/* ZEPETO-Style Glossy Contour Seam for Tight Leggings / Bodysuits */}
+            {/* Anatomical Bare-Leg Thigh, Patella Kneecap, Shin & Ankle Contour Shading */}
+            {pantsFill === skinHex && (
+              <>
+                <path d={`M ${lMidThighOut + 2.6},168 Q ${(lMidThighOut + lKneeOut) * 0.5 + 2.2},198 ${lKneeC - 1.2},224`} fill="none" stroke={skinHighlight} strokeWidth="2.0" strokeLinecap="round" opacity="0.34" />
+                <path d={`M ${rMidThighOut - 2.6},168 Q ${(rMidThighOut + rKneeOut) * 0.5 - 2.2},198 ${rKneeC + 1.2},224`} fill="none" stroke={skinHighlight} strokeWidth="2.0" strokeLinecap="round" opacity="0.34" />
+                <ellipse cx={lKneeC} cy="232.5" rx={Math.max(2.0, kneeHalf * 0.46)} ry="4.4" fill={skinHighlight} opacity="0.46" />
+                <ellipse cx={rKneeC} cy="232.5" rx={Math.max(2.0, kneeHalf * 0.46)} ry="4.4" fill={skinHighlight} opacity="0.46" />
+                <path d={`M ${lKneeC - kneeHalf * 0.55},235.5 Q ${lKneeC},238.2 ${lKneeC + kneeHalf * 0.55},235.5`} fill="none" stroke={skinShadow} strokeWidth="0.7" opacity="0.36" strokeLinecap="round" />
+                <path d={`M ${rKneeC - kneeHalf * 0.55},235.5 Q ${rKneeC},238.2 ${rKneeC + kneeHalf * 0.55},235.5`} fill="none" stroke={skinShadow} strokeWidth="0.7" opacity="0.36" strokeLinecap="round" />
+                <path d={`M ${lKneeC - 1.0},244 Q ${(lKneeC + leftAnkleX) * 0.5 - 0.8},268 ${leftAnkleX - 0.5},294`} fill="none" stroke={skinHighlight} strokeWidth="1.5" strokeLinecap="round" opacity="0.36" />
+                <path d={`M ${rKneeC + 1.0},244 Q ${(rKneeC + rightAnkleX) * 0.5 + 0.8},268 ${rightAnkleX + 0.5},294`} fill="none" stroke={skinHighlight} strokeWidth="1.5" strokeLinecap="round" opacity="0.36" />
+                <ellipse cx={lAnkOut + 1.0} cy="303.5" rx="0.9" ry="1.6" fill={skinHighlight} opacity="0.5" />
+                <ellipse cx={lAnkIn - 1.0} cy="302.5" rx="0.9" ry="1.5" fill={skinShadow} opacity="0.32" />
+                <ellipse cx={rAnkOut - 1.0} cy="303.5" rx="0.9" ry="1.6" fill={skinHighlight} opacity="0.5" />
+                <ellipse cx={rAnkIn + 1.0} cy="302.5" rx="0.9" ry="1.5" fill={skinShadow} opacity="0.32" />
+              </>
+            )}
+
+            {/* Real-Life Denim Fly & Pocket Stitching */}
+            {isJeans && !isDressOrRobe && (
+              <g stroke="#93C5FD" strokeWidth="0.9" fill="none" opacity="0.62">
+                <path d="M 110,154 L 110,168 Q 108,171 106,171" />
+                <path d={`M ${hiL + 4},158 Q ${hiL + 11},166 ${hiL + 14},158`} />
+                <path d={`M ${hiR - 4},158 Q ${hiR - 11},166 ${hiR - 14},158`} />
+              </g>
+            )}
+
+            {/* ZEPETO-Style Glossy Contour Seam for Tight Leggings / Yoga */}
             {isLeggingsOrTightPants && (
               <>
-                <line x1={hiL + 6} y1="172" x2={leftAnkleX - 4} y2="290" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" opacity="0.45" />
-                <line x1={hiR - 6} y1="172" x2={rightAnkleX + 4} y2="290" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" opacity="0.45" />
+                <path d={`M ${hiL + 4},172 Q ${lKneeOut + 4},236 ${lAnkOut + 2.2},302`} fill="none" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.4" />
+                <path d={`M ${hiR - 4},172 Q ${rKneeOut - 4},236 ${rAnkOut - 2.2},302`} fill="none" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.4" />
               </>
             )}
 
-            {/* Athletic Track / Streetwear Side Stripes or Cargo Pockets */}
+            {/* Athletic Track / Jogger Ankle Cuffs & Stripes */}
+            {ofName.includes('Joggers') && (
+              <>
+                <rect x={lAnkOut - 0.8} y="298.5" width={lAnkIn - lAnkOut + 1.6} height="6.0" rx="2.4" fill={adjustHex(pantsFill, -18)} stroke={pantsEdge} strokeWidth="0.9" />
+                <rect x={rAnkIn - 0.8} y="298.5" width={rAnkOut - rAnkIn + 1.6} height="6.0" rx="2.4" fill={adjustHex(pantsFill, -18)} stroke={pantsEdge} strokeWidth="0.9" />
+              </>
+            )}
+
             {ofName.includes('Track') && (
               <>
-                <line x1={hiL + 2} y1="168" x2={leftAnkleX - 5} y2="294" stroke={accentHex === '#0D0D12' ? '#FFFFFF' : accentHex} strokeWidth="2.4" />
-                <line x1={hiR - 2} y1="168" x2={rightAnkleX + 5} y2="294" stroke={accentHex === '#0D0D12' ? '#FFFFFF' : accentHex} strokeWidth="2.4" />
+                <path d={`M ${hiL + 2},168 Q ${lKneeOut + 2.5},236 ${lAnkOut + 1.5},304`} fill="none" stroke={accentHex === '#0D0D12' ? '#FFFFFF' : accentHex} strokeWidth="2.0" />
+                <path d={`M ${hiR - 2},168 Q ${rKneeOut - 2.5},236 ${rAnkOut - 1.5},304`} fill="none" stroke={accentHex === '#0D0D12' ? '#FFFFFF' : accentHex} strokeWidth="2.0" />
               </>
             )}
 
-            {ofName.includes('Cargo') && (
+            {(ofName.includes('Cargo') || ofName.includes('Parachute')) && !isMiniSkirtOrDress && (() => {
+              const pW = clamp(legWidthTop * 0.72, 6.2, 10.2);
+              const lThighOut = Math.max(46, (hiL + lKneeOut) * 0.5 - 1.2);
+              const rThighOut = Math.min(174, (hiR + rKneeOut) * 0.5 + 1.2);
+              return (
+                <>
+                  <rect x={lThighOut - pW * 0.35} y="198" width={pW} height="15" rx="2.5" fill={adjustHex(pantsFill, -16)} stroke={pantsEdge} strokeWidth="0.95" />
+                  <rect x={rThighOut - pW * 0.65} y="198" width={pW} height="15" rx="2.5" fill={adjustHex(pantsFill, -16)} stroke={pantsEdge} strokeWidth="0.95" />
+                </>
+              );
+            })()}
+
+            {isShorts && (() => {
+              const lHemOut = (hiL + lKneeOut) * 0.5 - 1.0;
+              const lHemIn = lKneeIn + 1.2;
+              const rHemIn = rKneeIn - 1.2;
+              const rHemOut = (hiR + rKneeOut) * 0.5 + 1.0;
+              return (
+                <>
+                  <path
+                    d={`M ${hiL + 0.1},146 L ${hiR - 0.1},146 Q ${hiR + 0.6},173 ${rHemOut},200 L ${rHemIn},200 Q 110,173 110,169 Q 110,173 ${lHemIn},200 L ${lHemOut},200 Q ${hiL - 0.6},173 ${hiL + 0.1},146 Z`}
+                    fill={shortsFabricFill}
+                    stroke={adjustHex(shortsFabricFill, -28)}
+                    strokeWidth="0.95"
+                    strokeLinejoin="round"
+                  />
+                  {/* Subtle stitched shorts hem lines */}
+                  <line x1={lHemOut + 0.6} y1="196.5" x2={lHemIn - 0.6} y2="196.5" stroke={adjustHex(shortsFabricFill, -26)} strokeWidth="0.8" opacity="0.65" />
+                  <line x1={rHemIn + 0.6} y1="196.5" x2={rHemOut - 0.6} y2="196.5" stroke={adjustHex(shortsFabricFill, -26)} strokeWidth="0.8" opacity="0.65" />
+                </>
+              );
+            })()}
+
+            {/* Preppy Knee-High Socks Clipped Anatomically to Calf & Ankle Centerline */}
+            {isMiniSkirtOrDress && !ofName.includes('Kimono') && !ofName.includes('Cloak') && (
               <>
-                <rect x={Math.max(48, (hiL + leftAnkleX) * 0.5 - legWidthTop * 0.78)} y="204" width="10" height="15" rx="2" fill={outfitShadow} stroke="#0D0D12" strokeWidth="2" />
-                <rect x={Math.min(162, (hiR + rightAnkleX) * 0.5 + legWidthTop * 0.12)} y="204" width="10" height="15" rx="2" fill={outfitShadow} stroke="#0D0D12" strokeWidth="2" />
+                <g clipPath={`url(#left-leg-clip-${uid})`}>
+                  <path
+                    d={`M ${lSockCX - calfHalf - 6},254 Q ${lSockCX},257.2 ${lSockCX + calfHalf + 6},254 L ${lSockCX + calfHalf + 6},314 L ${lSockCX - calfHalf - 6},314 Z`}
+                    fill={socksHex}
+                  />
+                  <rect x={lSockCX - calfHalf} y="254" width={Math.max(4, calfHalf * 0.68)} height="58" fill={socksHighlight} opacity="0.56" />
+                  <rect x={lSockCX + calfHalf * 0.25} y="254" width={Math.max(4, calfHalf * 0.85)} height="58" fill={socksShadow} opacity="0.52" />
+                  <path
+                    d={`M ${lSockCX - calfHalf - 6},254.2 Q ${lSockCX},257.4 ${lSockCX + calfHalf + 6},254.2`}
+                    fill="none"
+                    stroke={socksTrim}
+                    strokeWidth="1.15"
+                  />
+                  <path
+                    d={`M ${lSockCX - calfHalf - 6},258.5 Q ${lSockCX},261.6 ${lSockCX + calfHalf + 6},258.5`}
+                    fill="none"
+                    stroke={accentHex === '#0D0D12' ? outfitHex : accentHex}
+                    strokeWidth="1.5"
+                  />
+                  <path
+                    d={`M ${lSockCX - calfHalf - 6},262.0 Q ${lSockCX},265.0 ${lSockCX + calfHalf + 6},262.0`}
+                    fill="none"
+                    stroke={accentHex === '#0D0D12' ? outfitHex : accentHex}
+                    strokeWidth="1.2"
+                  />
+                </g>
+                <g clipPath={`url(#right-leg-clip-${uid})`}>
+                  <path
+                    d={`M ${rSockCX - calfHalf - 6},254 Q ${rSockCX},257.2 ${rSockCX + calfHalf + 6},254 L ${rSockCX + calfHalf + 6},314 L ${rSockCX - calfHalf - 6},314 Z`}
+                    fill={socksHex}
+                  />
+                  <rect x={rSockCX - calfHalf - 1} y="254" width={Math.max(4, calfHalf * 0.85)} height="58" fill={socksShadow} opacity="0.52" />
+                  <rect x={rSockCX + calfHalf * 0.2} y="254" width={Math.max(4, calfHalf * 0.68)} height="58" fill={socksHighlight} opacity="0.56" />
+                  <path
+                    d={`M ${rSockCX - calfHalf - 6},254.2 Q ${rSockCX},257.4 ${rSockCX + calfHalf + 6},254.2`}
+                    fill="none"
+                    stroke={socksTrim}
+                    strokeWidth="1.15"
+                  />
+                  <path
+                    d={`M ${rSockCX - calfHalf - 6},258.5 Q ${rSockCX},261.6 ${rSockCX + calfHalf + 6},258.5`}
+                    fill="none"
+                    stroke={accentHex === '#0D0D12' ? outfitHex : accentHex}
+                    strokeWidth="1.5"
+                  />
+                  <path
+                    d={`M ${rSockCX - calfHalf - 6},262.0 Q ${rSockCX},265.0 ${rSockCX + calfHalf + 6},262.0`}
+                    fill="none"
+                    stroke={accentHex === '#0D0D12' ? outfitHex : accentHex}
+                    strokeWidth="1.2"
+                  />
+                </g>
+                <g clipPath={`url(#sock-band-clip-${uid})`}>
+                  <path d={leftLegPath} fill="none" stroke={socksTrim} strokeWidth="0.95" strokeLinejoin="round" />
+                  <path d={rightLegPath} fill="none" stroke={socksTrim} strokeWidth="0.95" strokeLinejoin="round" />
+                </g>
               </>
             )}
 
-            {isShorts && (
-              <path
-                d={`M ${hiL},162 L ${hiR},162 Q ${hiR + 1},184 ${(hiR + rightAnkleX) * 0.5 + legWidthTop * 0.35},204 L ${112.5},204 L 110,180 L ${107.5},204 L ${(hiL + leftAnkleX) * 0.5 - legWidthTop * 0.35},204 Q ${hiL - 1},184 ${hiL},162 Z`}
-                fill={outfitShadow}
-                stroke="#0D0D12"
-                strokeWidth="3.2"
-                strokeLinejoin="round"
-              />
-            )}
-
-            {isMiniSkirtOrDress && !isFullGown && !ofName.includes('Kimono') && !ofName.includes('Cloak') && (
+            {/* Realistic Proportionate Human Footwear (Arched Vamp, Tailored Sole, Grounded Flush at y=324.5) */}
+            {isFullGown || isMidiSkirtOrDress ? (
               <>
-                <rect x={leftAnkleX - legWidthAnkle * 0.78} y="274" width={legWidthAnkle * 1.56} height="24" fill="#FFFFFF" stroke="#0D0D12" strokeWidth="2.8" />
-                <rect x={rightAnkleX - legWidthAnkle * 0.78} y="274" width={legWidthAnkle * 1.56} height="24" fill="#FFFFFF" stroke="#0D0D12" strokeWidth="2.8" />
+                {/* Sleek Strappy Heels with Natural Arch & Ankle Strap */}
+                <path d={`M ${lAnkOut - 0.7},305.5 L ${lAnkIn + 0.7},305.5 L ${lAnkIn + shoeHeelIn},324.5 L ${lAnkIn - 1.2},324.5 L ${lAnkIn - 1.7},317.8 Q ${leftAnkleX - shoeToeOut * 0.36},324.8 ${lAnkOut - shoeToeOut * 0.9},323.5 Q ${lAnkOut - shoeToeOut * 0.98},316.5 ${lAnkOut - 0.7},305.5 Z`} fill={hasCustomShoeColor ? shoeHex : accentHex === '#0D0D12' ? '#1E1B26' : accentHex} stroke={inkCol} strokeOpacity="0.65" strokeWidth="0.9" strokeLinejoin="round" />
+                <path d={`M ${lAnkOut - 0.6},308 Q ${leftAnkleX},309.5 ${lAnkIn + 0.6},308`} fill="none" stroke="#FFFFFF" strokeWidth="0.85" opacity="0.62" />
+                <ellipse cx={lAnkOut - shoeToeOut * 0.3} cy="316" rx="2.1" ry="0.9" fill="#FFFFFF" opacity="0.4" />
+                <path d={`M ${rAnkIn - 0.7},305.5 L ${rAnkOut + 0.7},305.5 Q ${rAnkOut + shoeToeOut * 0.98},316.5 ${rAnkOut + shoeToeOut * 0.9},323.5 Q ${rightAnkleX + shoeToeOut * 0.36},324.8 ${rAnkIn + 1.7},317.8 L ${rAnkIn + 1.2},324.5 L ${rAnkIn - shoeHeelIn},324.5 Z`} fill={hasCustomShoeColor ? shoeHex : accentHex === '#0D0D12' ? '#1E1B26' : accentHex} stroke={inkCol} strokeOpacity="0.65" strokeWidth="0.9" strokeLinejoin="round" />
+                <path d={`M ${rAnkIn - 0.6},308 Q ${rightAnkleX},309.5 ${rAnkOut + 0.6},308`} fill="none" stroke="#FFFFFF" strokeWidth="0.85" opacity="0.62" />
+                <ellipse cx={rAnkOut + shoeToeOut * 0.3} cy="316" rx="2.1" ry="0.9" fill="#FFFFFF" opacity="0.4" />
               </>
-            )}
-
-            {/* ZEPETO × CN Footwear Matched to Outfit Category & Ankle Center */}
-            {ofName.includes('Gown') || ofName.includes('Evening') || ofName.includes('Ballgown') || ofName.includes('Sari') || ofName.includes('Cheongsam') || ofName.includes('Hanbok') ? (
+            ) : isMiniSkirtOrDress || ofName.includes('Blazer') || ofName.includes('Tuxedo') || ofName.includes('Anchor') || ofName.includes('Oxford') || ofName.includes('Overcoat') ? (
               <>
-                <path d={`M ${leftAnkleX - 6.5},295 L ${leftAnkleX + 6.5},295 L ${leftAnkleX + 7.5},314 Q ${leftAnkleX - 5},317 ${leftAnkleX - 16},313 Q ${leftAnkleX - 16},304 ${leftAnkleX - 6.5},295 Z`} fill={accentHex} stroke="#0D0D12" strokeWidth="2.7" />
-                <path d={`M ${rightAnkleX - 6.5},295 L ${rightAnkleX + 6.5},295 Q ${rightAnkleX + 16},304 ${rightAnkleX + 16},313 Q ${rightAnkleX + 5},317 ${rightAnkleX - 7.5},314 Z`} fill={accentHex} stroke="#0D0D12" strokeWidth="2.7" />
+                {/* Tailored Low-Profile Loafers / Oxfords / Mary Janes */}
+                <path d={`M ${lAnkOut - 0.8},306.5 Q ${leftAnkleX},308.5 ${lAnkIn + 0.8},306.5 L ${lAnkIn + shoeHeelIn},323.0 Q ${leftAnkleX - 1.5},324.6 ${lAnkOut - shoeToeOut * 0.9},323.0 Q ${lAnkOut - shoeToeOut * 0.98},314.8 ${lAnkOut - 0.8},306.5 Z`} fill={hasCustomShoeColor ? shoeHex : '#241E33'} stroke={hasCustomShoeColor ? adjustHex(shoeHex, -32) : '#181226'} strokeOpacity="0.72" strokeWidth="0.9" strokeLinejoin="round" />
+                <rect x={lAnkOut - shoeToeOut * 0.88} y="321.5" width={shoeToeOut * 0.88 + ankleHalf * 2 + shoeHeelIn} height="3.0" rx="1.2" fill={hasCustomShoeColor ? adjustHex(shoeHex, -44) : '#141020'} />
+                <ellipse cx={lAnkOut - shoeToeOut * 0.28} cy="314.5" rx="2.3" ry="0.95" fill="#FFFFFF" opacity="0.38" />
+                <path d={`M ${rAnkIn - 0.8},306.5 Q ${rightAnkleX},308.5 ${rAnkOut + 0.8},306.5 Q ${rAnkOut + shoeToeOut * 0.98},314.8 ${rAnkOut + shoeToeOut * 0.9},323.0 Q ${rightAnkleX + 1.5},324.6 ${rAnkIn - shoeHeelIn},323.0 Z`} fill={hasCustomShoeColor ? shoeHex : '#241E33'} stroke={hasCustomShoeColor ? adjustHex(shoeHex, -32) : '#181226'} strokeOpacity="0.72" strokeWidth="0.9" strokeLinejoin="round" />
+                <rect x={rAnkIn - shoeHeelIn} y="321.5" width={shoeToeOut * 0.88 + ankleHalf * 2 + shoeHeelIn} height="3.0" rx="1.2" fill={hasCustomShoeColor ? adjustHex(shoeHex, -44) : '#141020'} />
+                <ellipse cx={rAnkOut + shoeToeOut * 0.28} cy="314.5" rx="2.3" ry="0.95" fill="#FFFFFF" opacity="0.38" />
               </>
-            ) : isMiniSkirtOrDress && !ofName.includes('Kimono') && !ofName.includes('Cloak') ? (
+            ) : ofName.includes('Biker') || ofName.includes('Trench') || ofName.includes('Corset') || ofName.includes('Techwear') ? (
               <>
-                <path d={`M ${leftAnkleX - 8.5},296 L ${leftAnkleX + 7.5},296 L ${leftAnkleX + 8.5},315 Q ${leftAnkleX - 3},318 ${leftAnkleX - 14.5},314 Q ${leftAnkleX - 16.5},303 ${leftAnkleX - 8.5},296 Z`} fill="#0D0D12" stroke="#0D0D12" strokeWidth="2.8" />
-                <rect x={leftAnkleX - 12.5} y="311" width="20" height="4.8" rx="2" fill="#FFFFFF" stroke="#0D0D12" strokeWidth="1.8" />
-                <path d={`M ${rightAnkleX - 7.5},296 L ${rightAnkleX + 8.5},296 Q ${rightAnkleX + 16.5},303 ${rightAnkleX + 14.5},314 Q ${rightAnkleX + 3},318 ${rightAnkleX - 8.5},315 Z`} fill="#0D0D12" stroke="#0D0D12" strokeWidth="2.8" />
-                <rect x={rightAnkleX - 7.5} y="311" width="20" height="4.8" rx="2" fill="#FFFFFF" stroke="#0D0D12" strokeWidth="1.8" />
+                {/* Fitted Anatomical Chelsea / Lace-Up Ankle Boots */}
+                <path d={`M ${lAnkOut - 1.3},291 L ${lAnkIn + 1.3},291 L ${lAnkIn + shoeHeelIn + 0.3},322.2 Q ${leftAnkleX - 1.8},324.6 ${lAnkOut - shoeToeOut * 0.92},322.2 Q ${lAnkOut - shoeToeOut},313.5 ${lAnkOut - 1.3},303 Z`} fill={hasCustomShoeColor ? shoeHex : '#1E1B26'} stroke={hasCustomShoeColor ? adjustHex(shoeHex, -32) : '#110E18'} strokeOpacity="0.72" strokeWidth="0.9" strokeLinejoin="round" />
+                <ellipse cx={lAnkOut - shoeToeOut * 0.26} cy="313.5" rx="2.2" ry="0.95" fill="#FFFFFF" opacity="0.34" />
+                <rect x={lAnkOut - shoeToeOut * 0.9} y="321.1" width={shoeToeOut * 0.9 + ankleHalf * 2 + shoeHeelIn + 0.3} height="3.4" rx="1.2" fill={hasCustomShoeColor ? adjustHex(shoeHex, -44) : '#0F0D15'} />
+                <path d={`M ${rAnkIn - 1.3},291 L ${rAnkOut + 1.3},291 Q ${rAnkOut + shoeToeOut},313.5 ${rAnkOut + shoeToeOut * 0.92},322.2 Q ${rightAnkleX + 1.8},324.6 ${rAnkIn - shoeHeelIn - 0.3},322.2 Z`} fill={hasCustomShoeColor ? shoeHex : '#1E1B26'} stroke={hasCustomShoeColor ? adjustHex(shoeHex, -32) : '#110E18'} strokeOpacity="0.72" strokeWidth="0.9" strokeLinejoin="round" />
+                <ellipse cx={rAnkOut + shoeToeOut * 0.26} cy="313.5" rx="2.2" ry="0.95" fill="#FFFFFF" opacity="0.34" />
+                <rect x={rAnkIn - shoeHeelIn - 0.3} y="321.1" width={shoeToeOut * 0.9 + ankleHalf * 2 + shoeHeelIn + 0.3} height="3.4" rx="1.2" fill={hasCustomShoeColor ? adjustHex(shoeHex, -44) : '#0F0D15'} />
               </>
             ) : (
               <>
-                <path d={`M ${leftAnkleX - 9},285 L ${leftAnkleX + 8},285 L ${leftAnkleX + 9},314 Q ${leftAnkleX - 5},318 ${leftAnkleX - 18},314 Q ${leftAnkleX - 18},302 ${leftAnkleX - 9},293 Z`} fill="#141418" stroke="#0D0D12" strokeWidth="3" strokeLinejoin="round" />
-                <rect x={leftAnkleX - 15.5} y="310" width="24" height="4.2" rx="2" fill={accentHex === '#0D0D12' ? '#FFFFFF' : accentHex} stroke="#0D0D12" strokeWidth="1.5" />
-                <path d={`M ${rightAnkleX - 8},285 L ${rightAnkleX + 9},285 Q ${rightAnkleX + 18},302 ${rightAnkleX + 18},314 Q ${rightAnkleX + 5},318 ${rightAnkleX - 9},314 Z`} fill="#141418" stroke="#0D0D12" strokeWidth="3" strokeLinejoin="round" />
-                <rect x={rightAnkleX - 8.5} y="310" width="24" height="4.2" rx="2" fill={accentHex === '#0D0D12' ? '#FFFFFF' : accentHex} stroke="#0D0D12" strokeWidth="1.5" />
+                {/* Sleek Realistic Low-Top Athletic Sneakers */}
+                <path d={`M ${lAnkOut - 1.0},305.5 Q ${leftAnkleX},307.5 ${lAnkIn + 1.0},305.5 L ${lAnkIn + shoeHeelIn + 0.3},322.0 Q ${leftAnkleX - 1.6},324.4 ${lAnkOut - shoeToeOut * 0.94},322.0 Q ${lAnkOut - shoeToeOut},313.8 ${lAnkOut - 1.0},305.5 Z`} fill={hasCustomShoeColor ? shoeHex : '#241E33'} stroke={hasCustomShoeColor ? adjustHex(shoeHex, -32) : '#181226'} strokeOpacity="0.7" strokeWidth="0.9" strokeLinejoin="round" />
+                <ellipse cx={lAnkOut - shoeToeOut * 0.26} cy="313.5" rx="2.3" ry="1.0" fill="#FFFFFF" opacity="0.38" />
+                <path d={`M ${lAnkOut - shoeToeOut * 0.4},312 L ${lAnkIn - 0.4},311.5 M ${lAnkOut - shoeToeOut * 0.55},314.6 L ${lAnkIn - 0.7},314.2`} stroke="#FFFFFF" strokeWidth="0.75" strokeLinecap="round" opacity="0.7" />
+                <rect x={lAnkOut - shoeToeOut * 0.94} y="321.1" width={shoeToeOut * 0.94 + ankleHalf * 2 + shoeHeelIn + 0.3} height="3.4" rx="1.6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="0.7" />
+                <path d={`M ${rAnkIn - 1.0},305.5 Q ${rightAnkleX},307.5 ${rAnkOut + 1.0},305.5 Q ${rAnkOut + shoeToeOut},313.8 ${rAnkOut + shoeToeOut * 0.94},322.0 Q ${rightAnkleX + 1.6},324.4 ${rAnkIn - shoeHeelIn - 0.3},322.0 Z`} fill={hasCustomShoeColor ? shoeHex : '#241E33'} stroke={hasCustomShoeColor ? adjustHex(shoeHex, -32) : '#181226'} strokeOpacity="0.7" strokeWidth="0.9" strokeLinejoin="round" />
+                <ellipse cx={rAnkOut + shoeToeOut * 0.26} cy="313.5" rx="2.3" ry="1.0" fill="#FFFFFF" opacity="0.38" />
+                <path d={`M ${rAnkOut + shoeToeOut * 0.4},312 L ${rAnkIn + 0.4},311.5 M ${rAnkOut + shoeToeOut * 0.55},314.6 L ${rAnkIn + 0.7},314.2`} stroke="#FFFFFF" strokeWidth="0.75" strokeLinecap="round" opacity="0.7" />
+                <rect x={rAnkIn - shoeHeelIn - 0.3} y="321.1" width={shoeToeOut * 0.94 + ankleHalf * 2 + shoeHeelIn + 0.3} height="3.4" rx="1.6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="0.7" />
               </>
             )}
           </g>
 
-          {/* ================= 3. SYMMETRIC ARMS, 3-MODE SLEEVES & TAILORED CUFFS ================= */}
+          {/* ================= 3. ANATOMICAL HUMAN ARMS (DELTOID -> BICEP -> ELBOW -> FOREARM -> WRIST) & 5-FINGER HANDS ================= */}
           {(() => {
-            const lShX = shL + 1.5;
-            const lElX = Math.max(24, shL - 12);
-            const lWrX = Math.max(22, Math.min(shL - 4, hiL - 7));
-            const rShX = shR - 1.5;
-            const rElX = Math.min(196, shR + 12);
-            const rWrX = Math.min(198, Math.max(shR + 4, hiR + 7));
-            const lShortEndX = lShX * 0.58 + lWrX * 0.42 - 4;
-            const rShortEndX = rShX * 0.58 + rWrX * 0.42 + 4;
-            const sleeveShortStroke = armStrokeInner + 2.2;
-            const sleeveShortOuter = sleeveShortStroke + 5.2;
+            const upperHalf = armUpperHalf;
+            const elbowHalf = armElbowHalf;
+            const wristHalf = armWristHalf;
+            const bicepOut = upperHalf * (muscleDef ? 1.18 : 1.06);
+            const forearmOut = elbowHalf * (muscleDef ? 1.24 : 1.14);
+
+            const leftArmPath = `M ${lShX + upperHalf * 0.34},86.2 C ${lShX - upperHalf * 0.88},85.0 ${lShX - upperHalf * 1.28},91.0 ${lShX - bicepOut},103.5 C ${lShX - bicepOut + 0.2},112.5 ${lElX - elbowHalf * 0.96},119.0 ${lElX - elbowHalf},124.0 C ${lElX - forearmOut},131.0 ${lElX - forearmOut * 0.92},140.5 ${lWrX - wristHalf},158.0 L ${lWrX + wristHalf},158.0 C ${lElX + elbowHalf * 1.02},140.5 ${lElX + elbowHalf * 0.94},131.0 ${lElX + elbowHalf * 0.92},124.0 C ${lElX + elbowHalf * 0.94},118.5 ${lShX + upperHalf * 0.95},112.0 ${lShX + upperHalf * 0.88},102.5 Z`;
+            const rightArmPath = `M ${rShX - upperHalf * 0.34},86.2 C ${rShX + upperHalf * 0.88},85.0 ${rShX + upperHalf * 1.28},91.0 ${rShX + bicepOut},103.5 C ${rShX + bicepOut - 0.2},112.5 ${rElX + elbowHalf * 0.96},119.0 ${rElX + elbowHalf},124.0 C ${rElX + forearmOut},131.0 ${rElX + forearmOut * 0.92},140.5 ${rWrX + wristHalf},158.0 L ${rWrX - wristHalf},158.0 C ${rElX - elbowHalf * 1.02},140.5 ${rElX - elbowHalf * 0.94},131.0 ${rElX - elbowHalf * 0.92},124.0 C ${rElX - elbowHalf * 0.94},118.5 ${rShX - upperHalf * 0.95},112.0 ${rShX - upperHalf * 0.88},102.5 Z`;
+
+            const lShortEndX = lShX * 0.5 + lElX * 0.5;
+            const rShortEndX = rShX * 0.5 + rElX * 0.5;
+            const lShortSleevePath = `M ${lShX + upperHalf * 0.36},86.0 C ${lShX - upperHalf * 1.0},84.8 ${lShX - upperHalf * 1.38},90.8 ${lShX - bicepOut - 0.9},102.0 L ${lShortEndX - elbowHalf - 1.2},113.4 L ${lShortEndX + elbowHalf + 1.1},111.6 L ${lShX + upperHalf * 0.98},102 Z`;
+            const rShortSleevePath = `M ${rShX - upperHalf * 0.36},86.0 C ${rShX + upperHalf * 1.0},84.8 ${rShX + upperHalf * 1.38},90.8 ${rShX + bicepOut + 0.9},102.0 L ${rShortEndX + elbowHalf + 1.2},113.4 L ${rShortEndX - elbowHalf - 1.1},111.6 L ${rShX - upperHalf * 0.98},102 Z`;
+
             const cuffColor = ofName.includes('Dexter')
               ? '#8A2BE2'
+              : ofName.includes('Preppy Knit Vest') || ofName.includes('Oxford')
+              ? '#FFFFFF'
               : accentHex === '#0D0D12'
               ? upperGarmentHighlight
               : accentHex;
             return (
               <g id="human-arms">
-                {/* Left Full Arm Base */}
-                <path
-                  d={`M ${lShX},89 Q ${lElX},126 ${lWrX},163`}
-                  fill="none"
-                  stroke="#0D0D12"
-                  strokeWidth={armStrokeOuter}
-                  strokeLinecap="round"
-                />
-                <path
-                  d={`M ${lShX},89 Q ${lElX},126 ${lWrX},163`}
-                  fill="none"
-                  stroke={armFill}
-                  strokeWidth={armStrokeInner}
-                  strokeLinecap="round"
-                />
-                {/* Short / Cap Sleeve Overlay (Tees, Crops, Powerpuff, Cheongsam) */}
-                {isShortSleeveTop && (
+                {/* Wide Kimono Draped Sleeves */}
+                {ofName.includes('Kimono') && (
                   <>
-                    <path
-                      d={`M ${lShX},89 Q ${(lShX + lElX) * 0.5},105 ${lShortEndX},119`}
-                      fill="none"
-                      stroke="#0D0D12"
-                      strokeWidth={sleeveShortOuter}
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d={`M ${lShX},89 Q ${(lShX + lElX) * 0.5},105 ${lShortEndX},119`}
-                      fill="none"
-                      stroke={upperGarmentFill}
-                      strokeWidth={sleeveShortStroke}
-                      strokeLinecap="round"
-                    />
+                    <path d={`M ${lShX},87.5 L ${lWrX - wristHalf - 2.6},144 Q ${lElX},152 ${lShX + 5.5},144 L ${lShX + 5.5},112 Z`} fill={upperGarmentShadow} stroke={garmentEdge} strokeWidth="0.95" strokeLinejoin="round" />
+                    <path d={`M ${rShX},87.5 L ${rWrX + wristHalf + 2.6},144 Q ${rElX},152 ${rShX - 5.5},144 L ${rShX - 5.5},112 Z`} fill={upperGarmentShadow} stroke={garmentEdge} strokeWidth="0.95" strokeLinejoin="round" />
                   </>
                 )}
-                {/* Long Sleeve Tailored Wrist Cuff */}
-                {hasLongSleeves && (
-                  <rect
-                    x={lWrX - armStrokeInner * 0.56}
-                    y="157"
-                    width={armStrokeInner * 1.12}
-                    height="5.5"
-                    rx="2"
-                    fill={cuffColor}
-                    stroke="#0D0D12"
-                    strokeWidth="2"
-                  />
-                )}
-                {/* Left Sculpted Hand */}
-                <ellipse
-                  cx={lWrX}
-                  cy="168"
-                  rx={Math.max(4.4, armStrokeInner * 0.52)}
-                  ry={Math.max(5.4, armStrokeInner * 0.62)}
-                  fill={handFill}
-                  stroke="#0D0D12"
-                  strokeWidth="2.6"
-                />
-                <circle cx={lWrX + 3.2} cy="166" r={Math.max(1.9, armStrokeInner * 0.24)} fill={handFill} stroke="#0D0D12" strokeWidth="1.9" />
 
-                {/* Right Full Arm Base */}
+                {/* Left Anatomical Arm (Deltoid -> Bicep -> Elbow -> Forearm -> Wrist) */}
                 <path
-                  d={`M ${rShX},89 Q ${rElX},126 ${rWrX},163`}
-                  fill="none"
-                  stroke="#0D0D12"
-                  strokeWidth={armStrokeOuter}
-                  strokeLinecap="round"
+                  d={leftArmPath}
+                  fill={armFill === skinHex ? `url(#skin-limb-grad-${uid})` : armFill}
+                  stroke={armFill === skinHex ? skinEdge : garmentEdge}
+                  strokeWidth="0.88"
+                  strokeLinejoin="round"
                 />
                 <path
-                  d={`M ${rShX},89 Q ${rElX},126 ${rWrX},163`}
+                  d={`M ${lShX - upperHalf * 0.45},92 C ${lShX - bicepOut * 0.55},105 ${lElX - elbowHalf * 0.38},119 ${lElX - forearmOut * 0.32},133 Q ${lWrX - 0.5},145 ${lWrX - 0.4},155`}
                   fill="none"
-                  stroke={armFill}
-                  strokeWidth={armStrokeInner}
+                  stroke={armFill === skinHex ? skinHighlight : upperGarmentHighlight}
+                  strokeWidth={Math.max(1.0, armStrokeInner * 0.16)}
                   strokeLinecap="round"
+                  opacity="0.46"
                 />
-                {isShortSleeveTop && (
-                  <>
-                    <path
-                      d={`M ${rShX},89 Q ${(rShX + rElX) * 0.5},105 ${rShortEndX},119`}
-                      fill="none"
-                      stroke="#0D0D12"
-                      strokeWidth={sleeveShortOuter}
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d={`M ${rShX},89 Q ${(rShX + rElX) * 0.5},105 ${rShortEndX},119`}
-                      fill="none"
-                      stroke={upperGarmentFill}
-                      strokeWidth={sleeveShortStroke}
-                      strokeLinecap="round"
-                    />
-                  </>
-                )}
-                {hasLongSleeves && (
-                  <rect
-                    x={rWrX - armStrokeInner * 0.56}
-                    y="157"
-                    width={armStrokeInner * 1.12}
-                    height="5.5"
-                    rx="2"
-                    fill={cuffColor}
-                    stroke="#0D0D12"
-                    strokeWidth="2"
+                {armFill === skinHex && (
+                  <path
+                    d={`M ${lElX - elbowHalf * 0.3},123.5 Q ${lElX + elbowHalf * 0.25},125.0 ${lElX + elbowHalf * 0.72},123.6`}
+                    fill="none"
+                    stroke={skinShadow}
+                    strokeWidth="0.55"
+                    opacity="0.34"
+                    strokeLinecap="round"
                   />
                 )}
-                {/* Right Sculpted Hand */}
-                <ellipse
-                  cx={rWrX}
-                  cy="168"
-                  rx={Math.max(4.4, armStrokeInner * 0.52)}
-                  ry={Math.max(5.4, armStrokeInner * 0.62)}
-                  fill={handFill}
-                  stroke="#0D0D12"
-                  strokeWidth="2.6"
+                {isShortSleeveTop && (
+                  <path
+                    d={lShortSleevePath}
+                    fill={`url(#garment-grad-${uid})`}
+                    stroke={garmentEdge}
+                    strokeWidth="0.9"
+                    strokeLinejoin="round"
+                  />
+                )}
+                {/* Left Cuff & Anatomically Sculpted 5-Finger Human Hand */}
+                <g transform={lWristAngle !== 0 ? `rotate(${lWristAngle.toFixed(1)} ${lWrX} 158)` : undefined}>
+                  {hasLongSleeves && (
+                    <rect
+                      x={lWrX - wristHalf - 1.1}
+                      y="153.2"
+                      width={(wristHalf + 1.1) * 2}
+                      height="5.0"
+                      rx="1.8"
+                      fill={cuffColor}
+                      stroke={garmentEdge}
+                      strokeWidth="0.85"
+                    />
+                  )}
+                  <path
+                    d={`M ${lWrX - wristHalf},157.8 C ${lWrX - wristHalf - 0.8},160.2 ${lWrX - 2.6},163.2 ${lWrX - 2.25},166.2 L ${lWrX - 2.05},171.2 C ${lWrX - 2.0},172.0 ${lWrX - 1.15},172.0 ${lWrX - 1.1},171.1 L ${lWrX - 0.82},167.2 L ${lWrX - 0.72},172.6 C ${lWrX - 0.67},173.4 ${lWrX + 0.18},173.4 ${lWrX + 0.23},172.6 L ${lWrX + 0.42},167.4 L ${lWrX + 0.48},173.3 C ${lWrX + 0.53},174.1 ${lWrX + 1.35},174.1 ${lWrX + 1.4},173.3 L ${lWrX + 1.5},167.2 L ${lWrX + 1.6},171.8 C ${lWrX + 1.7},172.6 ${lWrX + 2.45},172.5 ${lWrX + 2.5},171.6 L ${lWrX + 2.6},165.4 C ${lWrX + 3.2},164.8 ${lWrX + wristHalf + 2.2},163.8 ${lWrX + wristHalf + 2.0},162.4 C ${lWrX + wristHalf + 1.8},161.2 ${lWrX + wristHalf + 0.8},160.0 ${lWrX + wristHalf},157.8 Z`}
+                    fill={handFill === skinHex ? `url(#skin-grad-${uid})` : handFill}
+                    stroke={handFill === skinHex ? skinEdge : garmentEdge}
+                    strokeWidth="0.78"
+                    strokeLinejoin="round"
+                  />
+                  <line x1={lWrX - 0.82} y1="166.6" x2={lWrX - 0.8} y2="168.4" stroke={handFill === skinHex ? skinEdge : garmentEdge} strokeWidth="0.48" opacity="0.48" />
+                  <line x1={lWrX + 0.42} y1="166.8" x2={lWrX + 0.42} y2="168.6" stroke={handFill === skinHex ? skinEdge : garmentEdge} strokeWidth="0.48" opacity="0.48" />
+                  <line x1={lWrX + 1.5} y1="166.6" x2={lWrX + 1.55} y2="168.2" stroke={handFill === skinHex ? skinEdge : garmentEdge} strokeWidth="0.48" opacity="0.48" />
+                  {nailHex && (
+                    <g fill={nailHex} stroke={adjustHex(nailHex, -34)} strokeWidth="0.24">
+                      <ellipse cx={lWrX - 1.58} cy="171.2" rx="0.44" ry="0.65" />
+                      <ellipse cx={lWrX - 0.25} cy="172.6" rx="0.46" ry="0.68" />
+                      <ellipse cx={lWrX + 0.94} cy="173.3" rx="0.45" ry="0.68" />
+                      <ellipse cx={lWrX + 2.05} cy="171.7" rx="0.42" ry="0.6" />
+                      <ellipse cx={lWrX + wristHalf + 1.55} cy="162.8" rx="0.48" ry="0.68" transform={`rotate(28 ${lWrX + wristHalf + 1.55} 162.8)`} />
+                    </g>
+                  )}
+                </g>
+
+                {/* Right Anatomical Arm (Deltoid -> Bicep -> Elbow -> Forearm -> Wrist) */}
+                <path
+                  d={rightArmPath}
+                  fill={armFill === skinHex ? `url(#skin-limb-grad-${uid})` : armFill}
+                  stroke={armFill === skinHex ? skinEdge : garmentEdge}
+                  strokeWidth="0.88"
+                  strokeLinejoin="round"
                 />
-                <circle cx={rWrX - 3.2} cy="166" r={Math.max(1.9, armStrokeInner * 0.24)} fill={handFill} stroke="#0D0D12" strokeWidth="1.9" />
+                <path
+                  d={`M ${rShX + upperHalf * 0.45},92 C ${rShX + bicepOut * 0.55},105 ${rElX + elbowHalf * 0.38},119 ${rElX + forearmOut * 0.32},133 Q ${rWrX + 0.5},145 ${rWrX + 0.4},155`}
+                  fill="none"
+                  stroke={armFill === skinHex ? skinHighlight : upperGarmentHighlight}
+                  strokeWidth={Math.max(1.0, armStrokeInner * 0.16)}
+                  strokeLinecap="round"
+                  opacity="0.46"
+                />
+                {armFill === skinHex && (
+                  <path
+                    d={`M ${rElX - elbowHalf * 0.72},123.6 Q ${rElX - elbowHalf * 0.25},125.0 ${rElX + elbowHalf * 0.3},123.5`}
+                    fill="none"
+                    stroke={skinShadow}
+                    strokeWidth="0.55"
+                    opacity="0.34"
+                    strokeLinecap="round"
+                  />
+                )}
+                {isShortSleeveTop && (
+                  <path
+                    d={rShortSleevePath}
+                    fill={`url(#garment-grad-${uid})`}
+                    stroke={garmentEdge}
+                    strokeWidth="0.9"
+                    strokeLinejoin="round"
+                  />
+                )}
+                {/* Right Cuff & Anatomically Sculpted 5-Finger Human Hand */}
+                <g transform={rWristAngle !== 0 ? `rotate(${rWristAngle.toFixed(1)} ${rWrX} 158)` : undefined}>
+                  {hasLongSleeves && (
+                    <rect
+                      x={rWrX - wristHalf - 1.1}
+                      y="153.2"
+                      width={(wristHalf + 1.1) * 2}
+                      height="5.0"
+                      rx="1.8"
+                      fill={cuffColor}
+                      stroke={garmentEdge}
+                      strokeWidth="0.85"
+                    />
+                  )}
+                  <path
+                    d={`M ${rWrX + wristHalf},157.8 C ${rWrX + wristHalf + 0.8},160.2 ${rWrX + 2.6},163.2 ${rWrX + 2.25},166.2 L ${rWrX + 2.05},171.2 C ${rWrX + 2.0},172.0 ${rWrX + 1.15},172.0 ${rWrX + 1.1},171.1 L ${rWrX + 0.82},167.2 L ${rWrX + 0.72},172.6 C ${rWrX + 0.67},173.4 ${rWrX - 0.18},173.4 ${rWrX - 0.23},172.6 L ${rWrX - 0.42},167.4 L ${rWrX - 0.48},173.3 C ${rWrX - 0.53},174.1 ${rWrX - 1.35},174.1 ${rWrX - 1.4},173.3 L ${rWrX - 1.5},167.2 L ${rWrX - 1.6},171.8 C ${rWrX - 1.7},172.6 ${rWrX - 2.45},172.5 ${rWrX - 2.5},171.6 L ${rWrX - 2.6},165.4 C ${rWrX - 3.2},164.8 ${rWrX - wristHalf - 2.2},163.8 ${rWrX - wristHalf - 2.0},162.4 C ${rWrX - wristHalf - 1.8},161.2 ${rWrX - wristHalf - 0.8},160.0 ${rWrX - wristHalf},157.8 Z`}
+                    fill={handFill === skinHex ? `url(#skin-grad-${uid})` : handFill}
+                    stroke={handFill === skinHex ? skinEdge : garmentEdge}
+                    strokeWidth="0.78"
+                    strokeLinejoin="round"
+                  />
+                  <line x1={rWrX + 0.82} y1="166.6" x2={rWrX + 0.8} y2="168.4" stroke={handFill === skinHex ? skinEdge : garmentEdge} strokeWidth="0.48" opacity="0.48" />
+                  <line x1={rWrX - 0.42} y1="166.8" x2={rWrX - 0.42} y2="168.6" stroke={handFill === skinHex ? skinEdge : garmentEdge} strokeWidth="0.48" opacity="0.48" />
+                  <line x1={rWrX - 1.5} y1="166.6" x2={rWrX - 1.55} y2="168.2" stroke={handFill === skinHex ? skinEdge : garmentEdge} strokeWidth="0.48" opacity="0.48" />
+                  {nailHex && (
+                    <g fill={nailHex} stroke={adjustHex(nailHex, -34)} strokeWidth="0.24">
+                      <ellipse cx={rWrX + 1.58} cy="171.2" rx="0.44" ry="0.65" />
+                      <ellipse cx={rWrX + 0.25} cy="172.6" rx="0.46" ry="0.68" />
+                      <ellipse cx={rWrX - 0.94} cy="173.3" rx="0.45" ry="0.68" />
+                      <ellipse cx={rWrX - 2.05} cy="171.7" rx="0.42" ry="0.6" />
+                      <ellipse cx={rWrX - wristHalf - 1.55} cy="162.8" rx="0.48" ry="0.68" transform={`rotate(-28 ${rWrX - wristHalf - 1.55} 162.8)`} />
+                    </g>
+                  )}
+                </g>
               </g>
             );
           })()}
 
-          {/* ================= 4. APPAREL-OPTIMIZED TORSO & 35 OUTFIT SILHOUETTES ================= */}
+          {/* ================= 4. APPAREL-OPTIMIZED 3D ZEPETO NECK, TORSO & 35 OUTFIT SILHOUETTES ================= */}
+          {/* Anatomical Human Neck, Trapezius Slope & Sternocleidomastoid Tendon Shading */}
+          <g id="human-neck">
+            <path
+              d={`M ${110 - neckHalf * 0.9},60 L ${110 + neckHalf * 0.9},60 C ${110 + neckHalf * 0.98},68 ${110 + neckHalf * 1.18},74.5 ${110 + neckHalf * 1.56},80.2 Q 110,83.4 ${110 - neckHalf * 1.56},80.2 C ${110 - neckHalf * 1.18},74.5 ${110 - neckHalf * 0.98},68 ${110 - neckHalf * 0.9},60 Z`}
+              fill={`url(#skin-limb-grad-${uid})`}
+              stroke={skinEdge}
+              strokeWidth="0.88"
+              strokeLinejoin="round"
+            />
+            <path
+              d={`M ${110 - neckHalf * 0.88},61.5 L ${110 + neckHalf * 0.88},61.5 L ${110 + neckHalf * 0.98},69.5 Q 110,73.5 ${110 - neckHalf * 0.98},69.5 Z`}
+              fill={skinShadow}
+              opacity="0.64"
+            />
+            {/* Sternocleidomastoid (SCM) subtle human neck tendon lines & suprasternal notch */}
+            <path d={`M ${110 - neckHalf * 0.68},67.5 Q ${110 - neckHalf * 0.36},73.5 ${110 - neckHalf * 0.14},78.0`} fill="none" stroke={skinShadow} strokeWidth="0.65" opacity="0.42" strokeLinecap="round" />
+            <path d={`M ${110 + neckHalf * 0.68},67.5 Q ${110 + neckHalf * 0.36},73.5 ${110 + neckHalf * 0.14},78.0`} fill="none" stroke={skinShadow} strokeWidth="0.65" opacity="0.42" strokeLinecap="round" />
+            <ellipse cx="110" cy="78.8" rx="1.6" ry="0.9" fill={skinShadow} opacity="0.32" />
+          </g>
+
           <g id="human-torso">
             <path
               d={torsoPath}
               fill={`url(#garment-grad-${uid})`}
-              stroke="#0D0D12"
-              strokeWidth="3.5"
-              strokeLinejoin="round"
             />
 
             <g clipPath={`url(#torso-clip-${uid})`}>
@@ -1044,429 +1633,831 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
                 opacity="0.34"
               />
 
+              {/* Bare Shoulders & Dynamically Anchored Straps / Sweetheart Cut for Sleeveless Tops & Gowns */}
+              {isSleevelessTop && !hasLongSleeves && (() => {
+                const isWideStrap = ofName.includes('Tank') || ofName.includes('Powerpuff');
+                const strapW = isWideStrap
+                  ? clamp(shoulderSpan * 0.42, 3.6, 5.8)
+                  : clamp(shoulderSpan * 0.22, 2.0, 3.0);
+                const lStrapX = shL + shoulderSpan * 0.45 - strapW * 0.5;
+                const rStrapX = shR - shoulderSpan * 0.45 - strapW * 0.5;
+                return (
+                  <>
+                    <path
+                      d={`M ${shL - 4},72 L ${shR + 4},72 L ${shR + 4},91.5 Q 110,97 ${shL - 4},91.5 Z`}
+                      fill={`url(#skin-limb-grad-${uid})`}
+                    />
+                    {/* Anatomical Clavicle / Collarbone contour & soft suprasternal highlight */}
+                    <path d={`M 107.6,83.4 Q ${(110 + shL) * 0.5},82.0 ${shL + 4.5},84.6`} fill="none" stroke={skinShadow} strokeWidth="0.65" opacity="0.46" strokeLinecap="round" />
+                    <path d={`M 112.4,83.4 Q ${(110 + shR) * 0.5},82.0 ${shR - 4.5},84.6`} fill="none" stroke={skinShadow} strokeWidth="0.65" opacity="0.46" strokeLinecap="round" />
+                    <path d={`M 108.0,82.5 Q ${(110 + shL) * 0.5},81.1 ${shL + 5.2},83.6`} fill="none" stroke={skinHighlight} strokeWidth="0.9" opacity="0.56" strokeLinecap="round" />
+                    <path d={`M 112.0,82.5 Q ${(110 + shR) * 0.5},81.1 ${shR - 5.2},83.6`} fill="none" stroke={skinHighlight} strokeWidth="0.9" opacity="0.56" strokeLinecap="round" />
+                    <ellipse cx="110" cy="82.8" rx="1.6" ry="0.95" fill={skinShadow} opacity="0.34" />
+                    {!ofName.includes('Mermaid') && !ofName.includes('Corset') && !ofName.includes('Bustier') && (
+                      <>
+                        <rect
+                          x={lStrapX}
+                          y="74"
+                          width={strapW}
+                          height="22"
+                          fill={`url(#garment-grad-${uid})`}
+                          stroke={garmentEdge}
+                          strokeWidth="0.7"
+                        />
+                        <rect
+                          x={rStrapX}
+                          y="74"
+                          width={strapW}
+                          height="22"
+                          fill={`url(#garment-grad-${uid})`}
+                          stroke={garmentEdge}
+                          strokeWidth="0.7"
+                        />
+                      </>
+                    )}
+                  </>
+                );
+              })()}
+
               {/* Midriff Exposed Band for Crop / Corset / Sari / Yoga Sets */}
-              {isCropOrExposedMidriff && (
-                <rect
-                  x={Math.min(waL, bustL) - 10}
-                  y="122"
-                  width={Math.max(waR, bustR) - Math.min(waL, bustL) + 20}
-                  height="22"
-                  fill={skinHex}
-                  stroke="#0D0D12"
-                  strokeWidth="2.4"
-                />
-              )}
+              {isCropOrExposedMidriff && (() => {
+                const cropTopY = isDressOrRobe ? 114 : 118;
+                const cropBotY = isDressOrRobe ? 129 : multiPieceBottomStartY + 1;
+                return (
+                  <>
+                    <rect
+                      x={Math.min(effWaL, effBustL, hiL) - 10}
+                      y={cropTopY}
+                      width={Math.max(effWaR, effBustR, hiR) - Math.min(effWaL, effBustL, hiL) + 20}
+                      height={cropBotY - cropTopY}
+                      fill={`url(#skin-limb-grad-${uid})`}
+                    />
+                    {/* Anatomical Exposed Midriff: subtle linea alba, waist obliques & navel */}
+                    <path d={`M 110,${cropTopY + 2} L 110,${cropBotY - 4}`} fill="none" stroke={skinShadow} strokeWidth="0.55" opacity="0.24" strokeLinecap="round" />
+                    <ellipse cx="110" cy={cropTopY + (cropBotY - cropTopY) * 0.62} rx="0.85" ry="1.45" fill={skinShadow} opacity="0.46" />
+                    <path
+                      d={`M ${Math.min(effWaL, effBustL) - 8},${cropTopY} Q 110,${cropTopY + 2.2} ${Math.max(effWaR, effBustR) + 8},${cropTopY}`}
+                      fill="none"
+                      stroke={garmentEdge}
+                      strokeWidth="0.95"
+                    />
+                  </>
+                );
+              })()}
+
+              {/* Separate Pants / Jeans / Leggings / Shorts Pelvis Layer on Multi-Piece Outfits */}
+              {isMultiPieceBottom && (() => {
+                const bottomStartY = multiPieceBottomStartY;
+                const showLeatherBelt =
+                  isJeans ||
+                  ofName.includes('Chinos') ||
+                  ofName.includes('Trousers') ||
+                  ofName.includes('Slacks') ||
+                  ofName.includes('Corset') ||
+                  ofName.includes('Biker');
+                const excludeBeltForJacket =
+                  ofName.includes('Blazer') ||
+                  ofName.includes('Tuxedo') ||
+                  ofName.includes('Anchor') ||
+                  ofName.includes('Hoodie') ||
+                  ofName.includes('Puffer') ||
+                  ofName.includes('Apron') ||
+                  isShorts;
+                return (
+                  <>
+                    <rect
+                      x="35"
+                      y={bottomStartY}
+                      width="150"
+                      height={172 - bottomStartY}
+                      fill={isShorts ? shortsFabricFill : `url(#pants-grad-${uid})`}
+                    />
+                    <line
+                      x1="35"
+                      y1={bottomStartY}
+                      x2="185"
+                      y2={bottomStartY}
+                      stroke={isShorts ? adjustHex(shortsFabricFill, -28) : pantsEdge}
+                      strokeWidth="0.95"
+                    />
+                    {isShorts && ofName.includes('Running') && (
+                      <>
+                        <rect x="45" y="148" width="130" height="6" fill={adjustHex(shortsFabricFill, -18)} />
+                        <line x1="108" y1="151" x2="108" y2="159" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" />
+                        <line x1="112" y1="151" x2="112" y2="159" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" />
+                      </>
+                    )}
+                    {showLeatherBelt && !excludeBeltForJacket && (
+                      <>
+                        <rect x="45" y={bottomStartY} width="130" height="5.5" fill={isJeans ? '#1E293B' : '#272033'} opacity="0.92" />
+                        <rect x="105" y={bottomStartY - 1} width="10" height="7.5" rx="1.5" fill="#EAB308" stroke={inkCol} strokeWidth="0.8" />
+                      </>
+                    )}
+                  </>
+                );
+              })()}
 
               {/* Subtle anatomical chest / bust drape line */}
-              {(muscleDef || metrics.bustCm >= 94) && !isLabCoat && !ofName.includes('Trench') && (
-                <g stroke="#0D0D12" strokeWidth="1.6" opacity="0.28" fill="none">
-                  <path d={`M ${110 - bustHalf * 0.58},105 Q ${110 - bustHalf * 0.25},112 109,106`} />
-                  <path d={`M 111,106 Q ${110 + bustHalf * 0.25},112 ${110 + bustHalf * 0.58},105`} />
+              {(muscleDef || metrics.bustCm >= 94) && !isLabCoat && !isTrenchCoat && (
+                <g stroke={garmentEdge} strokeWidth="1.0" opacity="0.32" fill="none">
+                  <path d={`M ${110 - effBustHalf * 0.55},102 Q ${110 - effBustHalf * 0.22},108 109,103`} />
+                  <path d={`M 111,103 Q ${110 + effBustHalf * 0.22},108 ${110 + effBustHalf * 0.55},102`} />
                 </g>
               )}
 
-              {/* Puffer Jacket Quilted Ribs */}
+              {/* Fitted Tee / Crop Top / Breton Knit Necklines (extended to y=74 to merge seamlessly with neck) */}
+              {(ofName.includes('Tee') || ofName.includes('Crop Top') || ofName.includes('Johnny')) && (
+                <path d={`M ${Math.max(neckBaseL - 1.5, 99)},74 Q 110,89 ${Math.min(neckBaseR + 1.5, 121)},74 Z`} fill={`url(#skin-grad-${uid})`} stroke={garmentEdge} strokeWidth="0.95" />
+              )}
+
+              {/* Puffer Down Jacket Quilted Baffles & Center Zip */}
               {ofName.includes('Puffer') && (
-                <g stroke="#0D0D12" strokeWidth="2.2" opacity="0.55">
-                  <line x1="40" y1="98" x2="180" y2="98" />
-                  <line x1="40" y1="114" x2="180" y2="114" />
-                  <line x1="40" y1="130" x2="180" y2="130" />
-                  <line x1="40" y1="146" x2="180" y2="146" />
-                  <line x1="110" y1="78" x2="110" y2="170" />
+                <g stroke={garmentEdge} strokeWidth="1.15" opacity="0.52">
+                  <line x1="40" y1="95" x2="180" y2="95" />
+                  <line x1="40" y1="111" x2="180" y2="111" />
+                  <line x1="40" y1="127" x2="180" y2="127" />
+                  <line x1="40" y1="143" x2="180" y2="143" />
+                  <line x1="110" y1="76" x2="110" y2="156" />
                 </g>
               )}
 
-              {/* Hybrid ZEPETO-CN Broadcast Suit & Classic Hybrid */}
+              {/* Hybrid Broadcast Suit & Classic Hybrid */}
               {(ofName.includes('ZEPETO-CN') || ofName.includes('Hybrid')) && (
                 <>
-                  <rect x="45" y="106" width="130" height="13" fill={accentHex} stroke="#0D0D12" strokeWidth="2.6" />
-                  <polygon points="97,78 110,92 123,78" fill={skinHex} stroke="#0D0D12" strokeWidth="2.6" />
-                  <rect x="45" y="150" width="130" height="8" fill="#0D0D12" />
-                  <rect x="103" y="148" width="14" height="12" rx="2" fill="#FFD400" stroke="#0D0D12" strokeWidth="2" />
-                  {ofName.includes('ZEPETO-CN') && (
-                    <circle cx="110" cy="112.5" r="4.5" fill="#FF1E8A" stroke="#0D0D12" strokeWidth="1.8" />
+                  <rect x="45" y="104" width="130" height="12" fill={accentHex} stroke={garmentEdge} strokeWidth="1.0" />
+                  <polygon points="98,74 110,90 122,74" fill={`url(#skin-grad-${uid})`} stroke={garmentEdge} strokeWidth="1.0" />
+                  <rect x="104" y="148" width="12" height="10" rx="2" fill="#FFD400" stroke={inkCol} strokeWidth="1.0" />
+                </>
+              )}
+
+              {/* Silk Slip Dress & Cropped Cardigan Layering */}
+              {ofName.includes('Cardigan') && (
+                <>
+                  <path
+                    d="M 96,74 L 103,124 L 117,124 L 124,74 Q 110,89 96,74 Z"
+                    fill={accentHex === '#0D0D12' ? upperGarmentShadow : accentHex}
+                    stroke={garmentEdge}
+                    strokeWidth="0.95"
+                  />
+                  <line x1="103" y1="90" x2="103" y2="128" stroke={garmentEdge} strokeWidth="1.0" />
+                  <line x1="117" y1="90" x2="117" y2="128" stroke={garmentEdge} strokeWidth="1.0" />
+                </>
+              )}
+
+              {/* Couture / Evening / Ballgown / Slip Dress / Gala / Sequined Jumpsuit */}
+              {(ofName.includes('Gown') || ofName.includes('Evening') || ofName.includes('Gala') || (ofName.includes('Slip Dress') && !ofName.includes('Cardigan')) || ofName.includes('Jumpsuit')) && (
+                <>
+                  <rect x="45" y="126" width="130" height="5.5" fill={accentHex === '#0D0D12' ? upperGarmentHighlight : accentHex} stroke={garmentEdge} strokeWidth="0.9" />
+                  {(ofName.includes('Sequin') || ofName.includes('Gala')) && (
+                    <>
+                      <circle cx="101" cy="106" r="1.3" fill="#FFFFFF" opacity="0.88" />
+                      <circle cx="117" cy="113" r="1.3" fill="#FFFFFF" opacity="0.88" />
+                      <circle cx="108" cy="120" r="1.3" fill="#FFFFFF" opacity="0.88" />
+                      <circle cx="104" cy="99" r="1.1" fill="#FFFFFF" opacity="0.78" />
+                      <circle cx="115" cy="123" r="1.1" fill="#FFFFFF" opacity="0.78" />
+                    </>
                   )}
                 </>
               )}
 
-              {/* Couture / Evening / Ballgown / Sequin Necklines */}
-              {(ofName.includes('Gown') || ofName.includes('Evening') || ofName.includes('Sequin Jumpsuit')) && (
+              {/* Wrap Midi Dress */}
+              {ofName.includes('Wrap') && (
                 <>
-                  <path d={`M ${shL + 8},78 Q 110,96 ${shR - 8},78 Z`} fill={skinHex} stroke="#0D0D12" strokeWidth="2.6" />
-                  <rect x="45" y="130" width="130" height="7" fill={accentHex} stroke="#0D0D12" strokeWidth="2" />
-                  <circle cx="100" cy="108" r="1.4" fill="#FFFFFF" opacity="0.85" />
-                  <circle cx="118" cy="115" r="1.4" fill="#FFFFFF" opacity="0.85" />
-                  <circle cx="108" cy="122" r="1.4" fill="#FFFFFF" opacity="0.85" />
+                  <polygon points="97,74 110,104 123,74" fill={`url(#skin-grad-${uid})`} stroke={garmentEdge} strokeWidth="0.95" />
+                  <line x1="97" y1="74" x2="116" y2="128" stroke={garmentEdge} strokeWidth="1.0" opacity="0.65" />
+                  <rect x="45" y="125" width="130" height="6.5" fill={upperGarmentShadow} stroke={garmentEdge} strokeWidth="0.95" />
                 </>
               )}
 
-              {/* Y2K Denim Corset Boning */}
-              {ofName.includes('Corset') && (
+              {/* Y2K Denim Bustier Corset Seam Boning */}
+              {(ofName.includes('Corset') || ofName.includes('Bustier')) && (
                 <>
-                  <path d="M 94,78 Q 110,95 126,78 Z" fill={skinHex} stroke="#0D0D12" strokeWidth="2.6" />
-                  <line x1="101" y1="92" x2="99" y2="122" stroke="#93C5FD" strokeWidth="1.8" />
-                  <line x1="119" y1="92" x2="121" y2="122" stroke="#93C5FD" strokeWidth="1.8" />
-                  <line x1="110" y1="94" x2="110" y2="122" stroke="#93C5FD" strokeWidth="1.8" />
+                  <line x1={110 - effBustHalf * 0.42} y1="91" x2={110 - effWaHalf * 0.46} y2="118" stroke="#93C5FD" strokeWidth="1.2" opacity="0.82" />
+                  <line x1={110 + effBustHalf * 0.42} y1="91" x2={110 + effWaHalf * 0.46} y2="118" stroke="#93C5FD" strokeWidth="1.2" opacity="0.82" />
+                  <line x1="110" y1="93" x2="110" y2="118" stroke="#93C5FD" strokeWidth="1.2" opacity="0.82" />
+                  <path d={`M ${effWaL - 4},117.5 Q 110,120.5 ${effWaR + 4},117.5`} fill="none" stroke="#93C5FD" strokeWidth="1.15" opacity="0.85" />
                 </>
               )}
 
-              {/* Gym Tank Scoop Neckline */}
-              {(ofName.includes('Tank') || ofName.includes('Yoga')) && (
-                <path d="M 93,78 Q 110,97 127,78 Z" fill={skinHex} stroke="#0D0D12" strokeWidth="2.6" />
+              {/* Athletic Zip Jacket / Tank Scoop */}
+              {ofName.includes('Athleisure Zip') && (
+                <>
+                  <line x1="110" y1="76" x2="110" y2="138" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.8" />
+                  <path d="M 101,74 L 110,88 L 119,74" fill={`url(#skin-grad-${uid})`} stroke={garmentEdge} strokeWidth="0.9" />
+                </>
               )}
+
+              {/* Preppy Knit Vest over Crisp Collared Shirt */}
+              {ofName.includes('Preppy Knit Vest') && (
+                <>
+                  <polygon points="97,74 110,102 123,74" fill="#FFFFFF" stroke={garmentEdge} strokeWidth="1.0" />
+                  <polygon points="101,74 110,86 119,74" fill={`url(#skin-grad-${uid})`} stroke="#CBD5E1" strokeWidth="0.9" />
+                  <polygon points="107.5,84 112.5,84 113,104 110,109 107,104" fill={accentHex === '#0D0D12' ? '#E11D48' : accentHex} />
+                </>
+              )}
+
+              {/* Oxford Button-Down Shirt & Linen Camp Shirt */}
+              {(ofName.includes('Oxford') || ofName.includes('Camp Shirt')) && (
+                <>
+                  <polygon points="99,74 110,91 121,74" fill={`url(#skin-grad-${uid})`} stroke={garmentEdge} strokeWidth="0.95" />
+                  <line x1="110" y1="91" x2="110" y2="150" stroke={garmentEdge} strokeWidth="0.95" opacity="0.65" />
+                  <circle cx="110" cy="100" r="1.2" fill={garmentEdge} />
+                  <circle cx="110" cy="114" r="1.2" fill={garmentEdge} />
+                  <circle cx="110" cy="128" r="1.2" fill={garmentEdge} />
+                  <circle cx="110" cy="142" r="1.2" fill={garmentEdge} />
+                </>
+              )}
+
+              {/* Smart Denim Jacket (Proportional chest pockets) */}
+              {ofName.includes('Denim Jacket') && (() => {
+                const pktW = clamp(effBustHalf * 0.42, 6.2, 11.5);
+                return (
+                  <>
+                    <polygon points="98,74 110,92 122,74" fill="#FFFFFF" stroke={garmentEdge} strokeWidth="0.95" />
+                    <line x1="110" y1="92" x2="110" y2="128" stroke={garmentEdge} strokeWidth="1.1" />
+                    <rect x={110 - pktW - 3} y="96" width={pktW} height="10.5" rx="1.5" fill={upperGarmentShadow} stroke={garmentEdge} strokeWidth="0.9" />
+                    <rect x={110 + 3} y="96" width={pktW} height="10.5" rx="1.5" fill={upperGarmentShadow} stroke={garmentEdge} strokeWidth="0.9" />
+                  </>
+                );
+              })()}
 
               {/* Cultural Garments: Hanbok, Cheongsam, Sari, Dashiki */}
               {ofName.includes('Hanbok') && (
                 <>
-                  <path d="M 96,78 L 110,94 L 124,78" fill="#FFFFFF" stroke="#0D0D12" strokeWidth="2.6" />
-                  <path d="M 110,94 L 116,128 L 109,130 Z" fill={accentHex} stroke="#0D0D12" strokeWidth="2" />
+                  <path d="M 97,74 L 110,92 L 123,74" fill="#FFFFFF" stroke={garmentEdge} strokeWidth="1.0" />
+                  <rect x="45" y="106" width="130" height="8" fill={accentHex === '#0D0D12' ? '#E11D48' : accentHex} stroke={garmentEdge} strokeWidth="0.95" />
                 </>
               )}
 
               {(ofName.includes('Cheongsam') || ofName.includes('Qipao')) && (
                 <>
-                  <rect x="102" y="76" width="16" height="9" rx="2" fill={upperGarmentFill} stroke="#0D0D12" strokeWidth="2.2" />
-                  <path d="M 110,85 Q 124,96 122,124" fill="none" stroke={accentHex === '#0D0D12' ? '#FFD400' : accentHex} strokeWidth="2.6" strokeLinecap="round" />
+                  <path d={`M 110,82 Q ${110 + effBustHalf * 0.58},94 ${110 + effWaHalf * 0.56},122`} fill="none" stroke={accentHex === '#0D0D12' ? '#FFD400' : accentHex} strokeWidth="1.6" strokeLinecap="round" />
                 </>
               )}
 
-              {ofName.includes('Sari') && (
-                <path
-                  d={`M ${shL + 4},78 L ${shL + 20},78 L ${hiR + 10},168 L ${hiR - 14},168 Z`}
-                  fill={accentHex}
-                  stroke="#0D0D12"
-                  strokeWidth="2.4"
-                />
-              )}
+              {ofName.includes('Sari') && (() => {
+                const drapeW = clamp(shoulderSpan * 0.85, 9, 15.5);
+                const drapeX = shL + shoulderSpan * 0.25;
+                return (
+                  <path
+                    d={`M ${drapeX},74 L ${drapeX + drapeW},74 L ${hiR + 10},166 L ${hiR - 14},166 Z`}
+                    fill={accentHex}
+                    stroke={garmentEdge}
+                    strokeWidth="1.0"
+                  />
+                );
+              })()}
 
-              {(ofName.includes('Dashiki') || ofName.includes('Kaftan')) && (
+              {(ofName.includes('Dashiki') || ofName.includes('Agbada') || ofName.includes('Kaftan')) && (
                 <polygon
-                  points="92,78 110,118 128,78"
+                  points={`${Math.max(shL + 4, 94)},74 110,115 ${Math.min(shR - 4, 126)},74`}
                   fill={accentHex === '#0D0D12' ? '#FFD400' : accentHex}
-                  stroke="#0D0D12"
-                  strokeWidth="2.4"
+                  stroke={garmentEdge}
+                  strokeWidth="1.0"
                 />
               )}
 
               {/* Powerpuff Heroic Dress */}
               {ofName.includes('Powerpuff') && !ofName.includes('Hybrid') && (
-                <>
-                  <rect x="45" y="106" width="130" height="16" fill="#0D0D12" />
-                  <path d="M 96,78 Q 110,89 124,78" fill={skinHex} stroke="#0D0D12" strokeWidth="3" />
-                </>
+                <rect x="45" y="106" width="130" height="14" fill={inkCol} />
               )}
 
-              {/* Johnny Bravo Black Tee */}
-              {ofName.includes('Johnny') && !ofName.includes('Hybrid') && (
-                <>
-                  <polygon points="96,78 110,94 124,78" fill={skinHex} stroke="#0D0D12" strokeWidth="3" />
-                  <rect x="45" y="154" width="130" height="8" fill="#0D0D12" />
-                  <rect x="104" y="153" width="12" height="10" fill="#CBD5E1" stroke="#0D0D12" strokeWidth="2" />
-                </>
-              )}
-
-              {/* Dexter Lab Coat */}
+              {/* Lab Coat (Real-life Scientist/Researcher) */}
               {isLabCoat && (
                 <>
-                  <polygon points="96,78 110,108 124,78" fill="#7B1FA2" stroke="#0D0D12" strokeWidth="2.8" />
-                  <line x1="110" y1="108" x2="110" y2="170" stroke="#0D0D12" strokeWidth="3" />
-                  <circle cx="104" cy="122" r="2.2" fill="#0D0D12" />
-                  <circle cx="104" cy="138" r="2.2" fill="#0D0D12" />
+                  <polygon points="97,74 110,108 123,74" fill="#475569" stroke={garmentEdge} strokeWidth="1.05" />
+                  <polygon points="103,74 110,94 117,74" fill="#FFFFFF" />
+                  <line x1="110" y1="108" x2="110" y2="168" stroke={garmentEdge} strokeWidth="1.1" />
+                  <circle cx="105" cy="120" r="1.6" fill={inkCol} />
+                  <circle cx="105" cy="136" r="1.6" fill={inkCol} />
                 </>
               )}
 
-              {/* Trench Coat */}
+              {/* Double-Breasted Trench Coat & Wool Overcoat */}
               {isTrenchCoat && (
                 <>
-                  <polygon points="96,78 110,104 124,78" fill="#18181B" stroke="#0D0D12" strokeWidth="2.5" />
-                  <line x1="110" y1="104" x2="110" y2="170" stroke="#0D0D12" strokeWidth="2.5" />
-                  <rect x="45" y="130" width="130" height="8" fill="#92400E" stroke="#0D0D12" strokeWidth="2" />
+                  <polygon points="97,74 110,104 123,74" fill="#1E1B26" stroke={garmentEdge} strokeWidth="1.0" />
+                  <line x1="110" y1="104" x2="110" y2="168" stroke={garmentEdge} strokeWidth="1.1" />
+                  <rect x="45" y="126" width="130" height="7" fill="#78350F" stroke={garmentEdge} strokeWidth="0.95" />
+                  <rect x="105" y="125" width="10" height="9" rx="1.5" fill="#D97706" stroke={inkCol} strokeWidth="0.8" />
                 </>
               )}
 
-              {/* Samurai Kimono */}
-              {ofName.includes('Samurai') && (
+              {/* Traditional Kimono & Obi Sash */}
+              {(ofName.includes('Samurai') || ofName.includes('Kimono')) && (
                 <>
-                  <path d="M 90,78 L 124,132" stroke="#0D0D12" strokeWidth="3.5" />
-                  <path d="M 130,78 L 96,132" stroke="#0D0D12" strokeWidth="3.5" />
-                  <rect x="45" y="132" width="130" height="12" fill={accentHex === '#0D0D12' ? '#DC2626' : accentHex} stroke="#0D0D12" strokeWidth="2.8" />
+                  <path d={`M ${Math.max(shL + 4, 92)},74 L ${Math.min(effWaR - 2, 122)},126`} stroke={garmentEdge} strokeWidth="1.4" />
+                  <path d={`M ${Math.min(shR - 4, 128)},74 L ${Math.max(effWaL + 2, 98)},126`} stroke={garmentEdge} strokeWidth="1.4" />
+                  <rect x="45" y="126" width="130" height="13" fill={accentHex === '#0D0D12' ? '#DC2626' : accentHex} stroke={garmentEdge} strokeWidth="1.05" />
                 </>
               )}
 
-              {/* Tuxedo / Anchor Suit / Preppy Blazer */}
-              {(ofName.includes('Tuxedo') || ofName.includes('Anchor Suit') || ofName.includes('Blazer')) && (
+              {/* Tailored Blazer / Executive Anchor Suit / Three-Piece Tuxedo (Proportional lapels) */}
+              {(ofName.includes('Tuxedo') || ofName.includes('Anchor') || ofName.includes('Blazer')) && (() => {
+                const lapelOut = clamp(effBustHalf * 0.85, 11, 19);
+                const collarX = clamp(neckHalf * 2.1, 8.5, 13.5);
+                return (
+                  <>
+                    <polygon points={`${110 - collarX},74 110,120 ${110 + collarX},74`} fill="#FFFFFF" stroke={garmentEdge} strokeWidth="1.05" />
+                    <polygon points={`${110 - collarX},74 ${110 - lapelOut},98 106,118`} fill={upperGarmentShadow} stroke={garmentEdge} strokeWidth="0.85" />
+                    <polygon points={`${110 + collarX},74 ${110 + lapelOut},98 114,118`} fill={upperGarmentShadow} stroke={garmentEdge} strokeWidth="0.85" />
+                    {ofName.includes('Tuxedo') ? (
+                      <path d="M 103,82 L 110,87 L 117,82 L 117,89 L 110,87 L 103,89 Z" fill="#1E1B26" stroke={inkCol} strokeWidth="0.85" />
+                    ) : (
+                      <polygon points="107.5,82 112.5,82 113.5,112 110,118 106.5,112" fill={accentHex === '#0D0D12' ? '#E11D48' : accentHex} stroke={inkCol} strokeWidth="0.8" />
+                    )}
+                  </>
+                );
+              })()}
+
+              {/* Varsity Letterman & Streetwear Bomber (Proportional chest patch) */}
+              {(ofName.includes('Bomber') || ofName.includes('Letterman')) && (
                 <>
-                  <polygon points="96,78 110,122 124,78" fill="#FFFFFF" stroke="#0D0D12" strokeWidth="2.8" />
-                  {ofName.includes('Tuxedo') ? (
-                    <path d="M 102,84 L 110,89 L 118,84 L 118,92 L 110,89 L 102,92 Z" fill="#FF1E8A" stroke="#0D0D12" strokeWidth="2" />
-                  ) : (
-                    <polygon points="107,84 113,84 114,114 110,120 106,114" fill="#FF1E8A" stroke="#0D0D12" strokeWidth="2" />
-                  )}
+                  <line x1="110" y1="76" x2="110" y2="156" stroke="#FFFFFF" strokeWidth="1.8" />
+                  <circle cx={110 - Math.min(10, effBustHalf * 0.44)} cy="101" r={clamp(effBustHalf * 0.2, 3.2, 5.2)} fill={accentHex === '#0D0D12' ? '#FFFFFF' : accentHex} stroke={garmentEdge} strokeWidth="0.95" />
+                  <rect x="45" y="150" width="130" height="7" fill={accentHex === '#0D0D12' ? '#FFFFFF' : accentHex} stroke={garmentEdge} strokeWidth="0.95" />
                 </>
               )}
 
-              {/* Varsity Bomber */}
-              {ofName.includes('Bomber') && (
-                <>
-                  <line x1="110" y1="80" x2="110" y2="168" stroke="#FFFFFF" strokeWidth="3" />
-                  <circle cx="99" cy="104" r="6" fill={accentHex} stroke="#0D0D12" strokeWidth="2" />
-                  <rect x="45" y="156" width="130" height="10" fill={accentHex} stroke="#0D0D12" strokeWidth="2" />
-                </>
-              )}
-
-              {/* Ben 10 Jacket */}
+              {/* Ben 10 Legacy Jacket (Badge scales inside slender chest) */}
               {ofName.includes('Ben 10') && (
                 <>
-                  <rect x="104" y="78" width="12" height="92" fill="#FFFFFF" stroke="#0D0D12" strokeWidth="2.8" />
-                  <circle cx="128" cy="106" r="6" fill="#2EE652" stroke="#0D0D12" strokeWidth="2.5" />
+                  <rect x="104" y="74" width="12" height="84" fill="#FFFFFF" stroke={garmentEdge} strokeWidth="1.05" />
+                  <circle cx={110 + Math.min(16, Math.max(9.5, effBustHalf * 0.54))} cy="103" r={clamp(effBustHalf * 0.2, 3.6, 5.5)} fill="#2EE652" stroke={inkCol} strokeWidth="1.05" />
                 </>
               )}
 
-              {/* Stripe Sweater */}
-              {ofName.includes('Stripe') && (
+              {/* Breton Striped Knit / Stripe Sweater */}
+              {(ofName.includes('Stripe') || ofName.includes('Breton')) && (
                 <>
-                  <rect x="45" y="98" width="130" height="10" fill={accentHex} stroke="#0D0D12" strokeWidth="2" />
-                  <rect x="45" y="120" width="130" height="10" fill={accentHex} stroke="#0D0D12" strokeWidth="2" />
+                  <rect x="45" y="95" width="130" height="7.5" fill={accentHex === '#0D0D12' ? '#1E293B' : accentHex} opacity="0.88" />
+                  <rect x="45" y="113" width="130" height="7.5" fill={accentHex === '#0D0D12' ? '#1E293B' : accentHex} opacity="0.88" />
+                  <rect x="45" y="131" width="130" height="7.5" fill={accentHex === '#0D0D12' ? '#1E293B' : accentHex} opacity="0.88" />
                 </>
               )}
 
-              {/* Flame Shirt */}
+              {/* Flame Legacy Shirt */}
               {ofName.includes('Flame') && (
                 <path
-                  d="M 60,168 L 80,126 L 96,144 L 110,114 L 124,144 L 140,126 L 160,168 Z"
+                  d="M 60,152 L 80,120 L 96,136 L 110,110 L 124,136 L 140,120 L 160,152 Z"
                   fill="#FFD400"
-                  stroke="#0D0D12"
-                  strokeWidth="2.8"
+                  stroke={garmentEdge}
+                  strokeWidth="1.1"
                 />
               )}
 
-              {/* Hoodies */}
-              {ofName.includes('Hoodie') && (
-                <>
-                  <path d="M 94,80 Q 110,92 126,80" fill="none" stroke="#0D0D12" strokeWidth="3" />
-                  <line x1="102" y1="88" x2="102" y2="112" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
-                  <line x1="118" y1="88" x2="118" y2="112" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
-                  <rect x="86" y="126" width="48" height="22" rx="4" fill={upperGarmentShadow} stroke="#0D0D12" strokeWidth="2.5" />
-                </>
-              )}
+              {/* Hoodies (Proportional kangaroo pocket) */}
+              {ofName.includes('Hoodie') && (() => {
+                const pktW = clamp(effWaHalf * 1.38, 18, 46);
+                return (
+                  <>
+                    <path d="M 95,77 Q 110,90 125,77" fill="none" stroke={garmentEdge} strokeWidth="1.3" />
+                    <line x1="103" y1="86" x2="103" y2="110" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+                    <line x1="117" y1="86" x2="117" y2="110" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+                    <rect x={110 - pktW * 0.5} y="123" width={pktW} height="21" rx="4" fill={upperGarmentShadow} stroke={garmentEdge} strokeWidth="0.95" />
+                  </>
+                );
+              })()}
 
-              {/* Bodysuit / Cyberpunk Techwear */}
+              {/* Bodysuit / Techwear Shell */}
               {(ofName.includes('Bodysuit') || ofName.includes('Techwear')) && (
                 <>
-                  <rect x="45" y="138" width="130" height="10" fill={ofName.includes('Cyberpunk') ? '#00B8FF' : '#FFD400'} stroke="#0D0D12" strokeWidth="2.5" />
-                  <circle cx="110" cy="143" r="6" fill={ofName.includes('Cyberpunk') ? '#FF1E8A' : '#00B8FF'} stroke="#0D0D12" strokeWidth="2" />
+                  <line x1="110" y1="76" x2="110" y2="152" stroke="#94A3B8" strokeWidth="1.4" />
+                  <rect x="45" y="135" width="130" height="8" fill={ofName.includes('Techwear') ? '#38BDF8' : '#FFD400'} stroke={garmentEdge} strokeWidth="0.95" />
+                  <circle cx="110" cy="139" r="4.8" fill="#1E1B26" stroke="#FFFFFF" strokeWidth="0.8" />
                 </>
               )}
 
-              {/* Idol Stage Look */}
-              {ofName.includes('Idol') && (
+              {/* K-Pop Stage Crop Jacket / Idol Look */}
+              {(ofName.includes('Idol') || ofName.includes('K-Pop Stage')) && (
                 <>
-                  <path d="M 96,79 L 110,95 L 124,79" fill={skinHex} stroke="#0D0D12" strokeWidth="2.8" />
-                  <polygon points="110,102 112,108 119,108 113,112 115,118 110,114 105,118 107,112 101,108 108,108" fill="#FFD400" stroke="#0D0D12" strokeWidth="1.8" />
+                  <path d="M 97,74 L 110,95 L 123,74" fill={`url(#skin-grad-${uid})`} stroke={garmentEdge} strokeWidth="1.0" />
+                  <line x1={110 - effBustHalf * 0.52} y1="98" x2={110 + effBustHalf * 0.52} y2="98" stroke="#CBD5E1" strokeWidth="1.2" opacity="0.7" />
                 </>
               )}
 
-              {/* Apron */}
-              {ofName.includes('Apron') && (
-                <rect x="84" y="96" width="52" height="72" fill="#FFFFFF" stroke="#0D0D12" strokeWidth="2.8" />
-              )}
+              {/* Studio Artisan Apron & Chambray Shirt (Proportional bib & straps) */}
+              {ofName.includes('Apron') && (() => {
+                const bibW = clamp(effBustHalf * 1.18, 22, 46);
+                const strapOffset = bibW * 0.36;
+                return (
+                  <>
+                    <polygon points="99,74 110,90 121,74" fill={`url(#skin-grad-${uid})`} stroke={garmentEdge} strokeWidth="0.9" />
+                    <rect x={110 - bibW * 0.5} y="94" width={bibW} height="62" rx="3" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.05" />
+                    <line x1={110 - strapOffset} y1="76" x2={110 - strapOffset} y2="94" stroke="#E2E8F0" strokeWidth="2.4" />
+                    <line x1={110 + strapOffset} y1="76" x2={110 + strapOffset} y2="94" stroke="#E2E8F0" strokeWidth="2.4" />
+                  </>
+                );
+              })()}
 
-              {/* Biker */}
-              {ofName.includes('Biker') && (
-                <>
-                  <line x1="98" y1="80" x2="122" y2="168" stroke="#CBD5E1" strokeWidth="3" />
-                  <polygon points="90,80 104,94 94,108" fill={upperGarmentShadow} stroke="#0D0D12" strokeWidth="2.5" />
-                  <polygon points="130,80 116,94 126,108" fill={upperGarmentShadow} stroke="#0D0D12" strokeWidth="2.5" />
-                </>
-              )}
+              {/* Biker Leather Jacket (Proportional lapels) */}
+              {ofName.includes('Biker') && (() => {
+                const lapelOut = clamp(effBustHalf * 0.85, 11.5, 19.5);
+                return (
+                  <>
+                    <line x1={110 - effBustHalf * 0.36} y1="76" x2={110 + effWaHalf * 0.38} y2="155" stroke="#CBD5E1" strokeWidth="1.8" />
+                    <polygon points={`${110 - lapelOut},76 104,92 ${110 - lapelOut * 0.72},105`} fill={upperGarmentShadow} stroke={garmentEdge} strokeWidth="0.95" />
+                    <polygon points={`${110 + lapelOut},76 116,92 ${110 + lapelOut * 0.72},105`} fill={upperGarmentShadow} stroke={garmentEdge} strokeWidth="0.95" />
+                  </>
+                );
+              })()}
 
-              {/* Cloak */}
+              {/* Cloak Legacy */}
               {ofName.includes('Cloak') && (
                 <>
-                  <path d="M 92,80 L 110,102 L 128,80" fill="#27272A" stroke="#0D0D12" strokeWidth="2.8" />
-                  <circle cx="110" cy="100" r="5" fill="#FFFFFF" stroke="#0D0D12" strokeWidth="2" />
+                  <path d={`M ${Math.max(shL + 3, 93)},75 L 110,99 L ${Math.min(shR - 3, 127)},75`} fill="#27272A" stroke={garmentEdge} strokeWidth="1.05" />
+                  <circle cx="110" cy="97" r="4.2" fill="#FFFFFF" stroke={inkCol} strokeWidth="0.95" />
                 </>
+              )}
+
+              {/* Subtle collarbone only when upper chest skin is visible */}
+              {(isSleevelessTop || ofName.includes('Tee') || ofName.includes('Crop Top') || ofName.includes('Wrap') || ofName.includes('Oxford') || ofName.includes('Camp Shirt') || ofName.includes('Hybrid') || ofName.includes('Idol')) && (
+                <path
+                  d={`M ${110 - neckHalf * 1.6},80.5 Q 110,83.2 ${110 + neckHalf * 1.6},80.5`}
+                  fill="none"
+                  stroke={softContour}
+                  strokeWidth="0.95"
+                  opacity="0.34"
+                  strokeLinecap="round"
+                />
               )}
             </g>
 
-            {/* Tailored Skirts, Ballgowns, Mermaid Gowns, Plaid Skirts, Sari, Hanbok & Coats */}
+            {/* Real-Life Tailored Skirts, Ballgowns, Mermaid Gowns, Qipao, Midi Skirts, Pleated Mini Skirts, Hanbok, Dashiki & Coats */}
             {isFullGown ? (
               ofName.includes('Ballgown') ? (
                 <path
-                  d={`M ${waL},134 L ${waR},134 Q ${Math.min(182, hiR + 28)},210 ${Math.min(184, hiR + 30)},294 Q 110,308 ${Math.max(36, hiL - 30)},294 Q ${Math.max(38, hiL - 28)},210 ${waL},134 Z`}
+                  d={`M ${skirtWaL},128 L ${skirtWaR},128 Q ${Math.min(180, hiR + 28)},215 ${Math.min(182, hiR + 30)},308 Q 110,320 ${Math.max(38, hiL - 30)},308 Q ${Math.max(40, hiL - 28)},215 ${skirtWaL},128 Z`}
                   fill={`url(#garment-grad-${uid})`}
-                  stroke="#0D0D12"
-                  strokeWidth="3.3"
+                  stroke={garmentEdge}
+                  strokeWidth="1.05"
                   strokeLinejoin="round"
                 />
               ) : ofName.includes('Mermaid') ? (
                 <path
-                  d={`M ${waL},134 L ${waR},134 Q ${hiR + 4},172 ${Math.max(124, rightAnkleX + 2)},232 L ${Math.min(176, hiR + 22)},298 Q 110,306 ${Math.max(44, hiL - 22)},298 L ${Math.min(96, leftAnkleX - 2)},232 Q ${hiL - 4},172 ${waL},134 Z`}
+                  d={`M ${skirtWaL},128 L ${skirtWaR},128 Q ${hiR + 3},172 ${Math.max(122, rightAnkleX + 2)},238 L ${Math.min(174, hiR + 22)},310 Q 110,318 ${Math.max(46, hiL - 22)},310 L ${Math.min(98, leftAnkleX - 2)},238 Q ${hiL - 3},172 ${skirtWaL},128 Z`}
                   fill={`url(#garment-grad-${uid})`}
-                  stroke="#0D0D12"
-                  strokeWidth="3.3"
+                  stroke={garmentEdge}
+                  strokeWidth="1.05"
                   strokeLinejoin="round"
                 />
+              ) : ofName.includes('Hanbok') ? (
+                <>
+                  <path
+                    d={`M ${effBustL + 0.8},111 L ${effBustR - 0.8},111 Q ${Math.min(178, hiR + 24)},205 ${Math.min(180, hiR + 26)},308 Q 110,318 ${Math.max(40, hiL - 26)},308 Q ${Math.max(42, hiL - 24)},205 ${effBustL + 0.8},111 Z`}
+                    fill={accentHex === '#0D0D12' ? adjustHex(outfitHex, 18) : accentHex}
+                    stroke={garmentEdge}
+                    strokeWidth="1.05"
+                    strokeLinejoin="round"
+                  />
+                  <path d="M 110,108 L 116,134 L 108,136 Z" fill={accentHex === '#0D0D12' ? '#E11D48' : adjustHex(accentHex, -18)} stroke={garmentEdge} strokeWidth="0.95" strokeLinejoin="round" />
+                </>
               ) : (
                 <>
                   <path
-                    d={`M ${waL},134 L ${waR},134 Q ${hiR + 14},210 ${Math.min(174, hiR + 18)},296 Q 110,305 ${Math.max(46, hiL - 18)},296 Q ${hiL - 14},210 ${waL},134 Z`}
+                    d={`M ${skirtWaL},128 L ${skirtWaR},128 Q ${hiR + 12},212 ${Math.min(170, hiR + 16)},308 Q 110,317 ${Math.max(50, hiL - 16)},308 Q ${hiL - 12},212 ${skirtWaL},128 Z`}
                     fill={`url(#garment-grad-${uid})`}
-                    stroke="#0D0D12"
-                    strokeWidth="3.3"
+                    stroke={garmentEdge}
+                    strokeWidth="1.05"
                     strokeLinejoin="round"
                   />
-                  {(ofName.includes('Sari') || ofName.includes('Cheongsam') || ofName.includes('Hanbok')) && (
+                  {ofName.includes('Sari') && (
                     <rect
-                      x={Math.max(50, hiL - 14)}
-                      y="282"
-                      width={Math.min(120, hiR - hiL + 28)}
-                      height="10"
+                      x={Math.max(54, hiL - 12)}
+                      y="294"
+                      width={Math.min(112, hiR - hiL + 24)}
+                      height="9"
                       rx="3"
                       fill={accentHex === '#0D0D12' ? '#FFD400' : accentHex}
-                      stroke="#0D0D12"
-                      strokeWidth="2.2"
+                      stroke={garmentEdge}
+                      strokeWidth="0.95"
                     />
                   )}
                 </>
               )
+            ) : isMidiSkirtOrDress ? (
+              ofName.includes('Cheongsam') || ofName.includes('Qipao') ? (
+                <>
+                  <path
+                    d={`M ${skirtWaL},128 L ${skirtWaR},128 Q ${hiR + 1},168 ${hiR + 1.5},264 L 114,264 L 110,234 L 106,264 L ${hiL - 1.5},264 Q ${hiL - 1},168 ${skirtWaL},128 Z`}
+                    fill={`url(#garment-grad-${uid})`}
+                    stroke={garmentEdge}
+                    strokeWidth="1.0"
+                    strokeLinejoin="round"
+                  />
+                  <line x1={hiR - 1} y1="226" x2={hiR + 0.5} y2="262" stroke={accentHex === '#0D0D12' ? '#FFD400' : accentHex} strokeWidth="1.4" />
+                </>
+              ) : (
+                <path
+                  d={`M ${skirtWaL},128 L ${skirtWaR},128 Q ${hiR + 6},186 ${Math.min(166, hiR + 12)},256 Q 110,264 ${Math.max(54, hiL - 12)},256 Q ${hiL - 6},186 ${skirtWaL},128 Z`}
+                  fill={hasCustomBottomsColor ? customBottomsHex : ofName.includes('Denim Jacket & Midi Skirt') ? (accentHex === '#0D0D12' ? '#1E293B' : accentHex) : ofName.includes('Cardigan') ? (accentHex === '#0D0D12' ? upperGarmentShadow : accentHex) : `url(#garment-grad-${uid})`}
+                  stroke={garmentEdge}
+                  strokeWidth="1.0"
+                  strokeLinejoin="round"
+                />
+              )
             ) : isMiniSkirtOrDress ? (
               <>
                 <path
-                  d={`M ${waL},134 L ${waR},134 Q ${hiR + 8},170 ${Math.min(168, hiR + 14)},206 Q 110,213 ${Math.max(52, hiL - 14)},206 Q ${hiL - 8},170 ${waL},134 Z`}
-                  fill={ofName.includes('Plaid') ? accentHex : `url(#garment-grad-${uid})`}
-                  stroke="#0D0D12"
-                  strokeWidth="3.3"
+                  d={`M ${skirtWaL},128 L ${skirtWaR},128 Q ${hiR + 6},164 ${Math.min(164, hiR + 12)},200 Q 110,206 ${Math.max(56, hiL - 12)},200 Q ${hiL - 6},164 ${skirtWaL},128 Z`}
+                  fill={hasCustomBottomsColor ? customBottomsHex : ofName.includes('Pleated') || ofName.includes('Plaid') ? (accentHex === '#0D0D12' ? outfitHex : accentHex) : ofName.includes('Cargo Skirt') ? '#334155' : `url(#garment-grad-${uid})`}
+                  stroke={garmentEdge}
+                  strokeWidth="1.0"
                   strokeLinejoin="round"
                 />
-                {ofName.includes('Plaid') && (
-                  <g stroke="#0D0D12" strokeWidth="1.4" opacity="0.45">
-                    <line x1={waL + 4} y1="158" x2={hiR + 8} y2="158" />
-                    <line x1={hiL - 6} y1="184" x2={hiR + 11} y2="184" />
-                    <line x1="98" y1="136" x2="90" y2="208" />
-                    <line x1="110" y1="136" x2="110" y2="210" />
-                    <line x1="122" y1="136" x2="130" y2="208" />
-                  </g>
+                {(ofName.includes('Pleated') || ofName.includes('Plaid')) && (
+                  <>
+                    <rect x={skirtWaL} y="127" width={skirtWaR - skirtWaL} height="6" rx="1.5" fill={adjustHex(hasCustomBottomsColor ? customBottomsHex : accentHex === '#0D0D12' ? outfitHex : accentHex, -24)} stroke={garmentEdge} strokeWidth="0.8" />
+                    <g stroke={inkCol} strokeWidth="0.95" opacity="0.32">
+                      <line x1={110 - skirtWaHalf * 0.52} y1="133" x2={110 - hiHalf * 0.85} y2="201" />
+                      <line x1="110" y1="133" x2="110" y2="203" />
+                      <line x1={110 + skirtWaHalf * 0.52} y1="133" x2={110 + hiHalf * 0.85} y2="201" />
+                    </g>
+                  </>
+                )}
+                {ofName.includes('Cargo Skirt') && (
+                  <>
+                    <rect x={hiL - 1} y="152" width="10" height="14" rx="2" fill={hasCustomBottomsColor ? adjustHex(customBottomsHex, -22) : '#1E293B'} stroke={inkCol} strokeWidth="0.85" />
+                    <rect x={hiR - 9} y="152" width="10" height="14" rx="2" fill={hasCustomBottomsColor ? adjustHex(customBottomsHex, -22) : '#1E293B'} stroke={inkCol} strokeWidth="0.85" />
+                  </>
                 )}
               </>
             ) : null}
 
-            {(isLabCoat || isTrenchCoat) && (
+            {(ofName.includes('Dashiki') || ofName.includes('Agbada') || ofName.includes('Kaftan')) && (
               <path
-                d={`M ${hiL},152 L ${hiR},152 L ${Math.min(168, hiR + 7)},${isTrenchCoat ? 248 : 212} L 113,${isTrenchCoat ? 248 : 212} L 110,168 L 107,${isTrenchCoat ? 248 : 212} L ${Math.max(52, hiL - 7)},${isTrenchCoat ? 248 : 212} Z`}
-                fill={isLabCoat ? '#F8FAFC' : '#C89D7C'}
-                stroke="#0D0D12"
-                strokeWidth="3.3"
+                d={`M ${skirtWaL},128 L ${skirtWaR},128 Q ${hiR + 2},162 ${hiR + 4},192 Q 110,198 ${hiL - 4},192 Q ${hiL - 2},162 ${skirtWaL},128 Z`}
+                fill={`url(#garment-grad-${uid})`}
+                stroke={garmentEdge}
+                strokeWidth="1.0"
                 strokeLinejoin="round"
               />
             )}
 
-            <path
-              d={torsoPath}
-              fill="none"
-              stroke="#0D0D12"
-              strokeWidth="3.3"
-              strokeLinejoin="round"
-            />
+            {(isLabCoat || isTrenchCoat) && (
+              <path
+                d={`M ${hiL + 0.1},160 Q 110,162 ${hiR - 0.1},160 L ${Math.min(164, hiR + 6)},${isTrenchCoat ? 252 : 214} L 112.5,${isTrenchCoat ? 252 : 214} L 110,166 L 107.5,${isTrenchCoat ? 252 : 214} L ${Math.max(56, hiL - 6)},${isTrenchCoat ? 252 : 214} Z`}
+                fill={isLabCoat ? '#F8FAFC' : ofName.includes('Overcoat') ? '#475569' : '#C9A882'}
+                stroke={garmentEdge}
+                strokeWidth="1.0"
+                strokeLinejoin="round"
+              />
+            )}
 
-            {/* Sculpted Anatomical Neck & Collarbone */}
-            <path
-              d={`M ${110 - neckHalf * 0.92},64 L ${110 + neckHalf * 0.92},64 Q ${110 + neckHalf * 1.12},75 ${110 + neckHalf * 1.45},80 Q 110,83 ${110 - neckHalf * 1.45},80 Q ${110 - neckHalf * 1.12},75 ${110 - neckHalf * 0.92},64 Z`}
-              fill={skinHex}
-              stroke="#0D0D12"
-              strokeWidth="3.1"
-              strokeLinejoin="round"
-            />
-            <path
-              d={`M ${110 - neckHalf * 0.85},66 L ${110 + neckHalf * 0.85},66 L ${110 + neckHalf * 0.96},72 Q 110,76 ${110 - neckHalf * 0.96},72 Z`}
-              fill={skinShadow}
-              opacity="0.72"
-            />
-            <path
-              d={`M ${110 - neckHalf * 1.55},82 Q 110,85 ${110 + neckHalf * 1.55},82`}
-              fill="none"
-              stroke="#0D0D12"
-              strokeWidth="1.2"
-              opacity="0.28"
-              strokeLinecap="round"
-            />
+            {isMultiPieceBottom ? (
+              <>
+                {isSleevelessTop && !hasLongSleeves ? (
+                  <>
+                    <path
+                      d={torsoPath}
+                      fill="none"
+                      stroke={skinEdge}
+                      strokeWidth="0.9"
+                      strokeLinejoin="round"
+                      clipPath={`url(#bare-shoulder-outline-clip-${uid})`}
+                    />
+                    <g clipPath={`url(#torso-body-below-shoulders-clip-${uid})`}>
+                      <path
+                        d={torsoPath}
+                        fill="none"
+                        stroke={garmentEdge}
+                        strokeWidth="0.95"
+                        strokeLinejoin="round"
+                        clipPath={`url(#upper-torso-outline-clip-${uid})`}
+                      />
+                    </g>
+                  </>
+                ) : (
+                  <path
+                    d={torsoPath}
+                    fill="none"
+                    stroke={garmentEdge}
+                    strokeWidth="0.95"
+                    strokeLinejoin="round"
+                    clipPath={`url(#upper-torso-outline-clip-${uid})`}
+                  />
+                )}
+                <path
+                  d={torsoPath}
+                  fill="none"
+                  stroke={isShorts ? adjustHex(shortsFabricFill, -28) : pantsEdge}
+                  strokeWidth="0.95"
+                  strokeLinejoin="round"
+                  clipPath={`url(#lower-torso-outline-clip-${uid})`}
+                />
+              </>
+            ) : isLabCoat || isTrenchCoat ? (
+              <path
+                d={torsoPath}
+                fill="none"
+                stroke={garmentEdge}
+                strokeWidth="0.95"
+                strokeLinejoin="round"
+                clipPath={`url(#coat-torso-outline-clip-${uid})`}
+              />
+            ) : isDressOrRobe || ofName.includes('Dashiki') || ofName.includes('Agbada') || ofName.includes('Kaftan') ? (
+              isSleevelessTop && !hasLongSleeves ? (
+                <>
+                  <path
+                    d={torsoPath}
+                    fill="none"
+                    stroke={skinEdge}
+                    strokeWidth="0.9"
+                    strokeLinejoin="round"
+                    clipPath={`url(#bare-shoulder-outline-clip-${uid})`}
+                  />
+                  <g clipPath={`url(#torso-body-below-shoulders-clip-${uid})`}>
+                    <path
+                      d={torsoPath}
+                      fill="none"
+                      stroke={garmentEdge}
+                      strokeWidth="0.95"
+                      strokeLinejoin="round"
+                      clipPath={`url(#skirt-torso-outline-clip-${uid})`}
+                    />
+                  </g>
+                </>
+              ) : (
+                <path
+                  d={torsoPath}
+                  fill="none"
+                  stroke={garmentEdge}
+                  strokeWidth="0.95"
+                  strokeLinejoin="round"
+                  clipPath={`url(#skirt-torso-outline-clip-${uid})`}
+                />
+              )
+            ) : isSleevelessTop && !hasLongSleeves ? (
+              <>
+                <path
+                  d={torsoPath}
+                  fill="none"
+                  stroke={skinEdge}
+                  strokeWidth="0.9"
+                  strokeLinejoin="round"
+                  clipPath={`url(#bare-shoulder-outline-clip-${uid})`}
+                />
+                <path
+                  d={torsoPath}
+                  fill="none"
+                  stroke={garmentEdge}
+                  strokeWidth="0.95"
+                  strokeLinejoin="round"
+                  clipPath={`url(#torso-body-below-shoulders-clip-${uid})`}
+                />
+              </>
+            ) : (
+              <path
+                d={torsoPath}
+                fill="none"
+                stroke={garmentEdge}
+                strokeWidth="0.95"
+                strokeLinejoin="round"
+              />
+            )}
+
+            {/* Unclipped raised mandarin collar for Cheongsam / Qipao */}
+            {(ofName.includes('Cheongsam') || ofName.includes('Qipao')) && (
+              <rect
+                x={110 - neckHalf * 1.42}
+                y="72.5"
+                width={neckHalf * 2.84}
+                height="9.0"
+                rx="2.6"
+                fill={upperGarmentFill}
+                stroke={garmentEdge}
+                strokeWidth="0.95"
+              />
+            )}
+          </g>
           </g>
 
-          {/* ================= 5. PROPRIETARY ZEPETO × CARTOON NETWORK HEAD & SCULPTED EARS ================= */}
+          {/* ================= 5. MY PARTY WORLD 3D VINYL/TOY SCULPTED HEAD & EXPRESSIVE FEATURES ================= */}
+          <g transform={partyHeadTransform}>
           <g id="hybrid-head">
-            <ellipse cx={109 - headTempleX} cy="46" rx={earRadius * 0.88} ry={earRadius * 1.08} fill={skinHex} stroke="#0D0D12" strokeWidth="2.9" />
-            <ellipse cx={111 + headTempleX} cy="46" rx={earRadius * 0.88} ry={earRadius * 1.08} fill={skinHex} stroke="#0D0D12" strokeWidth="2.9" />
-            <path d={`M ${109 - headTempleX + earRadius * 0.2},43.8 Q ${109 - headTempleX - earRadius * 0.35},46 ${109 - headTempleX + earRadius * 0.1},48.5`} fill="none" stroke={skinShadow} strokeWidth="1.6" strokeLinecap="round" />
-            <path d={`M ${111 + headTempleX - earRadius * 0.2},43.8 Q ${111 + headTempleX + earRadius * 0.35},46 ${111 + headTempleX - earRadius * 0.1},48.5`} fill="none" stroke={skinShadow} strokeWidth="1.6" strokeLinecap="round" />
+            <ellipse cx={109 - headTempleX} cy="44" rx={earRadius * 0.88} ry={earRadius * 1.1} fill={`url(#skin-grad-${uid})`} stroke={skinEdge} strokeWidth="0.9" />
+            <ellipse cx={111 + headTempleX} cy="44" rx={earRadius * 0.88} ry={earRadius * 1.1} fill={`url(#skin-grad-${uid})`} stroke={skinEdge} strokeWidth="0.9" />
+            <ellipse cx={109.2 - headTempleX} cy="44.2" rx={earRadius * 0.42} ry={earRadius * 0.58} fill={skinShadow} opacity="0.34" />
+            <ellipse cx={110.8 + headTempleX} cy="44.2" rx={earRadius * 0.42} ry={earRadius * 0.58} fill={skinShadow} opacity="0.34" />
+            <path d={`M ${109 - headTempleX + earRadius * 0.2},41.8 Q ${109 - headTempleX - earRadius * 0.35},44 ${109 - headTempleX + earRadius * 0.1},46.5`} fill="none" stroke={skinShadow} strokeWidth="1.15" strokeLinecap="round" />
+            <path d={`M ${111 + headTempleX - earRadius * 0.2},41.8 Q ${111 + headTempleX + earRadius * 0.35},44 ${111 + headTempleX - earRadius * 0.1},46.5`} fill="none" stroke={skinShadow} strokeWidth="1.15" strokeLinecap="round" />
 
             <path
               d={headPath}
               fill={`url(#skin-grad-${uid})`}
-              stroke="#0D0D12"
-              strokeWidth="3.5"
+              stroke={skinEdge}
+              strokeWidth="0.95"
               strokeLinejoin="round"
             />
 
             <g clipPath={`url(#head-clip-${uid})`}>
+              {/* Soft 3D Doll Face Ambient Contour Overlay */}
+              <path d={headPath} fill={`url(#skin-head-shade-${uid})`} />
+              {/* ZEPETO 3D Cheekbone, Temple & Chin Subsurface Modeling (mirrors isometric angle) */}
               <path
-                d={`M ${110 + headTempleX * 0.58},26 C ${110 + headTempleX * 0.96},36 ${110 + headTempleX * 0.98},46 ${110 + headJawX * 0.88},58 L ${110 + headChinW * 0.9},68 L 111,68 C ${110 + headJawX * 0.58},60 ${110 + headTempleX * 0.72},46 ${110 + headTempleX * 0.58},26 Z`}
+                d={
+                  resolvedAngle === 'right'
+                    ? `M ${110 - headTempleX * 0.56},25 C ${110 - headTempleX * 0.96},35 ${110 - headTempleX * 0.98},44 ${110 - headJawX * 0.88},55 L ${110 - headChinW * 0.9},65 L 109,65 C ${110 - headJawX * 0.58},57 ${110 - headTempleX * 0.72},44 ${110 - headTempleX * 0.56},25 Z`
+                    : `M ${110 + headTempleX * 0.56},25 C ${110 + headTempleX * 0.96},35 ${110 + headTempleX * 0.98},44 ${110 + headJawX * 0.88},55 L ${110 + headChinW * 0.9},65 L 111,65 C ${110 + headJawX * 0.58},57 ${110 + headTempleX * 0.72},44 ${110 + headTempleX * 0.56},25 Z`
+                }
                 fill={skinShadow}
-                opacity="0.38"
+                opacity="0.32"
               />
-              <ellipse cx="99" cy="34" rx="5.8" ry="3.2" transform="rotate(-20 99 34)" fill={skinHighlight} opacity="0.55" />
+              {/* Crisp 3D Isometric Rim Highlight opposite the key shadow */}
+              {isometric && resolvedAngle !== 'front' && (
+                <path
+                  d={
+                    resolvedAngle === 'right'
+                      ? `M ${110 + headTempleX * 0.88},30 C ${110 + headTempleX * 1.0},41 ${110 + headJawX * 0.96},51 ${110 + headChinW * 0.75},61`
+                      : `M ${110 - headTempleX * 0.88},30 C ${110 - headTempleX * 1.0},41 ${110 - headJawX * 0.96},51 ${110 - headChinW * 0.75},61`
+                  }
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  opacity="0.48"
+                />
+              )}
+              {/* Soft Hairline Ambient Forehead Shadow */}
+              {!isShavedZeroCm && !isBald && (
+                <path
+                  d={`M ${110 - headTempleX - 2},23 Q 110,35 ${110 + headTempleX + 2},23 L ${110 + headTempleX + 2},15 L ${110 - headTempleX - 2},15 Z`}
+                  fill={skinShadow}
+                  opacity="0.32"
+                  filter={`url(#zepeto-blur-${uid})`}
+                />
+              )}
+              {/* Glossy Vinyl Forehead Dome & Temple Highlights (My Party World toy sheen) */}
+              <ellipse cx={resolvedAngle === 'right' ? 110 + headTempleX * 0.44 : 110 - headTempleX * 0.44} cy="27.2" rx="8.2" ry="4.4" transform={`rotate(${resolvedAngle === 'right' ? 14 : -14} ${resolvedAngle === 'right' ? 110 + headTempleX * 0.44 : 110 - headTempleX * 0.44} 27.2)`} fill={skinHighlight} opacity="0.7" />
+              <ellipse cx="110" cy="24.2" rx="7.2" ry="3.0" fill="#FFFFFF" opacity="0.34" />
+              {/* Natural Human Cheekbone Soft Blush Domes */}
+              <ellipse cx={leftEyeX - 2.2} cy="50.8" rx="6.8" ry="3.8" fill={`url(#cheek-blush-${uid})`} />
+              <ellipse cx={rightEyeX + 2.2} cy="50.8" rx="6.8" ry="3.8" fill={`url(#cheek-blush-${uid})`} />
+              {/* Signature ZEPETO Under-Eye Aegyo-Sal Warmth */}
+              <ellipse cx={leftEyeX} cy="49.2" rx={eyeRx * 0.68} ry="1.05" fill={skinHighlight} opacity="0.45" />
+              <ellipse cx={rightEyeX} cy="49.2" rx={eyeRx * 0.68} ry="1.05" fill={skinHighlight} opacity="0.45" />
+              <path d={`M ${leftEyeX - eyeRx * 0.56},50.2 Q ${leftEyeX},51.1 ${leftEyeX + eyeRx * 0.56},50.2`} fill="none" stroke={skinShadow} strokeWidth="0.6" opacity="0.32" strokeLinecap="round" />
+              <path d={`M ${rightEyeX - eyeRx * 0.56},50.2 Q ${rightEyeX},51.1 ${rightEyeX + eyeRx * 0.56},50.2`} fill="none" stroke={skinShadow} strokeWidth="0.6" opacity="0.32" strokeLinecap="round" />
+              {/* Upper Cheekbone Pearlescent Sheen */}
+              <ellipse cx={leftEyeX - 2.6} cy="49.0" rx="3.4" ry="1.25" transform={`rotate(-12 ${leftEyeX - 2.6} 49.0)`} fill="#FFFFFF" opacity="0.4" />
+              <ellipse cx={rightEyeX + 2.6} cy="49.0" rx="3.4" ry="1.25" transform={`rotate(12 ${rightEyeX + 2.6} 49.0)`} fill="#FFFFFF" opacity="0.4" />
+              {/* Subtle Philtrum Groove between Nose & Upper Lip */}
+              <ellipse cx="110" cy="53.1" rx="1.5" ry="1.15" fill={skinShadow} opacity="0.28" />
+              {/* ZEPETO Soft Chin Specular Highlight */}
+              <ellipse cx="110" cy={headChinY - 2.2} rx="3.4" ry="1.3" fill={skinHighlight} opacity="0.62" />
             </g>
 
             <path
               d={headPath}
               fill="none"
-              stroke="#0D0D12"
-              strokeWidth="3.5"
+              stroke={skinEdge}
+              strokeWidth="0.95"
               strokeLinejoin="round"
             />
 
-            <path d="M 108.5,64 Q 110,62.5 111.5,64" fill="none" stroke="#0D0D12" strokeWidth="1.6" strokeLinecap="round" opacity="0.55" />
+            <path d={`M 108.5,${headChinY - 3.3} Q 110,${headChinY - 4.4} 111.5,${headChinY - 3.3}`} fill="none" stroke={softContour} strokeWidth="0.9" strokeLinecap="round" opacity="0.36" />
           </g>
 
           {/* ================= 6. MAKEUP & FACIAL HAIR ================= */}
           <g id="makeup-under">
             {mf.includes('Goggles Tan') && (
-              <rect x="94" y="38" width="32" height="12" rx="5" fill={skinHighlight} opacity="0.85" />
+              <rect x={110 - headTempleX + 2} y="38.5" width={(headTempleX - 2) * 2} height="11" rx="5" fill={skinHighlight} opacity="0.85" />
             )}
 
             {/* Classic Matte / Foundation & Blush */}
             {mf.includes('Classic Matte') && (
               <>
-                <ellipse cx="110" cy="31" rx="7" ry="2.6" fill={skinHighlight} opacity="0.45" />
-                <ellipse cx="97" cy="54" rx="3.4" ry="1.8" fill={makeupHex || '#F48FB1'} opacity="0.42" />
-                <ellipse cx="123" cy="54" rx="3.4" ry="1.8" fill={makeupHex || '#F48FB1'} opacity="0.42" />
+                <ellipse cx="110" cy="30.5" rx="6.5" ry="2.4" fill={skinHighlight} opacity="0.45" />
+                <ellipse cx="99" cy="51.5" rx="3.2" ry="1.7" fill={makeupHex || '#F48FB1'} opacity="0.42" />
+                <ellipse cx="121" cy="51.5" rx="3.2" ry="1.7" fill={makeupHex || '#F48FB1'} opacity="0.42" />
               </>
             )}
 
             {/* Hollywood Red / Bold Lip cheek tint */}
             {(mf.includes('Hollywood') || mf.includes('Bold Lip')) && (
               <>
-                <ellipse cx="97" cy="53.5" rx="3.4" ry="1.9" fill={makeupHex || '#FB7185'} opacity="0.52" />
-                <ellipse cx="123" cy="53.5" rx="3.4" ry="1.9" fill={makeupHex || '#FB7185'} opacity="0.52" />
+                <ellipse cx="99" cy="51.5" rx="3.2" ry="1.8" fill={makeupHex || '#FB7185'} opacity="0.52" />
+                <ellipse cx="121" cy="51.5" rx="3.2" ry="1.8" fill={makeupHex || '#FB7185'} opacity="0.52" />
               </>
             )}
 
             {/* Soft Glam & Shimmer Cut Crease */}
             {mf.includes('Soft Glam') && (
               <>
-                <ellipse cx={leftEyeX} cy="42.5" rx={eyeRx + 1.4} ry={eyeRy * 0.75} fill={makeupHex || '#F472B6'} opacity="0.42" />
-                <ellipse cx={rightEyeX} cy="42.5" rx={eyeRx + 1.4} ry={eyeRy * 0.75} fill={makeupHex || '#F472B6'} opacity="0.42" />
-                <ellipse cx="96" cy="53.5" rx="3.8" ry="1.8" fill={makeupHex || '#FB7185'} opacity="0.5" />
-                <ellipse cx="124" cy="53.5" rx="3.8" ry="1.8" fill={makeupHex || '#FB7185'} opacity="0.5" />
-                <circle cx="95" cy="51.5" r="0.7" fill="#FFFFFF" opacity="0.85" />
-                <circle cx="125" cy="51.5" r="0.7" fill="#FFFFFF" opacity="0.85" />
+                <ellipse cx={leftEyeX} cy="42.2" rx={eyeRx + 1.3} ry={eyeRy * 0.75} fill={makeupHex || '#F472B6'} opacity="0.42" />
+                <ellipse cx={rightEyeX} cy="42.2" rx={eyeRx + 1.3} ry={eyeRy * 0.75} fill={makeupHex || '#F472B6'} opacity="0.42" />
+                <ellipse cx="98.5" cy="51.5" rx="3.5" ry="1.7" fill={makeupHex || '#FB7185'} opacity="0.5" />
+                <ellipse cx="121.5" cy="51.5" rx="3.5" ry="1.7" fill={makeupHex || '#FB7185'} opacity="0.5" />
+                <circle cx="97.5" cy="50" r="0.65" fill="#FFFFFF" opacity="0.85" />
+                <circle cx="122.5" cy="50" r="0.65" fill="#FFFFFF" opacity="0.85" />
               </>
             )}
 
             {/* Townsville Hero Rosy Blush */}
             {(mf.includes('Rosy') || mf.includes('Blush') || (mf.includes('Natural') && hasCustomMakeupColor)) && (
               <>
-                <ellipse cx="97" cy="54" rx="3.6" ry="2.1" fill={makeupHex || '#FF5C8D'} opacity="0.68" />
-                <ellipse cx="123" cy="54" rx="3.6" ry="2.1" fill={makeupHex || '#FF5C8D'} opacity="0.68" />
+                <ellipse cx="99" cy="51.8" rx="3.4" ry="1.9" fill={makeupHex || '#FF5C8D'} opacity="0.68" />
+                <ellipse cx="121" cy="51.8" rx="3.4" ry="1.9" fill={makeupHex || '#FF5C8D'} opacity="0.68" />
               </>
             )}
 
@@ -1474,70 +2465,70 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
             {mf.includes('Sun-Kissed') && (
               <>
                 <path
-                  d="M 91,48 Q 97,55 104,52"
+                  d="M 96,47.5 Q 100,53 105,50.8"
                   fill="none"
                   stroke={makeupHex || '#FB923C'}
-                  strokeWidth="3.8"
+                  strokeWidth="3.4"
                   strokeLinecap="round"
                   opacity="0.58"
                 />
                 <path
-                  d="M 129,48 Q 123,55 116,52"
+                  d="M 124,47.5 Q 120,53 115,50.8"
                   fill="none"
                   stroke={makeupHex || '#FB923C'}
-                  strokeWidth="3.8"
+                  strokeWidth="3.4"
                   strokeLinecap="round"
                   opacity="0.58"
                 />
-                <ellipse cx="110" cy="50.5" rx="3.2" ry="1.5" fill={makeupHex || '#FB923C'} opacity="0.45" />
+                <ellipse cx="110" cy="49.5" rx="3.0" ry="1.4" fill={makeupHex || '#FB923C'} opacity="0.45" />
               </>
             )}
 
             {/* Highlighter & Dewy Glow / Glass-Skin */}
             {(mf.includes('Highlighter') || mf.includes('Dewy') || mf.includes('Glass-Skin') || mf.includes('Editorial')) && (
               <>
-                <ellipse cx="96" cy="51.5" rx="3.4" ry="1.4" fill={makeupHex || '#FFFBEB'} opacity="0.78" />
-                <ellipse cx="124" cy="51.5" rx="3.4" ry="1.4" fill={makeupHex || '#FFFBEB'} opacity="0.78" />
-                <line x1="110" y1="45" x2="110" y2="51" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
-                <circle cx="95" cy="50.5" r="0.85" fill="#FFFFFF" />
-                <circle cx="125" cy="50.5" r="0.85" fill="#FFFFFF" />
+                <ellipse cx="98.5" cy="50" rx="3.1" ry="1.3" fill={makeupHex || '#FFFBEB'} opacity="0.78" />
+                <ellipse cx="121.5" cy="50" rx="3.1" ry="1.3" fill={makeupHex || '#FFFBEB'} opacity="0.78" />
+                <line x1="110" y1="44" x2="110" y2="49.5" stroke="#FFFFFF" strokeWidth="1.15" strokeLinecap="round" opacity="0.7" />
+                <circle cx="97.5" cy="49.2" r="0.8" fill="#FFFFFF" />
+                <circle cx="122.5" cy="49.2" r="0.8" fill="#FFFFFF" />
               </>
             )}
 
             {/* Editorial Contour & Highlight / Avant-Garde */}
             {(mf.includes('Editorial Contour') || mf.includes('Avant-Garde') || mf.includes('Gothic')) && (
               <>
-                <path d="M 92,49 L 99,56" fill="none" stroke={makeupHex || adjustHex(skinShadow, -22)} strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
-                <path d="M 128,49 L 121,56" fill="none" stroke={makeupHex || adjustHex(skinShadow, -22)} strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
+                <path d={`M ${110 - headJawX * 0.92},48.5 L 101,54.5`} fill="none" stroke={makeupHex || adjustHex(skinShadow, -22)} strokeWidth="2.0" strokeLinecap="round" opacity="0.55" />
+                <path d={`M ${110 + headJawX * 0.92},48.5 L 119,54.5`} fill="none" stroke={makeupHex || adjustHex(skinShadow, -22)} strokeWidth="2.0" strokeLinecap="round" opacity="0.55" />
               </>
             )}
 
             {/* Smoky Prime-Time Eyeshadow */}
             {(mf.includes('Smoky') || mf.includes('Avant-Garde')) && (
               <>
-                <ellipse cx={leftEyeX} cy="43.5" rx={eyeRx + 2.0} ry={eyeRy + 1.4} fill={makeupHex || '#27272A'} opacity="0.42" />
-                <ellipse cx={rightEyeX} cy="43.5" rx={eyeRx + 2.0} ry={eyeRy + 1.4} fill={makeupHex || '#27272A'} opacity="0.42" />
+                <ellipse cx={leftEyeX} cy="43.2" rx={eyeRx + 1.8} ry={eyeRy + 1.3} fill={makeupHex || '#27272A'} opacity="0.42" />
+                <ellipse cx={rightEyeX} cy="43.2" rx={eyeRx + 1.8} ry={eyeRy + 1.3} fill={makeupHex || '#27272A'} opacity="0.42" />
               </>
             )}
 
             {/* K-Pop Aegyo-Sal & Peach Tint */}
             {mf.includes('Aegyo-Sal') && (
               <>
-                <ellipse cx="97" cy="53.5" rx="3.5" ry="2" fill={makeupHex || '#FDA4AF'} opacity="0.62" />
-                <ellipse cx="123" cy="53.5" rx="3.5" ry="2" fill={makeupHex || '#FDA4AF'} opacity="0.62" />
+                <ellipse cx="99" cy="51.5" rx="3.2" ry="1.8" fill={makeupHex || '#FDA4AF'} opacity="0.62" />
+                <ellipse cx="121" cy="51.5" rx="3.2" ry="1.8" fill={makeupHex || '#FDA4AF'} opacity="0.62" />
                 <path
-                  d={`M ${leftEyeX - eyeRx * 0.7},${45 + eyeRy + 1.3} Q ${leftEyeX},${45 + eyeRy + 2.4} ${leftEyeX + eyeRx * 0.7},${45 + eyeRy + 1.3}`}
+                  d={`M ${leftEyeX - eyeRx * 0.7},${44 + eyeRy + 1.1} Q ${leftEyeX},${44 + eyeRy + 2.1} ${leftEyeX + eyeRx * 0.7},${44 + eyeRy + 1.1}`}
                   fill="none"
                   stroke={makeupHex || '#FFF1F2'}
-                  strokeWidth="1.6"
+                  strokeWidth="1.5"
                   strokeLinecap="round"
                   opacity="0.85"
                 />
                 <path
-                  d={`M ${rightEyeX - eyeRx * 0.7},${45 + eyeRy + 1.3} Q ${rightEyeX},${45 + eyeRy + 2.4} ${rightEyeX + eyeRx * 0.7},${45 + eyeRy + 1.3}`}
+                  d={`M ${rightEyeX - eyeRx * 0.7},${44 + eyeRy + 1.1} Q ${rightEyeX},${44 + eyeRy + 2.1} ${rightEyeX + eyeRx * 0.7},${44 + eyeRy + 1.1}`}
                   fill="none"
                   stroke={makeupHex || '#FFF1F2'}
-                  strokeWidth="1.6"
+                  strokeWidth="1.5"
                   strokeLinecap="round"
                   opacity="0.85"
                 />
@@ -1547,158 +2538,158 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
             {/* Freckles */}
             {mf.includes('Freckles') && (
               <g fill={makeupHex || '#8D5524'} opacity="0.78">
-                <circle cx="96" cy="52" r="0.8" />
-                <circle cx="99" cy="54" r="0.8" />
-                <circle cx="101" cy="52.5" r="0.8" />
-                <circle cx="119" cy="52.5" r="0.8" />
-                <circle cx="121" cy="54" r="0.8" />
-                <circle cx="124" cy="52" r="0.8" />
+                <circle cx="98.5" cy="50.8" r="0.75" />
+                <circle cx="101" cy="52.4" r="0.75" />
+                <circle cx="103" cy="51.2" r="0.75" />
+                <circle cx="117" cy="51.2" r="0.75" />
+                <circle cx="119" cy="52.4" r="0.75" />
+                <circle cx="121.5" cy="50.8" r="0.75" />
               </g>
             )}
 
             {/* Avant-Garde Stage Drag Glam Sparkles */}
             {mf.includes('Drag Glam') && (
               <>
-                <polygon points="94,52 95,54 97,54 95.5,55.2 96,57 94,55.8 92,57 92.5,55.2 91,54 93,54" fill={makeupSecondaryHex || '#FFD400'} stroke="#0D0D12" strokeWidth="0.6" />
-                <polygon points="126,52 127,54 129,54 127.5,55.2 128,57 126,55.8 124,57 124.5,55.2 123,54 125,54" fill={makeupSecondaryHex || '#FFD400'} stroke="#0D0D12" strokeWidth="0.6" />
+                <polygon points="97,50 98,52 100,52 98.5,53.2 99,55 97,53.8 95,55 95.5,53.2 94,52 96,52" fill={makeupSecondaryHex || '#FFD400'} stroke={inkCol} strokeWidth="0.45" />
+                <polygon points="123,50 124,52 126,52 124.5,53.2 125,55 123,53.8 121,55 121.5,53.2 120,52 122,52" fill={makeupSecondaryHex || '#FFD400'} stroke={inkCol} strokeWidth="0.45" />
               </>
             )}
 
             {/* Hero Dominator Mask / Face Paint */}
             {mf.includes('Dominator') && (
               <path
-                d="M 93,41 L 104,39 L 108,45 L 112,45 L 116,39 L 127,41 L 124,49 L 113,48 L 110,44 L 107,48 L 96,49 Z"
+                d={`M ${110 - headTempleX + 2},40.5 L 105,39 L 108,44 L 112,44 L 115,39 L ${110 + headTempleX - 2},40.5 L ${110 + headTempleX - 3.5},48 L 113,47 L 110,43.5 L 107,47 L ${110 - headTempleX + 3.5},48 Z`}
                 fill={makeupHex || accentHex}
-                stroke={makeupSecondaryHex || '#0D0D12'}
-                strokeWidth="1.5"
+                stroke={makeupSecondaryHex || inkCol}
+                strokeWidth="0.95"
               />
             )}
 
             {/* Cyber Glow Neon Face Liners */}
             {mf.includes('Cyber Glow') && (
               <>
-                <path d="M 94,52 L 99,52 L 102,55" fill="none" stroke={makeupHex || '#00B8FF'} strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M 126,52 L 121,52 L 118,55" fill="none" stroke={makeupSecondaryHex || makeupHex || '#FF1E8A'} strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M 97.5,50.5 L 101.5,50.5 L 104,53" fill="none" stroke={makeupHex || '#00B8FF'} strokeWidth="1.4" strokeLinecap="round" />
+                <path d="M 122.5,50.5 L 118.5,50.5 L 116,53" fill="none" stroke={makeupSecondaryHex || makeupHex || '#FF1E8A'} strokeWidth="1.4" strokeLinecap="round" />
               </>
             )}
 
-            {/* Standalone Facial Hair + Legacy Makeup/Facial Hair Fallback */}
+            {/* Standalone Facial Hair + Legacy Makeup/Facial Hair Fallback (Aligned to headJawX & headChinY) */}
             {(facialHairStr.includes('Stubble') || (facialHairStr.includes('Clean-Shaven') && mf.includes('Stubble'))) && (
-              <g fill="#0D0D12" opacity="0.35">
-                <circle cx="97" cy="58" r="0.8" />
-                <circle cx="100" cy="61" r="0.8" />
-                <circle cx="104" cy="63" r="0.8" />
-                <circle cx="110" cy="64" r="0.8" />
-                <circle cx="116" cy="63" r="0.8" />
-                <circle cx="120" cy="61" r="0.8" />
-                <circle cx="123" cy="58" r="0.8" />
+              <g fill={facialHairHex} opacity="0.34">
+                <circle cx={110 - headJawX * 0.72} cy="56.2" r="0.72" />
+                <circle cx={110 - headJawX * 0.54} cy="59.0" r="0.72" />
+                <circle cx="105" cy={headChinY - 2.2} r="0.72" />
+                <circle cx="110" cy={headChinY - 1.4} r="0.72" />
+                <circle cx="115" cy={headChinY - 2.2} r="0.72" />
+                <circle cx={110 + headJawX * 0.54} cy="59.0" r="0.72" />
+                <circle cx={110 + headJawX * 0.72} cy="56.2" r="0.72" />
               </g>
             )}
             {(facialHairStr.includes('Full Sculpted Beard') || (facialHairStr.includes('Clean-Shaven') && mf.includes('Full Sculpted Beard'))) && (
               <path
-                d="M 93,51 Q 95,68 110,69 Q 125,68 127,51 L 124,57 Q 117,61 110,59 Q 103,61 96,57 Z"
-                fill={hairHex}
-                stroke="#0D0D12"
-                strokeWidth="2.2"
+                d={`M ${110 - headJawX * 0.96},49.5 Q ${110 - headJawX * 0.86},${headChinY + 2.5} 110,${headChinY + 3.8} Q ${110 + headJawX * 0.86},${headChinY + 2.5} ${110 + headJawX * 0.96},49.5 L ${110 + headJawX * 0.84},55 Q 116,58.5 110,56.8 Q 104,58.5 ${110 - headJawX * 0.84},55 Z`}
+                fill={`url(#facial-hair-grad-${uid})`}
+                stroke={facialHairEdge}
+                strokeWidth="1.0"
                 strokeLinejoin="round"
               />
             )}
             {facialHairStr.includes('Viking') && (
               <path
-                d="M 92,50 Q 93,74 110,83 Q 127,74 128,50 L 123,56 Q 116,60 110,58 Q 104,60 97,56 Z"
-                fill={hairHex}
-                stroke="#0D0D12"
-                strokeWidth="2.4"
+                d={`M ${110 - headJawX * 1.0},49 Q ${110 - headJawX * 0.92},${headChinY + 9} 110,${headChinY + 17} Q ${110 + headJawX * 0.92},${headChinY + 9} ${110 + headJawX * 1.0},49 L ${110 + headJawX * 0.82},54.5 Q 116,58 110,56.5 Q 104,58 ${110 - headJawX * 0.82},54.5 Z`}
+                fill={`url(#facial-hair-grad-${uid})`}
+                stroke={facialHairEdge}
+                strokeWidth="1.0"
                 strokeLinejoin="round"
               />
             )}
             {facialHairStr.includes('Goatee') && !facialHairStr.includes('Circle') && (
               <path
-                d="M 104,60 Q 110,70 116,60 Q 110,62 104,60 Z"
-                fill={hairHex}
-                stroke="#0D0D12"
-                strokeWidth="1.9"
+                d={`M 104.5,58.8 Q 110,${headChinY + 4.5} 115.5,58.8 Q 110,60.5 104.5,58.8 Z`}
+                fill={`url(#facial-hair-grad-${uid})`}
+                stroke={facialHairEdge}
+                strokeWidth="0.9"
                 strokeLinejoin="round"
               />
             )}
             {facialHairStr.includes('Circle Beard') && (
               <path
-                d="M 101,56 Q 110,53 119,56 Q 121,67 110,68 Q 99,67 101,56 Z"
+                d={`M 102,54.8 Q 110,52.2 118,54.8 Q 119.5,${headChinY + 1.5} 110,${headChinY + 2.4} Q 100.5,${headChinY + 1.5} 102,54.8 Z`}
                 fill="none"
-                stroke={hairHex}
-                strokeWidth="3.2"
+                stroke={facialHairHex}
+                strokeWidth="2.4"
                 strokeLinejoin="round"
               />
             )}
             {facialHairStr.includes('Van Dyke') && (
               <path
-                d="M 105,61 L 115,61 L 110,70 Z"
-                fill={hairHex}
-                stroke="#0D0D12"
-                strokeWidth="1.8"
+                d={`M 105.5,59.5 L 114.5,59.5 L 110,${headChinY + 4.5} Z`}
+                fill={`url(#facial-hair-grad-${uid})`}
+                stroke={facialHairEdge}
+                strokeWidth="0.9"
                 strokeLinejoin="round"
               />
             )}
             {facialHairStr.includes('Soul Patch') && (
-              <polygon points="108.5,61.5 111.5,61.5 110,66" fill={hairHex} stroke="#0D0D12" strokeWidth="1.3" />
+              <polygon points={`108.6,59.5 111.4,59.5 110,${headChinY - 0.2}`} fill={facialHairHex} stroke={facialHairEdge} strokeWidth="0.8" />
             )}
             {facialHairStr.includes('Chin Strap') && (
               <path
-                d="M 92,47 L 95,58 L 103,66 L 117,66 L 125,58 L 128,47"
+                d={`M ${110 - headTempleX + 0.8},46.5 L ${110 - headJawX * 0.92},56 L ${110 - headChinW * 0.9},${headChinY + 0.4} L ${110 + headChinW * 0.9},${headChinY + 0.4} L ${110 + headJawX * 0.92},56 L ${110 + headTempleX - 0.8},46.5`}
                 fill="none"
-                stroke={hairHex}
-                strokeWidth="2.8"
+                stroke={facialHairHex}
+                strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             )}
             {facialHairStr.includes('Mutton Chops') && (
               <>
-                <path d="M 91,47 L 93,58 L 100,62 L 99,55 L 94,48 Z" fill={hairHex} stroke="#0D0D12" strokeWidth="1.8" strokeLinejoin="round" />
-                <path d="M 129,47 L 127,58 L 120,62 L 121,55 L 126,48 Z" fill={hairHex} stroke="#0D0D12" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d={`M ${110 - headTempleX + 0.5},46 L ${110 - headJawX * 0.94},56 L ${110 - headJawX * 0.52},59.8 L ${110 - headJawX * 0.58},53.5 L ${110 - headTempleX + 2.5},47 Z`} fill={facialHairHex} stroke={facialHairEdge} strokeWidth="0.9" strokeLinejoin="round" />
+                <path d={`M ${110 + headTempleX - 0.5},46 L ${110 + headJawX * 0.94},56 L ${110 + headJawX * 0.52},59.8 L ${110 + headJawX * 0.58},53.5 L ${110 + headTempleX - 2.5},47 Z`} fill={facialHairHex} stroke={facialHairEdge} strokeWidth="0.9" strokeLinejoin="round" />
               </>
             )}
             {facialHairStr.includes('Sideburns') && (
               <>
-                <rect x="90.5" y="42" width="3.2" height="11" rx="1.5" fill={hairHex} stroke="#0D0D12" strokeWidth="1.4" />
-                <rect x="126.3" y="42" width="3.2" height="11" rx="1.5" fill={hairHex} stroke="#0D0D12" strokeWidth="1.4" />
+                <rect x={110 - headTempleX + 0.2} y="41.5" width="2.8" height="10" rx="1.4" fill={facialHairHex} stroke={facialHairEdge} strokeWidth="0.8" />
+                <rect x={110 + headTempleX - 3.0} y="41.5" width="2.8" height="10" rx="1.4" fill={facialHairHex} stroke={facialHairEdge} strokeWidth="0.8" />
               </>
             )}
           </g>
 
-          {/* ================= 7. PPG-INSPIRED LUMINOUS EYES & NOSE ================= */}
+          {/* ================= 7. 75% ZEPETO RING-LIGHT EYES × 25% CN ICONIC SCULPT & NOSE ================= */}
           <g id="hybrid-eyes">
             {hasDeepSetRing && (
               <>
-                <ellipse cx={leftEyeX} cy="45.5" rx={eyeRx + 1.5} ry={eyeRy + 1.3} fill={skinShadow} opacity="0.55" />
-                <ellipse cx={rightEyeX} cy="45.5" rx={eyeRx + 1.5} ry={eyeRy + 1.3} fill={skinShadow} opacity="0.55" />
+                <ellipse cx={leftEyeX} cy="44.5" rx={eyeRx + 1.4} ry={eyeRy + 1.2} fill={skinShadow} opacity="0.44" filter={`url(#zepeto-blur-${uid})`} />
+                <ellipse cx={rightEyeX} cy="44.5" rx={eyeRx + 1.4} ry={eyeRy + 1.2} fill={skinShadow} opacity="0.44" filter={`url(#zepeto-blur-${uid})`} />
               </>
             )}
 
             {(mf.includes('Eyeliner') || mf.includes('Cut-Crease') || mf.includes('Cut Crease') || mf.includes('Drag Glam') || mf.includes('Hollywood')) && (
               <>
                 <path
-                  d={`M ${leftEyeX - eyeRx - 2.4},40.5 L ${leftEyeX - eyeRx + 2.2},43 L ${leftEyeX - eyeRx + 1},46 Z`}
-                  fill={mf.includes('Graphic') ? (makeupHex || '#00B8FF') : (makeupHex || '#0D0D12')}
+                  d={`M ${leftEyeX - eyeRx - 2.0},40.2 L ${leftEyeX - eyeRx + 1.8},42.4 L ${leftEyeX - eyeRx + 0.8},44.5 Z`}
+                  fill={mf.includes('Graphic') ? (makeupHex || '#00B8FF') : (makeupHex || inkCol)}
                 />
                 <path
-                  d={`M ${rightEyeX + eyeRx + 2.4},40.5 L ${rightEyeX + eyeRx - 2.2},43 L ${rightEyeX + eyeRx - 1},46 Z`}
-                  fill={mf.includes('Graphic') ? (makeupHex || '#00B8FF') : (makeupHex || '#0D0D12')}
+                  d={`M ${rightEyeX + eyeRx + 2.0},40.2 L ${rightEyeX + eyeRx - 1.8},42.4 L ${rightEyeX + eyeRx - 0.8},44.5 Z`}
+                  fill={mf.includes('Graphic') ? (makeupHex || '#00B8FF') : (makeupHex || inkCol)}
                 />
                 {(mf.includes('Graphic') || mf.includes('Cut Crease') || mf.includes('Drag Glam')) && (
                   <>
                     <path
-                      d={`M ${leftEyeX - eyeRx},40 Q ${leftEyeX},36 ${leftEyeX + eyeRx},40`}
+                      d={`M ${leftEyeX - eyeRx},39.8 Q ${leftEyeX},36.2 ${leftEyeX + eyeRx},39.8`}
                       fill="none"
                       stroke={makeupHex || '#00B8FF'}
-                      strokeWidth="1.8"
+                      strokeWidth="1.35"
                       strokeLinecap="round"
                     />
                     <path
-                      d={`M ${rightEyeX - eyeRx},40 Q ${rightEyeX},36 ${rightEyeX + eyeRx},40`}
+                      d={`M ${rightEyeX - eyeRx},39.8 Q ${rightEyeX},36.2 ${rightEyeX + eyeRx},39.8`}
                       fill="none"
                       stroke={makeupHex || '#00B8FF'}
-                      strokeWidth="1.8"
+                      strokeWidth="1.35"
                       strokeLinecap="round"
                     />
                   </>
@@ -1708,36 +2699,47 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
 
             {hasEyelashes && (
               <>
-                <line x1={leftEyeX - 5} y1="40" x2={leftEyeX - 8} y2="37.5" stroke="#0D0D12" strokeWidth="2" strokeLinecap="round" />
-                <line x1={rightEyeX + 5} y1="40" x2={rightEyeX + 8} y2="37.5" stroke="#0D0D12" strokeWidth="2" strokeLinecap="round" />
+                <path d={`M ${leftEyeX - eyeRx * 0.84},42.0 Q ${leftEyeX - eyeRx * 1.12},40.2 ${leftEyeX - eyeRx * 1.24},38.5`} fill="none" stroke={eyelashHex} strokeWidth="1.45" strokeLinecap="round" />
+                <path d={`M ${leftEyeX - eyeRx * 0.65},41.4 Q ${leftEyeX - eyeRx * 0.95},39.2 ${leftEyeX - eyeRx * 1.05},37.8`} fill="none" stroke={eyelashHex} strokeWidth="0.9" strokeLinecap="round" opacity="0.82" />
+                <path d={`M ${rightEyeX + eyeRx * 0.84},42.0 Q ${rightEyeX + eyeRx * 1.12},40.2 ${rightEyeX + eyeRx * 1.24},38.5`} fill="none" stroke={eyelashHex} strokeWidth="1.45" strokeLinecap="round" />
+                <path d={`M ${rightEyeX + eyeRx * 0.65},41.4 Q ${rightEyeX + eyeRx * 0.95},39.2 ${rightEyeX + eyeRx * 1.05},37.8`} fill="none" stroke={eyelashHex} strokeWidth="0.9" strokeLinecap="round" opacity="0.82" />
               </>
             )}
 
-            {/* Left Eye with Clipped PPG×ZEPETO Iris + Double / Single Eyelid */}
-            <g transform={eyeTilt !== 0 ? `rotate(${eyeTilt} ${leftEyeX} 45)` : undefined}>
+            {/* Left Eye with PhenoPicky × ZEPETO Ring-Light Glossy Iris + Custom Sclera & Lashes */}
+            <g transform={eyeTilt !== 0 ? `rotate(${eyeTilt} ${leftEyeX} 44)` : undefined}>
               <ellipse
                 cx={leftEyeX}
-                cy="45"
+                cy="44"
                 rx={eyeRx}
                 ry={eyeRy}
-                fill="#FFFFFF"
+                fill={scleraHex}
               />
               <g clipPath={`url(#left-eye-clip-${uid})`}>
-                <circle cx={leftEyeX + 0.4 + pupilOffsetX} cy="45" r={Math.min(4.4, eyeRy * 0.72)} fill={eyeDarkLeft} />
-                <circle cx={leftEyeX + 0.4 + pupilOffsetX} cy="45" r={Math.min(3.5, eyeRy * 0.58)} fill={eyeHexLeft} />
+                <rect x={leftEyeX - eyeRx - 1} y={44 - eyeRy} width={(eyeRx + 1) * 2} height={eyeRy * 0.48} fill="#64748B" opacity="0.32" />
+                <circle cx={leftEyeX + 0.35 + pupilOffsetX} cy="44" r={Math.min(4.85, eyeRy * 0.89)} fill={adjustHex(eyeDarkLeft, -24)} />
+                <circle cx={leftEyeX + 0.35 + pupilOffsetX} cy="44" r={Math.min(4.25, eyeRy * 0.78)} fill={`url(#iris-left-${uid})`} />
+                <g stroke={eyeLightLeft} strokeWidth="0.45" opacity="0.44">
+                  <line x1={leftEyeX + 0.35 + pupilOffsetX} y1="40.5" x2={leftEyeX + 0.35 + pupilOffsetX} y2="47.5" />
+                  <line x1={leftEyeX - 2.9 + pupilOffsetX} y1="44" x2={leftEyeX + 3.6 + pupilOffsetX} y2="44" />
+                  <line x1={leftEyeX - 2.0 + pupilOffsetX} y1="41.5" x2={leftEyeX + 2.7 + pupilOffsetX} y2="46.5" />
+                  <line x1={leftEyeX + 2.7 + pupilOffsetX} y1="41.5" x2={leftEyeX - 2.0 + pupilOffsetX} y2="46.5" />
+                </g>
                 <path
-                  d={`M ${leftEyeX - 2 + pupilOffsetX},46.8 A 2.5,2.5 0 0 0 ${leftEyeX + 2.4 + pupilOffsetX},46.8`}
+                  d={`M ${leftEyeX - 2.3 + pupilOffsetX},46.1 A 2.8,2.8 0 0 0 ${leftEyeX + 2.9 + pupilOffsetX},46.1`}
                   fill="none"
                   stroke={eyeLightLeft}
-                  strokeWidth="1.2"
+                  strokeWidth="1.45"
                   strokeLinecap="round"
+                  opacity="0.95"
                 />
-                <circle cx={leftEyeX + 0.4 + pupilOffsetX} cy="45" r={Math.min(1.8, eyeRy * 0.32)} fill="#0D0D12" />
-                <circle cx={leftEyeX - 1.4 + pupilOffsetX} cy="42.8" r="1.45" fill="#FFFFFF" />
-                <circle cx={leftEyeX + 2.0 + pupilOffsetX} cy="46.4" r="0.75" fill="#FFFFFF" />
+                <circle cx={leftEyeX + 0.35 + pupilOffsetX} cy="44" r={Math.min(2.05, eyeRy * 0.38)} fill="#151024" />
+                <ellipse cx={leftEyeX - 1.45 + pupilOffsetX} cy="41.4" rx="1.95" ry="1.5" fill="#FFFFFF" opacity="0.98" />
+                <circle cx={leftEyeX + 2.0 + pupilOffsetX} cy="45.6" r="1.0" fill="#FFFFFF" opacity="0.95" />
+                <circle cx={leftEyeX + 1.55 + pupilOffsetX} cy="41.6" r="0.58" fill="#FFFFFF" opacity="0.88" />
                 {hasHoodedLid && (
                   <path
-                    d={`M ${leftEyeX - eyeRx - 1},37 L ${leftEyeX + eyeRx + 1},37 L ${leftEyeX + eyeRx + 1},42.4 Q ${leftEyeX},39.2 ${leftEyeX - eyeRx - 1},42.4 Z`}
+                    d={`M ${leftEyeX - eyeRx - 1},37 L ${leftEyeX + eyeRx + 1},37 L ${leftEyeX + eyeRx + 1},41.8 Q ${leftEyeX},39.2 ${leftEyeX - eyeRx - 1},41.8 Z`}
                     fill={skinHex}
                     opacity="0.92"
                   />
@@ -1745,82 +2747,107 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
               </g>
               <ellipse
                 cx={leftEyeX}
-                cy="45"
+                cy="44"
                 rx={eyeRx}
                 ry={eyeRy}
                 fill="none"
-                stroke="#0D0D12"
-                strokeWidth={isDoubleEyelid ? '2.3' : '2.5'}
+                stroke={softContour}
+                strokeWidth="0.6"
+                opacity="0.42"
+              />
+              <path
+                d={`M ${leftEyeX - eyeRx * 0.94},43.4 Q ${leftEyeX},${44 - eyeRy - 0.9} ${leftEyeX + eyeRx * 0.94},43.4`}
+                fill="none"
+                stroke={eyelashHex}
+                strokeWidth={isDoubleEyelid ? '1.8' : '1.9'}
+                strokeLinecap="round"
+              />
+              <path
+                d={`M ${leftEyeX - eyeRx * 0.72},${44 + eyeRy - 0.15} Q ${leftEyeX},${44 + eyeRy + 0.45} ${leftEyeX + eyeRx * 0.72},${44 + eyeRy - 0.15}`}
+                fill="none"
+                stroke={eyelashHex}
+                strokeWidth="0.6"
+                opacity="0.35"
+                strokeLinecap="round"
               />
               {isDoubleEyelid ? (
                 <>
                   <path
-                    d={`M ${leftEyeX - eyeRx * 0.86},${45 - eyeRy - 0.7} Q ${leftEyeX},${45 - eyeRy - 2.9} ${leftEyeX + eyeRx * 0.86},${45 - eyeRy - 0.7}`}
+                    d={`M ${leftEyeX - eyeRx * 0.85},${44 - eyeRy - 0.7} Q ${leftEyeX},${44 - eyeRy - 2.6} ${leftEyeX + eyeRx * 0.85},${44 - eyeRy - 0.7}`}
                     fill="none"
                     stroke={skinShadow}
-                    strokeWidth="2.4"
+                    strokeWidth="1.7"
                     opacity="0.45"
                     strokeLinecap="round"
                   />
                   <path
-                    d={`M ${leftEyeX - eyeRx * 0.84},${45 - eyeRy - 0.8} Q ${leftEyeX},${45 - eyeRy - 3.0} ${leftEyeX + eyeRx * 0.84},${45 - eyeRy - 0.8}`}
+                    d={`M ${leftEyeX - eyeRx * 0.83},${44 - eyeRy - 0.8} Q ${leftEyeX},${44 - eyeRy - 2.7} ${leftEyeX + eyeRx * 0.83},${44 - eyeRy - 0.8}`}
                     fill="none"
-                    stroke="#0D0D12"
-                    strokeWidth={hasHoodedLid ? '1.5' : '1.3'}
-                    opacity="0.78"
+                    stroke={softContour}
+                    strokeWidth={hasHoodedLid ? '1.1' : '0.95'}
+                    opacity="0.82"
                     strokeLinecap="round"
                   />
                 </>
               ) : (
                 <>
                   <path
-                    d={`M ${leftEyeX - eyeRx * 0.85},${45 - eyeRy - 0.4} Q ${leftEyeX},${45 - eyeRy - 1.5} ${leftEyeX + eyeRx * 0.88},${45 - eyeRy + 0.6}`}
+                    d={`M ${leftEyeX - eyeRx * 0.85},${44 - eyeRy - 0.3} Q ${leftEyeX},${44 - eyeRy - 1.3} ${leftEyeX + eyeRx * 0.86},${44 - eyeRy + 0.5}`}
                     fill="none"
                     stroke={skinHighlight}
-                    strokeWidth="2.0"
-                    opacity="0.48"
+                    strokeWidth="1.6"
+                    opacity="0.54"
                     strokeLinecap="round"
                   />
                   <path
-                    d={`M ${leftEyeX + eyeRx * 0.72},44.0 Q ${leftEyeX + eyeRx * 1.02},45.6 ${leftEyeX + eyeRx * 0.78},47.0`}
+                    d={`M ${leftEyeX + eyeRx * 0.72},43.2 Q ${leftEyeX + eyeRx * 1.02},44.5 ${leftEyeX + eyeRx * 0.78},45.8`}
                     fill="none"
-                    stroke="#0D0D12"
-                    strokeWidth="1.25"
-                    opacity="0.65"
+                    stroke={softContour}
+                    strokeWidth="0.95"
+                    opacity="0.62"
                     strokeLinecap="round"
                   />
                 </>
               )}
             </g>
 
-            {/* Right Eye (supports Heterochromia secondaryEyeColor + Double / Single Eyelid) */}
+            {/* Right Eye */}
             {isWink ? (
-              <path d={`M ${rightEyeX - 5.5},46 Q ${rightEyeX},40 ${rightEyeX + 5.5},46`} fill="none" stroke="#0D0D12" strokeWidth="2.8" strokeLinecap="round" />
+              <path d={`M ${rightEyeX - 4.8},44.8 Q ${rightEyeX},40.2 ${rightEyeX + 4.8},44.8`} fill="none" stroke={eyelashHex} strokeWidth="1.9" strokeLinecap="round" />
             ) : (
-              <g transform={eyeTilt !== 0 ? `rotate(${-eyeTilt} ${rightEyeX} 45)` : undefined}>
+              <g transform={eyeTilt !== 0 ? `rotate(${-eyeTilt} ${rightEyeX} 44)` : undefined}>
                 <ellipse
                   cx={rightEyeX}
-                  cy="45"
+                  cy="44"
                   rx={eyeRx}
                   ry={eyeRy}
-                  fill="#FFFFFF"
+                  fill={scleraHex}
                 />
                 <g clipPath={`url(#right-eye-clip-${uid})`}>
-                  <circle cx={rightEyeX - 0.4 + pupilOffsetX} cy="45" r={Math.min(4.4, eyeRy * 0.72)} fill={eyeDarkRight} />
-                  <circle cx={rightEyeX - 0.4 + pupilOffsetX} cy="45" r={Math.min(3.5, eyeRy * 0.58)} fill={eyeHexRight} />
+                  <rect x={rightEyeX - eyeRx - 1} y={44 - eyeRy} width={(eyeRx + 1) * 2} height={eyeRy * 0.48} fill="#64748B" opacity="0.32" />
+                  <circle cx={rightEyeX - 0.35 + pupilOffsetX} cy="44" r={Math.min(4.85, eyeRy * 0.89)} fill={adjustHex(eyeDarkRight, -24)} />
+                  <circle cx={rightEyeX - 0.35 + pupilOffsetX} cy="44" r={Math.min(4.25, eyeRy * 0.78)} fill={`url(#iris-right-${uid})`} />
+                  <g stroke={eyeLightRight} strokeWidth="0.45" opacity="0.44">
+                    <line x1={rightEyeX - 0.35 + pupilOffsetX} y1="40.5" x2={rightEyeX - 0.35 + pupilOffsetX} y2="47.5" />
+                    <line x1={rightEyeX - 3.6 + pupilOffsetX} y1="44" x2={rightEyeX + 2.9 + pupilOffsetX} y2="44" />
+                    <line x1={rightEyeX - 2.7 + pupilOffsetX} y1="41.5" x2={rightEyeX + 2.0 + pupilOffsetX} y2="46.5" />
+                    <line x1={rightEyeX + 2.0 + pupilOffsetX} y1="41.5" x2={rightEyeX - 2.7 + pupilOffsetX} y2="46.5" />
+                  </g>
                   <path
-                    d={`M ${rightEyeX - 2.4 + pupilOffsetX},46.8 A 2.5,2.5 0 0 0 ${rightEyeX + 2 + pupilOffsetX},46.8`}
+                    d={`M ${rightEyeX - 2.9 + pupilOffsetX},46.1 A 2.8,2.8 0 0 0 ${rightEyeX + 2.3 + pupilOffsetX},46.1`}
                     fill="none"
                     stroke={eyeLightRight}
-                    strokeWidth="1.2"
+                    strokeWidth="1.45"
                     strokeLinecap="round"
+                    opacity="0.95"
                   />
-                  <circle cx={rightEyeX - 0.4 + pupilOffsetX} cy="45" r={Math.min(1.8, eyeRy * 0.32)} fill="#0D0D12" />
-                  <circle cx={rightEyeX - 2.1 + pupilOffsetX} cy="42.8" r="1.45" fill="#FFFFFF" />
-                  <circle cx={rightEyeX + 1.4 + pupilOffsetX} cy="46.4" r="0.75" fill="#FFFFFF" />
+                  <circle cx={rightEyeX - 0.35 + pupilOffsetX} cy="44" r={Math.min(2.05, eyeRy * 0.38)} fill="#151024" />
+                  <ellipse cx={rightEyeX - 2.0 + pupilOffsetX} cy="41.4" rx="1.95" ry="1.5" fill="#FFFFFF" opacity="0.98" />
+                  <circle cx={rightEyeX + 1.45 + pupilOffsetX} cy="45.6" r="1.0" fill="#FFFFFF" opacity="0.95" />
+                  <circle cx={rightEyeX + 0.95 + pupilOffsetX} cy="41.6" r="0.58" fill="#FFFFFF" opacity="0.88" />
                   {hasHoodedLid && (
                     <path
-                      d={`M ${rightEyeX - eyeRx - 1},37 L ${rightEyeX + eyeRx + 1},37 L ${rightEyeX + eyeRx + 1},42.4 Q ${rightEyeX},39.2 ${rightEyeX - eyeRx - 1},42.4 Z`}
+                      d={`M ${rightEyeX - eyeRx - 1},37 L ${rightEyeX + eyeRx + 1},37 L ${rightEyeX + eyeRx + 1},41.8 Q ${rightEyeX},39.2 ${rightEyeX - eyeRx - 1},41.8 Z`}
                       fill={skinHex}
                       opacity="0.92"
                     />
@@ -1828,48 +2855,64 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
                 </g>
                 <ellipse
                   cx={rightEyeX}
-                  cy="45"
+                  cy="44"
                   rx={eyeRx}
                   ry={eyeRy}
                   fill="none"
-                  stroke="#0D0D12"
-                  strokeWidth={isDoubleEyelid ? '2.3' : '2.5'}
+                  stroke={softContour}
+                  strokeWidth="0.6"
+                  opacity="0.42"
+                />
+                <path
+                  d={`M ${rightEyeX - eyeRx * 0.94},43.4 Q ${rightEyeX},${44 - eyeRy - 0.9} ${rightEyeX + eyeRx * 0.94},43.4`}
+                  fill="none"
+                  stroke={eyelashHex}
+                  strokeWidth={isDoubleEyelid ? '1.8' : '1.9'}
+                  strokeLinecap="round"
+                />
+                <path
+                  d={`M ${rightEyeX - eyeRx * 0.72},${44 + eyeRy - 0.15} Q ${rightEyeX},${44 + eyeRy + 0.45} ${rightEyeX + eyeRx * 0.72},${44 + eyeRy - 0.15}`}
+                  fill="none"
+                  stroke={eyelashHex}
+                  strokeWidth="0.6"
+                  opacity="0.35"
+                  strokeLinecap="round"
                 />
                 {isDoubleEyelid ? (
                   <>
                     <path
-                      d={`M ${rightEyeX - eyeRx * 0.86},${45 - eyeRy - 0.7} Q ${rightEyeX},${45 - eyeRy - 2.9} ${rightEyeX + eyeRx * 0.86},${45 - eyeRy - 0.7}`}
+                      d={`M ${rightEyeX - eyeRx * 0.85},${44 - eyeRy - 0.7} Q ${rightEyeX},${44 - eyeRy - 2.6} ${rightEyeX + eyeRx * 0.85},${44 - eyeRy - 0.7}`}
                       fill="none"
                       stroke={skinShadow}
-                      strokeWidth="2.4"
+                      strokeWidth="1.7"
                       opacity="0.45"
                       strokeLinecap="round"
                     />
                     <path
-                      d={`M ${rightEyeX - eyeRx * 0.84},${45 - eyeRy - 0.8} Q ${rightEyeX},${45 - eyeRy - 3.0} ${rightEyeX + eyeRx * 0.84},${45 - eyeRy - 0.8}`}
+                      d={`M ${rightEyeX - eyeRx * 0.83},${44 - eyeRy - 0.8} Q ${rightEyeX},${44 - eyeRy - 2.7} ${rightEyeX + eyeRx * 0.83},${44 - eyeRy - 0.8}`}
                       fill="none"
-                      stroke="#0D0D12"
-                      strokeWidth={hasHoodedLid ? '1.5' : '1.3'}
-                      opacity="0.78"
+                      stroke={softContour}
+                      strokeWidth={hasHoodedLid ? '1.1' : '0.95'}
+                      opacity="0.82"
                       strokeLinecap="round"
                     />
                   </>
                 ) : (
                   <>
                     <path
-                      d={`M ${rightEyeX - eyeRx * 0.88},${45 - eyeRy + 0.6} Q ${rightEyeX},${45 - eyeRy - 1.5} ${rightEyeX + eyeRx * 0.85},${45 - eyeRy - 0.4}`}
+                      d={`M ${rightEyeX - eyeRx * 0.86},${44 - eyeRy + 0.5} Q ${rightEyeX},${44 - eyeRy - 1.3} ${rightEyeX + eyeRx * 0.85},${44 - eyeRy - 0.3}`}
                       fill="none"
                       stroke={skinHighlight}
-                      strokeWidth="2.0"
-                      opacity="0.48"
+                      strokeWidth="1.6"
+                      opacity="0.54"
                       strokeLinecap="round"
                     />
                     <path
-                      d={`M ${rightEyeX - eyeRx * 0.72},44.0 Q ${rightEyeX - eyeRx * 1.02},45.6 ${rightEyeX - eyeRx * 0.78},47.0`}
+                      d={`M ${rightEyeX - eyeRx * 0.72},43.2 Q ${rightEyeX - eyeRx * 1.02},44.5 ${rightEyeX - eyeRx * 0.78},45.8`}
                       fill="none"
-                      stroke="#0D0D12"
-                      strokeWidth="1.25"
-                      opacity="0.65"
+                      stroke={softContour}
+                      strokeWidth="0.95"
+                      opacity="0.62"
                       strokeLinecap="round"
                     />
                   </>
@@ -1877,62 +2920,65 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
               </g>
             )}
 
-            {/* Adjustable Eyebrows */}
+            {/* Natural Hair-Tinted ZEPETO Sculpted Feathered Eyebrows */}
             {isGlare ? (
               <>
-                <path d={`M ${leftEyeX - 5.5},36 L ${leftEyeX + 6.5},39.5`} fill="none" stroke="#0D0D12" strokeWidth={2.6 * faceAdj.browThickness} strokeLinecap="round" />
-                <path d={`M ${rightEyeX + 5.5},36 L ${rightEyeX - 6.5},39.5`} fill="none" stroke="#0D0D12" strokeWidth={2.6 * faceAdj.browThickness} strokeLinecap="round" />
+                <path d={`M ${leftEyeX - 6.2},34.6 L ${leftEyeX + 6.4},38.0`} fill="none" stroke={browColor} strokeWidth={1.85 * faceAdj.browThickness} strokeLinecap="round" />
+                <path d={`M ${rightEyeX + 6.2},34.6 L ${rightEyeX - 6.4},38.0`} fill="none" stroke={browColor} strokeWidth={1.85 * faceAdj.browThickness} strokeLinecap="round" />
               </>
             ) : isShock ? (
               <>
-                <path d={`M ${leftEyeX - 5.5},35.5 Q ${leftEyeX},31.5 ${leftEyeX + 5.5},35.5`} fill="none" stroke="#0D0D12" strokeWidth={2.2 * faceAdj.browThickness} strokeLinecap="round" />
-                <path d={`M ${rightEyeX - 5.5},35.5 Q ${rightEyeX},31.5 ${rightEyeX + 5.5},35.5`} fill="none" stroke="#0D0D12" strokeWidth={2.2 * faceAdj.browThickness} strokeLinecap="round" />
+                <path d={`M ${leftEyeX - 6.2},34.4 Q ${leftEyeX},30.4 ${leftEyeX + 6.0},34.4`} fill="none" stroke={browColor} strokeWidth={1.7 * faceAdj.browThickness} strokeLinecap="round" />
+                <path d={`M ${rightEyeX - 6.0},34.4 Q ${rightEyeX},30.4 ${rightEyeX + 6.2},34.4`} fill="none" stroke={browColor} strokeWidth={1.7 * faceAdj.browThickness} strokeLinecap="round" />
               </>
             ) : isSmirk ? (
               <>
-                <path d={`M ${leftEyeX - 5.5},37 Q ${leftEyeX},34 ${leftEyeX + 5.5},37.5`} fill="none" stroke="#0D0D12" strokeWidth={2.6 * faceAdj.browThickness} strokeLinecap="round" />
-                <path d={`M ${rightEyeX - 5.5},36 Q ${rightEyeX},33 ${rightEyeX + 5.5},36.5`} fill="none" stroke="#0D0D12" strokeWidth={2.6 * faceAdj.browThickness} strokeLinecap="round" />
+                <path d={`M ${leftEyeX - 6.2},35.6 Q ${leftEyeX},32.8 ${leftEyeX + 6.0},35.8`} fill="none" stroke={browColor} strokeWidth={1.8 * faceAdj.browThickness} strokeLinecap="round" />
+                <path d={`M ${rightEyeX - 6.0},34.6 Q ${rightEyeX},31.8 ${rightEyeX + 6.2},35.0`} fill="none" stroke={browColor} strokeWidth={1.8 * faceAdj.browThickness} strokeLinecap="round" />
               </>
             ) : (
               <>
-                <path d={`M ${leftEyeX - 5.5},36.5 Q ${leftEyeX},34 ${leftEyeX + 5.5},36.5`} fill="none" stroke="#0D0D12" strokeWidth={2.4 * faceAdj.browThickness} strokeLinecap="round" />
-                <path d={`M ${rightEyeX - 5.5},36.5 Q ${rightEyeX},34 ${rightEyeX + 5.5},36.5`} fill="none" stroke="#0D0D12" strokeWidth={2.4 * faceAdj.browThickness} strokeLinecap="round" />
+                <path d={`M ${leftEyeX - 6.2},35.4 Q ${leftEyeX},32.6 ${leftEyeX + 6.0},35.4`} fill="none" stroke={browColor} strokeWidth={1.75 * faceAdj.browThickness} strokeLinecap="round" />
+                <path d={`M ${rightEyeX - 6.0},35.4 Q ${rightEyeX},32.6 ${rightEyeX + 6.2},35.4`} fill="none" stroke={browColor} strokeWidth={1.75 * faceAdj.browThickness} strokeLinecap="round" />
               </>
             )}
 
-            {/* All 10 Nose Shapes + Adjustable Nose Width & Length */}
-            <g transform={`translate(110, 48) scale(${faceAdj.noseWidth.toFixed(2)}, ${faceAdj.noseLength.toFixed(2)}) translate(-110, -48)`}>
+            {/* All 10 Nose Shapes + Sculpted 3D Bridge, Soft Under-Tip Shadow & Pearlescent Highlight */}
+            <g transform={`translate(110, 47) scale(${faceAdj.noseWidth.toFixed(2)}, ${faceAdj.noseLength.toFixed(2)}) translate(-110, -47)`}>
+              <line x1="110" y1="43.0" x2="110" y2="49.5" stroke={skinHighlight} strokeWidth="1.6" strokeLinecap="round" opacity="0.64" />
+              <ellipse cx="110" cy="51.2" rx="2.3" ry="0.95" fill={skinShadow} opacity="0.4" />
+              <ellipse cx="109.7" cy="49.8" rx="1.2" ry="0.82" fill="#FFFFFF" opacity="0.48" />
               {noseShapeStr.includes('Straight') || noseShapeStr.includes('Grecian') ? (
-                <path d="M 110,45 L 110,53 L 107.8,53" fill="none" stroke="#0D0D12" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M 110,44 L 110,51.2 L 108,51.2" fill="none" stroke={softContour} strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round" />
               ) : noseShapeStr.includes('Aquiline') || noseShapeStr.includes('Roman') ? (
-                <path d="M 109.5,45 Q 113,49 111.5,53 L 108,53.5" fill="none" stroke="#0D0D12" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M 109.6,44 Q 112.5,47.8 111.2,51.2 L 108.2,51.6" fill="none" stroke={softContour} strokeWidth="1.08" strokeLinecap="round" strokeLinejoin="round" />
               ) : noseShapeStr.includes('Broad') ? (
                 <>
-                  <path d="M 108.5,48 L 107.5,52.5 Q 110,54 112.5,52.5 L 111.5,48" fill="none" stroke="#0D0D12" strokeWidth="1.8" strokeLinecap="round" />
-                  <circle cx="107.8" cy="52" r="0.9" fill="#0D0D12" />
-                  <circle cx="112.2" cy="52" r="0.9" fill="#0D0D12" />
+                  <path d="M 108.6,47 L 107.8,51.0 Q 110,52.2 112.2,51.0 L 111.4,47" fill="none" stroke={softContour} strokeWidth="1.05" strokeLinecap="round" />
+                  <circle cx="108.0" cy="50.5" r="0.7" fill={softContour} />
+                  <circle cx="112.0" cy="50.5" r="0.7" fill={softContour} />
                 </>
               ) : noseShapeStr.includes('Bulbous') ? (
-                <circle cx="110" cy="51.8" r="2.6" fill={skinShadow} stroke="#0D0D12" strokeWidth="1.7" />
+                <circle cx="110" cy="50.2" r="2.1" fill={skinShadow} stroke={softContour} strokeWidth="0.95" />
               ) : noseShapeStr.includes('Upturned') || noseShapeStr.includes('Celestial') ? (
-                <path d="M 109.5,49 Q 111,52 113,50.5" fill="none" stroke="#0D0D12" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M 109.5,48 Q 110.8,50.5 112.5,49.4" fill="none" stroke={softContour} strokeWidth="1.05" strokeLinecap="round" />
               ) : noseShapeStr.includes('Snub') ? (
-                <path d="M 108,51.5 Q 110,50 112,51.5" fill="none" stroke="#0D0D12" strokeWidth="1.9" strokeLinecap="round" />
+                <path d="M 108.2,50.2 Q 110,49 111.8,50.2" fill="none" stroke={softContour} strokeWidth="1.05" strokeLinecap="round" />
               ) : noseShapeStr.includes('Hooked') ? (
-                <path d="M 110,45.5 Q 114,50 110.5,54 L 108,52.5" fill="none" stroke="#0D0D12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M 110,44.5 Q 113.2,48.5 110.5,52 L 108.2,50.8" fill="none" stroke={softContour} strokeWidth="1.08" strokeLinecap="round" strokeLinejoin="round" />
               ) : noseShapeStr.includes('Sharp') ? (
-                <path d="M 110,47 L 113,52 L 108.5,52.5" fill="none" stroke="#0D0D12" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M 110,45.8 L 112.4,50.2 L 108.8,50.8" fill="none" stroke={softContour} strokeWidth="1.08" strokeLinecap="round" strokeLinejoin="round" />
               ) : noseShapeStr.includes('Flat') ? (
-                <path d="M 107.5,52.2 Q 110,53.2 112.5,52.2" fill="none" stroke="#0D0D12" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M 107.8,50.6 Q 110,51.6 112.2,50.6" fill="none" stroke={softContour} strokeWidth="1.0" strokeLinecap="round" />
               ) : (
-                <path d="M 109.5,48.5 L 111.5,52 L 108.5,52.5" fill="none" stroke="#0D0D12" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M 109.5,47.5 L 111.2,50.5 L 108.6,51" fill="none" stroke={softContour} strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round" />
               )}
             </g>
           </g>
 
-          {/* ================= 8. MOUTH SHAPES (ADJUSTABLE WIDTH/FULLNESS), EXPRESSIONS & MUSTACHES ================= */}
+          {/* ================= 8. ZEPETO GLOSSY LIPS (ADJUSTABLE WIDTH/FULLNESS), EXPRESSIONS & MUSTACHES ================= */}
           <g id="mouth">
-            <g transform={`translate(110, 58.5) scale(${faceAdj.lipWidth.toFixed(2)}, ${faceAdj.lipFullness.toFixed(2)}) translate(-110, -58.5)`}>
+            <g transform={`translate(110, 56.2) scale(${faceAdj.lipWidth.toFixed(2)}, ${faceAdj.lipFullness.toFixed(2)}) translate(-110, -56.2)`}>
             {(() => {
               const isLipFocusedMakeup =
                 mf.includes('Bold Lip') ||
@@ -1957,102 +3003,127 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
                   : mf.includes('Drag Glam')
                   ? '#B91C1C'
                   : '#D50032');
+              const activeLipEdge = adjustHex(activeLipHex, -32);
 
               if (isShock) {
-                return <ellipse cx="110" cy="59" rx="3.5" ry="4" fill="#111111" stroke="#0D0D12" strokeWidth="2" />;
+                return <ellipse cx="110" cy="56.5" rx="3.0" ry="3.3" fill="#2A1024" stroke={softContour} strokeWidth="0.9" />;
               }
               if (isEvilGrin) {
-                return <path d="M 102,57 Q 110,63 118,57 Q 110,59 102,57 Z" fill="#FFFFFF" stroke="#0D0D12" strokeWidth="2" strokeLinejoin="round" />;
+                return <path d="M 103,55 Q 110,60 117,55 Q 110,56.8 103,55 Z" fill="#FFFFFF" stroke={inkCol} strokeWidth="0.95" strokeLinejoin="round" />;
               }
               if (isLipFocusedMakeup || hasCustomLipColor) {
                 return (
                   <>
                     <path
-                      d={`M ${mouthShapeStr.includes('Wide') ? 101 : 103},58 Q 106.5,54.8 110,56.6 Q 113.5,54.8 ${
-                        mouthShapeStr.includes('Wide') ? 119 : 117
-                      },58 Q 110,${mouthShapeStr.includes('Full') ? 64.5 : 63.2} ${
-                        mouthShapeStr.includes('Wide') ? 101 : 103
-                      },58 Z`}
+                      d={`M ${mouthShapeStr.includes('Wide') ? 102 : 104},56 Q 107,53.2 110,54.8 Q 113,53.2 ${
+                        mouthShapeStr.includes('Wide') ? 118 : 116
+                      },56 Q 110,${mouthShapeStr.includes('Full') ? 61.6 : 60.5} ${
+                        mouthShapeStr.includes('Wide') ? 102 : 104
+                      },56 Z`}
                       fill={activeLipHex}
-                      stroke="#0D0D12"
-                      strokeWidth="1.8"
+                      stroke={activeLipEdge}
+                      strokeWidth="0.85"
                       strokeLinejoin="round"
                     />
                     <line
-                      x1={mouthShapeStr.includes('Wide') ? 102.5 : 104.5}
-                      y1="58.1"
-                      x2={mouthShapeStr.includes('Wide') ? 117.5 : 115.5}
-                      y2="58.1"
-                      stroke="#0D0D12"
-                      strokeWidth="1.2"
-                      opacity="0.7"
+                      x1={mouthShapeStr.includes('Wide') ? 103.5 : 105}
+                      y1="56.1"
+                      x2={mouthShapeStr.includes('Wide') ? 116.5 : 115}
+                      y2="56.1"
+                      stroke={activeLipEdge}
+                      strokeWidth="0.85"
+                      opacity="0.72"
                     />
-                    {(mf.includes('Glass-Skin') || mf.includes('Gradient Lip') || mf.includes('Soft Glam')) && (
-                      <line x1="108" y1="60.4" x2="112" y2="60.4" stroke="#FFFFFF" strokeWidth="1.1" strokeLinecap="round" opacity="0.85" />
-                    )}
+                    <ellipse cx="110" cy="58.2" rx="2.1" ry="0.6" fill="#FFFFFF" opacity="0.65" />
                   </>
                 );
               }
               if (isSmirk) {
-                return <path d="M 104,58.5 Q 112,60 118,55.5" fill="none" stroke="#0D0D12" strokeWidth="2.4" strokeLinecap="round" />;
+                return <path d="M 104.5,56.2 Q 111.5,57.6 117,53.8" fill="none" stroke={softContour} strokeWidth="1.35" strokeLinecap="round" />;
               }
               if (isCalm || mouthShapeStr.includes('Bravo Line')) {
-                return <line x1="104" y1="59" x2="116" y2="59" stroke="#0D0D12" strokeWidth="2.4" strokeLinecap="round" />;
+                return <line x1="104.5" y1="56.5" x2="115.5" y2="56.5" stroke={softContour} strokeWidth="1.3" strokeLinecap="round" />;
               }
               if (isGlare) {
-                return <path d="M 104,60 Q 110,57 116,60" fill="none" stroke="#0D0D12" strokeWidth="2.2" strokeLinecap="round" />;
+                return <path d="M 104.5,57.4 Q 110,54.8 115.5,57.4" fill="none" stroke={softContour} strokeWidth="1.3" strokeLinecap="round" />;
               }
               if (mouthShapeStr.includes('Full Plump')) {
                 return (
                   <>
-                    <path d="M 102.5,58 Q 106.5,55 110,56.5 Q 113.5,55 117.5,58 Q 110,64.8 102.5,58 Z" fill="#E11D48" stroke="#0D0D12" strokeWidth="1.9" strokeLinejoin="round" />
-                    <line x1="104" y1="58.3" x2="116" y2="58.3" stroke="#0D0D12" strokeWidth="1.3" />
+                    <path d="M 103.5,56 Q 107,53.4 110,54.8 Q 113,53.4 116.5,56 Q 110,61.8 103.5,56 Z" fill="#E84A7F" stroke={adjustHex('#E84A7F', -30)} strokeWidth="0.85" strokeLinejoin="round" />
+                    <line x1="104.8" y1="56.2" x2="115.2" y2="56.2" stroke={adjustHex('#E84A7F', -34)} strokeWidth="0.85" opacity="0.68" />
+                    <ellipse cx="110" cy="58.4" rx="2.1" ry="0.65" fill="#FFFFFF" opacity="0.68" />
                   </>
                 );
               }
               if (mouthShapeStr.includes('Cupid')) {
-                return <path d="M 103.5,58 Q 106.8,54.8 110,57 Q 113.2,54.8 116.5,58 Q 110,62.5 103.5,58 Z" fill="#FF1E8A" stroke="#0D0D12" strokeWidth="1.8" strokeLinejoin="round" />;
+                return (
+                  <>
+                    <path d="M 104.2,56 Q 107.1,53.3 110,55.2 Q 112.9,53.3 115.8,56 Q 110,60.0 104.2,56 Z" fill="#F43F8E" stroke={adjustHex('#F43F8E', -30)} strokeWidth="0.85" strokeLinejoin="round" />
+                    <ellipse cx="110" cy="57.8" rx="1.8" ry="0.55" fill="#FFFFFF" opacity="0.65" />
+                  </>
+                );
               }
               if (mouthShapeStr.includes('Thin')) {
-                return <path d="M 104.5,58.2 Q 110,60 115.5,58.2" fill="none" stroke="#0D0D12" strokeWidth="2" strokeLinecap="round" />;
+                return <path d="M 105,56 Q 110,57.6 115,56" fill="none" stroke={softContour} strokeWidth="1.25" strokeLinecap="round" />;
               }
               if (mouthShapeStr.includes('Wide Broad')) {
                 return (
                   <>
-                    <path d="M 100.5,56.5 Q 110,64.5 119.5,56.5 Z" fill="#FFFFFF" stroke="#0D0D12" strokeWidth="2.1" strokeLinejoin="round" />
-                    <path d="M 105,59.5 Q 110,62 115,59.5" fill="none" stroke="#FF1E8A" strokeWidth="1.6" strokeLinecap="round" />
+                    <path d="M 102,54.8 Q 110,61.8 118,54.8 Z" fill="#FFFFFF" stroke={softContour} strokeWidth="0.95" strokeLinejoin="round" />
+                    <path d="M 105.5,57.4 Q 110,59.5 114.5,57.4" fill="none" stroke="#F43F8E" strokeWidth="1.2" strokeLinecap="round" />
                   </>
                 );
               }
               if (mouthShapeStr.includes('Pouty')) {
-                return <ellipse cx="110" cy="58.8" rx="4.2" ry="2.6" fill="#F43F5E" stroke="#0D0D12" strokeWidth="1.8" />;
+                return (
+                  <>
+                    <ellipse cx="110" cy="56.5" rx="3.8" ry="2.2" fill="#FB6F92" stroke={adjustHex('#FB6F92', -28)} strokeWidth="0.8" />
+                    <ellipse cx="109.6" cy="57.2" rx="1.5" ry="0.5" fill="#FFFFFF" opacity="0.62" />
+                  </>
+                );
               }
               if (mouthShapeStr.includes('Top-Heavy')) {
                 return (
                   <>
-                    <path d="M 103,58 Q 110,53.5 117,58 Z" fill="#E11D48" stroke="#0D0D12" strokeWidth="1.8" strokeLinejoin="round" />
-                    <path d="M 104,58.2 Q 110,61.5 116,58.2" fill="none" stroke="#0D0D12" strokeWidth="1.8" />
+                    <path d="M 104,56 Q 110,52.2 116,56 Z" fill="#E84A7F" stroke={adjustHex('#E84A7F', -30)} strokeWidth="0.8" strokeLinejoin="round" />
+                    <path d="M 104.8,56.2 Q 110,59.0 115.2,56.2" fill="none" stroke={adjustHex('#E84A7F', -32)} strokeWidth="1.0" />
                   </>
                 );
               }
               if (mouthShapeStr.includes('Bottom-Heavy')) {
                 return (
                   <>
-                    <line x1="103" y1="57.8" x2="117" y2="57.8" stroke="#0D0D12" strokeWidth="2" strokeLinecap="round" />
-                    <path d="M 104,58 Q 110,64.2 116,58 Z" fill="#E11D48" stroke="#0D0D12" strokeWidth="1.8" strokeLinejoin="round" />
+                    <line x1="104" y1="55.8" x2="116" y2="55.8" stroke={softContour} strokeWidth="1.0" strokeLinecap="round" />
+                    <path d="M 104.5,56 Q 110,61.2 115.5,56 Z" fill="#E84A7F" stroke={adjustHex('#E84A7F', -30)} strokeWidth="0.8" strokeLinejoin="round" />
+                    <ellipse cx="110" cy="58.1" rx="1.8" ry="0.55" fill="#FFFFFF" opacity="0.6" />
                   </>
                 );
               }
               return (
                 <>
+                  {/* Plush ZEPETO Open Happy Smile with Teeth & Glossy Lip Rim */}
                   <path
-                    d={`M 103,56.8 Q 110,${(63.0 + lipWeight * 1.8).toFixed(1)} 117,56.8 Z`}
-                    fill="#FFFFFF"
-                    stroke="#0D0D12"
-                    strokeWidth="2"
+                    d={`M 103.6,54.8 Q 110,${(61.0 + lipWeight * 1.6).toFixed(1)} 116.4,54.8 Q 110,56.0 103.6,54.8 Z`}
+                    fill="#B93B5E"
+                    stroke={softContour}
+                    strokeWidth="0.7"
                     strokeLinejoin="round"
                   />
-                  <path d="M 106.5,59.5 Q 110,61.5 113.5,59.5" fill="none" stroke="#FF1E8A" strokeWidth="1.6" strokeLinecap="round" />
+                  <path
+                    d="M 104.3,55.1 Q 110,56.2 115.7,55.1 L 115.0,56.6 Q 110,57.4 105.0,56.6 Z"
+                    fill="#FFFFFF"
+                  />
+                  <ellipse cx="110" cy={58.1 + lipWeight * 0.45} rx="2.9" ry="1.15" fill="#F472B6" opacity="0.88" />
+                  <path
+                    d={`M 103.6,54.8 Q 110,${(61.5 + lipWeight * 1.7).toFixed(1)} 116.4,54.8`}
+                    fill="none"
+                    stroke={makeupSecondaryHex || '#E04D79'}
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                    opacity="0.78"
+                  />
+                  <ellipse cx="110" cy={59.5 + lipWeight * 0.6} rx="1.6" ry="0.45" fill="#FFFFFF" opacity="0.62" />
                 </>
               );
             })()}
@@ -2060,355 +3131,400 @@ export const AvatarVisual: React.FC<AvatarVisualProps> = ({
 
             {(facialHairStr.includes('Imperial') || facialHairStr.includes('Walrus') || (facialHairStr.includes('Clean-Shaven') && mf.includes('Mustache'))) && (
               <path
-                d="M 110,55.5 Q 103,53.5 98,57 Q 95,59.5 93,57 Q 97,61.5 103,59 Q 108,58 110,58.5 Q 112,58 117,59 Q 123,61.5 127,57 Q 125,59.5 122,57 Q 117,53.5 110,55.5 Z"
-                fill={hairHex}
-                stroke="#0D0D12"
-                strokeWidth="1.8"
+                d="M 110,54.2 Q 103.5,52.2 98.5,55.5 Q 96,57.8 94.5,55.5 Q 98,59.5 103.5,57.5 Q 108,56.5 110,57 Q 112,56.5 116.5,57.5 Q 122,59.5 125.5,55.5 Q 124,57.8 121.5,55.5 Q 116.5,52.2 110,54.2 Z"
+                fill={`url(#facial-hair-grad-${uid})`}
+                stroke={facialHairEdge}
+                strokeWidth="0.9"
                 strokeLinejoin="round"
               />
             )}
             {(facialHairStr.includes('Handlebar') || facialHairStr.includes('Van Dyke')) && (
               <path
-                d="M 110,55.5 Q 104,54 100,56.5 Q 97,58 96,54.5 M 110,55.5 Q 116,54 120,56.5 Q 123,58 124,54.5"
+                d="M 110,54.2 Q 104.5,52.8 101,55 Q 98.5,56.5 97.5,53.2 M 110,54.2 Q 115.5,52.8 119,55 Q 121.5,56.5 122.5,53.2"
                 fill="none"
-                stroke={hairHex}
-                strokeWidth="2.8"
+                stroke={facialHairHex}
+                strokeWidth="2.2"
                 strokeLinecap="round"
               />
             )}
             {facialHairStr.includes('Chevron') && (
-              <polygon points="103,56.5 110,54.5 117,56.5 116,58.5 104,58.5" fill={hairHex} stroke="#0D0D12" strokeWidth="1.6" strokeLinejoin="round" />
+              <polygon points="103.5,55.2 110,53.4 116.5,55.2 115.5,57 104.5,57" fill={facialHairHex} stroke={facialHairEdge} strokeWidth="0.85" strokeLinejoin="round" />
             )}
             {facialHairStr.includes('Pencil') && (
-              <path d="M 103,56 Q 110,54.5 117,56" fill="none" stroke={hairHex} strokeWidth="1.8" strokeLinecap="round" />
+              <path d="M 103.5,54.8 Q 110,53.4 116.5,54.8" fill="none" stroke={facialHairHex} strokeWidth="1.35" strokeLinecap="round" />
             )}
           </g>
+          </g>
 
-          {/* ================= 9. FRONT HAIR SILHOUETTES (METRIC LENGTH AWARE) ================= */}
+          {/* ================= 9. FRONT HAIR SILHOUETTES (MY PARTY WORLD GLOSSY HALO + METRIC LENGTH AWARE) ================= */}
+          {(() => {
+            const fL = 110 - headTempleX - 1.8;
+            const fR = 110 + headTempleX + 1.8;
+            const fTop = headTopY - 1.6;
+            const crownY = fTop + 9.2;
+            const bangBaseY = 31.8;
+            return (
+              <>
+          <g transform={partyHeadTransform}>
           <g id="front-hair">
             {isHijab || isTurban ? (
               <path
-                d="M 88,48 Q 88,20 110,20 Q 132,20 132,48 Q 132,32 110,30 Q 88,32 88,48 Z"
-                fill={hairHex}
-                stroke="#0D0D12"
-                strokeWidth="3.2"
+                d={`M ${fL},47 Q ${fL},${fTop} 110,${fTop} Q ${fR},${fTop} ${fR},47 Q ${fR},${crownY + 9} 110,${crownY + 7} Q ${fL},${crownY + 9} ${fL},47 Z`}
+                fill={`url(#hair-grad-${uid})`}
+                stroke={hairEdge}
+                strokeWidth="1.05"
                 strokeLinejoin="round"
               />
             ) : isShavedZeroCm ? (
-              <path d="M 97,29 Q 103,25 109,27" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.65" />
+              <path d={`M 99,${crownY + 1.5} Q 104.5,${fTop + 6.5} 110,${fTop + 8.5}`} fill="none" stroke="#FFFFFF" strokeWidth="1.75" strokeLinecap="round" opacity="0.62" />
             ) : isMohawk ? (
               <polygon
-                points={`105,32 ${103 - hairTopScale * 1.5},${Math.max(-4, 24 - hairTopScale * 18)} 110,${Math.max(-8, 22 - hairTopScale * 20)} ${117 + hairTopScale * 1.5},${Math.max(-4, 24 - hairTopScale * 18)} 115,32`}
-                fill={hairHex}
-                stroke="#0D0D12"
-                strokeWidth="3"
+                points={`105.5,${bangBaseY - 1} ${103.0 - hairTopScale * 1.4},${Math.max(-14, fTop + 4 - hairTopScale * 17)} 110,${Math.max(-18, fTop + 1 - hairTopScale * 19)} ${117.0 + hairTopScale * 1.4},${Math.max(-14, fTop + 4 - hairTopScale * 17)} 114.5,${bangBaseY - 1}`}
+                fill={`url(#hair-grad-${uid})`}
+                stroke={hairEdge}
+                strokeWidth="1.05"
                 strokeLinejoin="round"
               />
             ) : isCornrows ? (
               <>
-                <path d="M 90,38 Q 90,20 110,20 Q 130,20 130,38 Q 110,29 90,38 Z" fill={hairHex} stroke="#0D0D12" strokeWidth="3" />
-                {[98, 104, 110, 116, 122].map((cx) => (
-                  <line key={cx} x1={cx} y1="22" x2={cx} y2="33" stroke="#0D0D12" strokeWidth="1.8" strokeLinecap="round" />
+                <path d={`M ${fL},36 Q ${fL},${fTop} 110,${fTop} Q ${fR},${fTop} ${fR},36 Q 110,${crownY + 4} ${fL},36 Z`} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.05" />
+                {[98.5, 104.2, 110, 115.8, 121.5].map((cx) => (
+                  <line key={cx} x1={cx} y1={fTop + 1.5} x2={cx} y2={bangBaseY - 0.5} stroke={hairEdge} strokeWidth="1.0" strokeLinecap="round" />
                 ))}
               </>
             ) : isLowFade ? (
               <>
-                <path d={`M 90,37 Q 90,${Math.max(10, 24 - hairTopScale * 5)} 110,${Math.max(10, 24 - hairTopScale * 5)} Q 130,${Math.max(10, 24 - hairTopScale * 5)} 130,37 Q 119,29 110,31 Q 100,29 90,37 Z`} fill={hairHex} stroke="#0D0D12" strokeWidth="3" />
-                <path d="M 97,25 Q 110,22 123,25" fill="none" stroke={hairHighlight} strokeWidth="2.2" strokeLinecap="round" />
+                <path d={`M ${fL},36.5 Q ${fL},${Math.max(4, fTop + 2.2 - hairTopScale * 4.5)} 110,${Math.max(4, fTop + 2.2 - hairTopScale * 4.5)} Q ${fR},${Math.max(4, fTop + 2.2 - hairTopScale * 4.5)} ${fR},36.5 Q 119,${crownY + 4.5} 110,${crownY + 6.5} Q 101,${crownY + 4.5} ${fL},36.5 Z`} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.05" />
+                <path d={`M 97.5,${crownY} Q 110,${crownY - 3.6} 122.5,${crownY}`} fill="none" stroke={hairHighlight} strokeWidth="2.3" strokeLinecap="round" opacity="0.86" />
               </>
             ) : isHighTop ? (
               <>
                 <path
-                  d={`M 91,34 L 91,${Math.max(2, 26 - hairTopScale * 14)} L 129,${Math.max(2, 26 - hairTopScale * 14)} L 129,34 Q 110,28 91,34 Z`}
-                  fill={hairHex}
-                  stroke="#0D0D12"
-                  strokeWidth="3.2"
+                  d={`M ${fL + 1},33.5 L ${fL + 1},${Math.max(-8, fTop + 5 - hairTopScale * 13)} L ${fR - 1},${Math.max(-8, fTop + 5 - hairTopScale * 13)} L ${fR - 1},33.5 Q 110,${crownY + 5} ${fL + 1},33.5 Z`}
+                  fill={`url(#hair-grad-${uid})`}
+                  stroke={hairEdge}
+                  strokeWidth="1.05"
                   strokeLinejoin="round"
                 />
-                <line x1="95" y1={Math.max(6, 29 - hairTopScale * 12)} x2="125" y2={Math.max(6, 29 - hairTopScale * 12)} stroke={hairHighlight} strokeWidth="2.4" strokeLinecap="round" />
+                <line x1={fL + 4} y1={Math.max(-4, fTop + 8.5 - hairTopScale * 11)} x2={fR - 4} y2={Math.max(-4, fTop + 8.5 - hairTopScale * 11)} stroke={hairHighlight} strokeWidth="2.2" strokeLinecap="round" opacity="0.86" />
               </>
             ) : isBantu ? (
               <>
-                <circle cx="95" cy="24" r={4.5 * clamp(hairTopScale, 0.7, 1.35)} fill={hairHex} stroke="#0D0D12" strokeWidth="2.8" />
-                <circle cx="110" cy="20" r={5.0 * clamp(hairTopScale, 0.7, 1.35)} fill={hairHex} stroke="#0D0D12" strokeWidth="2.8" />
-                <circle cx="125" cy="24" r={4.5 * clamp(hairTopScale, 0.7, 1.35)} fill={hairHex} stroke="#0D0D12" strokeWidth="2.8" />
-                <path d="M 91,35 Q 110,25 129,35" fill="none" stroke="#0D0D12" strokeWidth="3" />
+                <circle cx={fL + 4.8} cy={fTop + 3.8} r={4.5 * clamp(hairTopScale, 0.7, 1.35)} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                <circle cx="110" cy={fTop + 0.2} r={4.9 * clamp(hairTopScale, 0.7, 1.35)} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                <circle cx={fR - 4.8} cy={fTop + 3.8} r={4.5 * clamp(hairTopScale, 0.7, 1.35)} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                <path d={`M ${fL + 1},34.5 Q 110,${crownY + 2} ${fR - 1},34.5`} fill="none" stroke={hairEdge} strokeWidth="1.05" />
               </>
             ) : isHybridPompTail ? (
               <>
                 <path
-                  d={`M 90,38 C 85,26 88,${Math.max(0, 22 - hairTopScale * 12)} 106,${Math.max(-2, 20 - hairTopScale * 10)} C 120,${Math.max(-2, 19 - hairTopScale * 10)} 134,${Math.max(5, 22 - hairTopScale * 7)} 132,30 C 131,35 129,38 127,34 C 119,26 111,32 110,32 C 108,32 100,25 91,35 Z`}
-                  fill={hairHex}
-                  stroke="#0D0D12"
-                  strokeWidth="3.2"
+                  d={`M ${fL},37 C ${fL - 4.5},${crownY + 2} ${fL - 1},${Math.max(-10, fTop + 3 - hairTopScale * 11)} 106,${Math.max(-12, fTop + 1 - hairTopScale * 9.5)} C 120,${Math.max(-12, fTop + 0.5 - hairTopScale * 9.5)} ${fR + 3.5},${Math.max(-4, fTop + 4 - hairTopScale * 6.5)} ${fR + 1},29.5 C ${fR},34 ${fR - 2},37 ${fR - 3.5},33.5 C 119,${crownY + 2.5} 111,${bangBaseY - 0.5} 110,${bangBaseY - 0.5} C 108,${bangBaseY - 0.5} 100,${crownY + 2} ${fL + 1},34.5 Z`}
+                  fill={`url(#hair-grad-${uid})`}
+                  stroke={hairEdge}
+                  strokeWidth="1.05"
                   strokeLinejoin="round"
                 />
-                <path d={`M 96,${Math.max(8, 25 - hairTopScale * 7)} Q 111,${Math.max(4, 21 - hairTopScale * 7)} 125,${Math.max(10, 26 - hairTopScale * 6)}`} fill="none" stroke={hairHighlight} strokeWidth="2.8" strokeLinecap="round" />
+                <path d={`M 96.5,${Math.max(-2, crownY - 2.5 - hairTopScale * 6)} Q 111,${Math.max(-6, crownY - 6.8 - hairTopScale * 6)} 124,${Math.max(0, crownY - 1.2 - hairTopScale * 5)}`} fill="none" stroke={hairHighlight} strokeWidth="2.4" strokeLinecap="round" opacity="0.88" />
               </>
             ) : isPompadour ? (
               <>
                 <path
-                  d={`M 91,36 L 87,${Math.max(4, 26 - hairTopScale * 9)} Q 98,${Math.max(-4, 18 - hairTopScale * 12)} 120,${Math.max(-2, 20 - hairTopScale * 12)} Q 135,${Math.max(2, 22 - hairTopScale * 10)} 132,26 L 129,36 Q 119,28 110,30 Q 100,28 91,36 Z`}
-                  fill={hairHex}
-                  stroke="#0D0D12"
-                  strokeWidth="3.2"
+                  d={`M ${fL + 1},35.5 L ${fL - 2.8},${Math.max(-6, fTop + 6 - hairTopScale * 8)} Q 99,${Math.max(-14, fTop - 1 - hairTopScale * 11)} 120,${Math.max(-12, fTop + 1 - hairTopScale * 11)} Q ${fR + 4.5},${Math.max(-8, fTop + 3 - hairTopScale * 9)} ${fR + 1.8},25.5 L ${fR - 1},35.5 Q 119,${crownY + 4} 110,${crownY + 6} Q 101,${crownY + 4} ${fL + 1},35.5 Z`}
+                  fill={`url(#hair-grad-${uid})`}
+                  stroke={hairEdge}
+                  strokeWidth="1.05"
                   strokeLinejoin="round"
                 />
-                <path d={`M 94,${Math.max(6, 25 - hairTopScale * 8)} Q 110,${Math.max(2, 20 - hairTopScale * 8)} 126,${Math.max(8, 25 - hairTopScale * 7)}`} fill="none" stroke={hairHighlight} strokeWidth="3" strokeLinecap="round" />
+                <path d={`M 95,${Math.max(-4, crownY - 2.5 - hairTopScale * 7)} Q 110,${Math.max(-8, crownY - 7.5 - hairTopScale * 7)} 125,${Math.max(-2, crownY - 2.5 - hairTopScale * 6)}`} fill="none" stroke={hairHighlight} strokeWidth="2.6" strokeLinecap="round" opacity="0.88" />
               </>
             ) : isTwoBlock ? (
               <>
                 <path
-                  d="M 89,40 Q 90,20 110,20 Q 130,20 131,40 L 122,33 L 114,38 L 110,30 L 104,38 L 98,33 Z"
-                  fill={hairHex}
-                  stroke="#0D0D12"
-                  strokeWidth="3"
+                  d={`M ${fL},39 Q ${fL},${fTop} 110,${fTop} Q ${fR},${fTop} ${fR},39 L 121.5,31.5 L 114,36.2 L 110,27.5 L 105,36.2 L 98.5,31.5 Z`}
+                  fill={`url(#hair-grad-${uid})`}
+                  stroke={hairEdge}
+                  strokeWidth="1.05"
                   strokeLinejoin="round"
                 />
+                <path d={`M 97.5,${crownY + 1.2} Q 110,${crownY - 3.2} 122.5,${crownY + 1.2}`} fill="none" stroke={hairHighlight} strokeWidth="2.4" strokeLinecap="round" opacity="0.88" />
+                <path d={`M 101.5,${crownY - 0.8} Q 110,${crownY - 4.0} 118.5,${crownY - 0.8}`} fill="none" stroke="#FFFFFF" strokeWidth="1.15" strokeLinecap="round" opacity="0.52" />
               </>
             ) : isSpikes ? (
               <>
                 <path
-                  d={`M 90,38 L 85,${Math.max(10, 28 - hairTopScale * 6)} L 97,25 L 101,${Math.max(-2, 22 - hairTopScale * 10)} L 111,22 L 121,${Math.max(-2, 22 - hairTopScale * 10)} L 124,25 L 135,${Math.max(8, 25 - hairTopScale * 6)} L 130,38 Q 120,28 110,31 Q 100,28 90,38 Z`}
-                  fill={hairHex}
-                  stroke="#0D0D12"
-                  strokeWidth="3"
+                  d={`M ${fL},37.5 L ${fL - 4.5},${Math.max(2, crownY - 1 - hairTopScale * 6)} L 97,${crownY - 2} L 102,${Math.max(-10, fTop + 2 - hairTopScale * 10)} L 110.5,${fTop + 2} L 119.5,${Math.max(-10, fTop + 2 - hairTopScale * 10)} L 123,${crownY - 2} L ${fR + 4.5},${Math.max(0, crownY - 3 - hairTopScale * 6)} L ${fR},37.5 Q 120,${crownY + 4} 110,${crownY + 6.8} Q 100,${crownY + 4} ${fL},37.5 Z`}
+                  fill={`url(#hair-grad-${uid})`}
+                  stroke={hairEdge}
+                  strokeWidth="1.05"
                   strokeLinejoin="round"
                 />
-                <path d="M 101,18 L 108,24" stroke={hairHighlight} strokeWidth="2" strokeLinecap="round" />
+                <path d={`M 101,${fTop + 2.5} L 108,${crownY - 1}`} stroke={hairHighlight} strokeWidth="2.1" strokeLinecap="round" opacity="0.88" />
               </>
             ) : isSharpCrop ? (
               <>
                 <path
-                  d="M 90,41 Q 89,21 110,21 Q 131,21 130,41 L 134,46 L 127,44 Q 125,31 115,31 L 110,37 L 105,31 Q 95,31 93,44 L 86,46 Z"
-                  fill={hairHex}
-                  stroke="#0D0D12"
-                  strokeWidth="3"
+                  d={`M ${fL},40.5 Q ${fL - 0.6},${fTop} 110,${fTop} Q ${fR + 0.6},${fTop} ${fR},40.5 L ${fR + 3.2},45 L ${fR - 2.5},42.8 Q 124,${bangBaseY - 2} 115,${bangBaseY - 2} L 110,35.5 L 105,${bangBaseY - 2} Q 96,${bangBaseY - 2} ${fL + 2.5},42.8 L ${fL - 3.2},45 Z`}
+                  fill={`url(#hair-grad-${uid})`}
+                  stroke={hairEdge}
+                  strokeWidth="1.05"
                   strokeLinejoin="round"
                 />
-                <path d="M 98,26 Q 110,23 122,26" fill="none" stroke={hairHighlight} strokeWidth="2.2" strokeLinecap="round" />
+                <path d={`M 97.5,${crownY + 0.8} Q 110,${crownY - 3.2} 122.5,${crownY + 0.8}`} fill="none" stroke={hairHighlight} strokeWidth="2.3" strokeLinecap="round" opacity="0.86" />
               </>
             ) : isTopknot ? (
               <>
                 <path
-                  d="M 90,36 Q 93,22 110,22 Q 127,22 130,36 Q 120,28 110,28 Q 100,28 90,36 Z"
-                  fill={hairHex}
-                  stroke="#0D0D12"
-                  strokeWidth="3"
+                  d={`M ${fL + 0.4},35.5 Q ${fL + 2},${fTop + 0.5} 110,${fTop + 0.5} Q ${fR - 2},${fTop + 0.5} ${fR - 0.4},35.5 Q 120,${crownY + 3.5} 110,${crownY + 3.5} Q 100,${crownY + 3.5} ${fL + 0.4},35.5 Z`}
+                  fill={`url(#hair-grad-${uid})`}
+                  stroke={hairEdge}
+                  strokeWidth="1.05"
                 />
-                <path d={`M 105,23 L 103,${Math.max(2, 18 - hairTopScale * 6)} Q 110,${Math.max(-2, 14 - hairTopScale * 6)} 117,${Math.max(2, 18 - hairTopScale * 6)} L 115,23 Z`} fill={hairHex} stroke="#0D0D12" strokeWidth="2.8" />
-                <rect x="104" y="20" width="12" height="3.5" fill={accentHex} stroke="#0D0D12" strokeWidth="1.6" />
+                <path d={`M 105,${fTop + 1.5} L 103,${Math.max(-10, fTop - 3 - hairTopScale * 6)} Q 110,${Math.max(-14, fTop - 7 - hairTopScale * 6)} 117,${Math.max(-10, fTop - 3 - hairTopScale * 6)} L 115,${fTop + 1.5} Z`} fill={`url(#hair-grad-${uid})`} stroke={hairEdge} strokeWidth="1.0" />
+                <rect x="104.2" y={fTop - 1.5} width="11.6" height="3.2" rx="1.2" fill={accentHex} stroke={inkCol} strokeWidth="0.95" />
               </>
             ) : isSleekBangs ? (
-              <path
-                d="M 89,44 Q 89,21 110,21 Q 131,21 131,44 L 127,34 L 93,34 Z"
-                fill={hairHex}
-                stroke="#0D0D12"
-                strokeWidth="3"
-                strokeLinejoin="round"
-              />
+              <>
+                <path
+                  d={`M ${fL},42.5 Q ${fL},${fTop} 110,${fTop} Q ${fR},${fTop} ${fR},42.5 L ${fR - 2.8},${bangBaseY} L ${fL + 2.8},${bangBaseY} Z`}
+                  fill={`url(#hair-grad-${uid})`}
+                  stroke={hairEdge}
+                  strokeWidth="1.05"
+                  strokeLinejoin="round"
+                />
+                <path d={`M 97.5,${crownY + 1.2} Q 110,${crownY - 3.0} 122.5,${crownY + 1.2}`} fill="none" stroke={hairHighlight} strokeWidth="2.4" strokeLinecap="round" opacity="0.88" />
+                <path d={`M 101.5,${crownY - 0.8} Q 110,${crownY - 3.8} 118.5,${crownY - 0.8}`} fill="none" stroke="#FFFFFF" strokeWidth="1.15" strokeLinecap="round" opacity="0.52" />
+              </>
             ) : isBald ? (
               <>
                 <path
-                  d={`M 90,35 Q 92,${23 - Math.min(5, hairLenCm * 0.5)} 110,${23 - Math.min(5, hairLenCm * 0.5)} Q 128,${23 - Math.min(5, hairLenCm * 0.5)} 130,35 Q 110,28 90,35 Z`}
-                  fill={hairHex}
-                  stroke="#0D0D12"
-                  strokeWidth="2.4"
+                  d={`M ${fL + 0.4},34.5 Q ${fL + 2},${fTop + 2 - Math.min(4, hairLenCm * 0.45)} 110,${fTop + 2 - Math.min(4, hairLenCm * 0.45)} Q ${fR - 2},${fTop + 2 - Math.min(4, hairLenCm * 0.45)} ${fR - 0.4},34.5 Q 110,${crownY + 3} ${fL + 0.4},34.5 Z`}
+                  fill={`url(#hair-grad-${uid})`}
+                  stroke={hairEdge}
+                  strokeWidth="1.0"
                   opacity={hairLenCm >= 2 ? 0.95 : 0.45}
                 />
                 {hs.includes('Ed') && (
-                  <path d="M 110,24 Q 113,16 116,19" fill="none" stroke="#0D0D12" strokeWidth="2.2" strokeLinecap="round" />
+                  <path d={`M 110,${fTop + 2.5} Q 113,${fTop - 5} 116.5,${fTop - 2.2}`} fill="none" stroke={hairEdge} strokeWidth="1.35" strokeLinecap="round" />
                 )}
               </>
             ) : isAfro || isVoluminousCurls ? (
-              <path d="M 92,32 Q 110,25 128,32" fill="none" stroke={hairHighlight} strokeWidth="2.5" strokeLinecap="round" />
+              <path d={`M 91.5,${crownY + 5} Q 110,${crownY - 3.5} 128.5,${crownY + 5}`} fill="none" stroke={hairHighlight} strokeWidth="2.4" strokeLinecap="round" opacity="0.86" />
             ) : (
               <>
                 <path
-                  d="M 89,42 C 89,20 131,20 131,42 C 125,32 115,30 110,35 C 105,30 95,32 89,42 Z"
-                  fill={hairHex}
-                  stroke="#0D0D12"
-                  strokeWidth="3"
+                  d={`M ${fL},41.2 C ${fL},${fTop} ${fR},${fTop} ${fR},41.2 C ${fR - 4.5},${crownY + 6.5} 115,${crownY + 5.2} 110,${bangBaseY + 1.8} C 105,${crownY + 5.2} ${fL + 4.5},${crownY + 6.5} ${fL},41.2 Z`}
+                  fill={`url(#hair-grad-${uid})`}
+                  stroke={hairEdge}
+                  strokeWidth="1.05"
                   strokeLinejoin="round"
                 />
-                <path d="M 97,27 Q 110,23 123,27" fill="none" stroke={hairHighlight} strokeWidth="2.2" strokeLinecap="round" />
+                <path d={`M 97.0,${crownY + 1.0} Q 110,${crownY - 3.6} 123.0,${crownY + 1.0}`} fill="none" stroke={hairHighlight} strokeWidth="2.9" strokeLinecap="round" opacity="0.92" />
+                <path d={`M 101.0,${crownY - 0.9} Q 110,${crownY - 4.3} 119.0,${crownY - 0.9}`} fill="none" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" opacity="0.68" />
               </>
             )}
           </g>
 
-          {/* ================= 10. EYEWEAR ================= */}
-          {ew !== 'None' && (
+          {/* ================= 10. EYEWEAR (DYNAMICALLY FITTED TO EYE SIZE & SPACING) ================= */}
+          {ew !== 'None' && (() => {
+            const lensHalfW = Math.max(7.2, eyeRx + 1.3);
+            const lensHalfH = Math.max(4.6, eyeRy + 1.3);
+            const bridgeL = leftEyeX + lensHalfW - 0.8;
+            const bridgeR = rightEyeX - lensHalfW + 0.8;
+            return (
             <g id="eyewear">
               {ew.includes('Johnny') || ew.includes('Sunglasses') || ew.includes('Matrix') ? (
                 <>
-                  <polygon points="91,40 108,40 106,49 93,49" fill={eyewearHex} stroke="#0D0D12" strokeWidth="2.2" strokeLinejoin="round" />
-                  <polygon points="112,40 129,40 127,49 114,49" fill={eyewearHex} stroke="#0D0D12" strokeWidth="2.2" strokeLinejoin="round" />
-                  <line x1="107.5" y1="42" x2="112.5" y2="42" stroke="#0D0D12" strokeWidth="2.5" />
-                  <line x1="95" y1="47" x2="100" y2="41.5" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
-                  <line x1="116" y1="47" x2="121" y2="41.5" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
+                  <polygon points={`${leftEyeX - lensHalfW - 0.6},${44 - lensHalfH} ${leftEyeX + lensHalfW - 0.4},${44 - lensHalfH} ${leftEyeX + lensHalfW - 1.6},${44 + lensHalfH} ${leftEyeX - lensHalfW + 0.8},${44 + lensHalfH}`} fill={eyewearHex} stroke={inkCol} strokeWidth="1.2" strokeLinejoin="round" />
+                  <polygon points={`${rightEyeX - lensHalfW + 0.4},${44 - lensHalfH} ${rightEyeX + lensHalfW + 0.6},${44 - lensHalfH} ${rightEyeX + lensHalfW - 0.8},${44 + lensHalfH} ${rightEyeX - lensHalfW + 1.6},${44 + lensHalfH}`} fill={eyewearHex} stroke={inkCol} strokeWidth="1.2" strokeLinejoin="round" />
+                  <line x1={bridgeL} y1={44 - lensHalfH * 0.45} x2={bridgeR} y2={44 - lensHalfH * 0.45} stroke={inkCol} strokeWidth="1.4" />
+                  <line x1={leftEyeX - lensHalfW * 0.58} y1={44 + lensHalfH * 0.55} x2={leftEyeX + lensHalfW * 0.12} y2={44 - lensHalfH * 0.55} stroke="#FFFFFF" strokeWidth="1.35" strokeLinecap="round" opacity="0.85" />
+                  <line x1={rightEyeX - lensHalfW * 0.12} y1={44 + lensHalfH * 0.55} x2={rightEyeX + lensHalfW * 0.58} y2={44 - lensHalfH * 0.55} stroke="#FFFFFF" strokeWidth="1.35" strokeLinecap="round" opacity="0.85" />
                 </>
               ) : ew.includes('Dexter') || ew.includes('Glasses') ? (
                 <>
-                  <rect x="93" y="38" width="15" height="14" rx="3" fill="#FFFFFF" fillOpacity="0.24" stroke={eyewearHex === '#111111' ? '#0D0D12' : eyewearHex} strokeWidth="2.4" />
-                  <rect x="112" y="38" width="15" height="14" rx="3" fill="#FFFFFF" fillOpacity="0.24" stroke={eyewearHex === '#111111' ? '#0D0D12' : eyewearHex} strokeWidth="2.4" />
-                  <line x1="108" y1="44" x2="112" y2="44" stroke="#0D0D12" strokeWidth="2.4" />
+                  <rect x={leftEyeX - lensHalfW} y={44 - lensHalfH - 0.8} width={lensHalfW * 2 - 0.4} height={lensHalfH * 2 + 1.2} rx="3.8" fill="#FFFFFF" fillOpacity="0.22" stroke={eyewearHex === '#111111' ? inkCol : eyewearHex} strokeWidth="1.5" />
+                  <rect x={rightEyeX - lensHalfW + 0.4} y={44 - lensHalfH - 0.8} width={lensHalfW * 2 - 0.4} height={lensHalfH * 2 + 1.2} rx="3.8" fill="#FFFFFF" fillOpacity="0.22" stroke={eyewearHex === '#111111' ? inkCol : eyewearHex} strokeWidth="1.5" />
+                  <line x1={bridgeL + 0.4} y1="43.2" x2={bridgeR - 0.4} y2="43.2" stroke={inkCol} strokeWidth="1.4" />
+                  <line x1={leftEyeX - lensHalfW * 0.62} y1={44 - lensHalfH * 0.6} x2={leftEyeX - lensHalfW * 0.2} y2={44 - lensHalfH * 0.6} stroke="#FFFFFF" strokeWidth="1.1" strokeLinecap="round" opacity="0.72" />
+                  <line x1={rightEyeX + lensHalfW * 0.2} y1={44 - lensHalfH * 0.6} x2={rightEyeX + lensHalfW * 0.62} y2={44 - lensHalfH * 0.6} stroke="#FFFFFF" strokeWidth="1.1" strokeLinecap="round" opacity="0.72" />
                 </>
               ) : ew.includes('LED Visor') || ew.includes('Flying Visor') || ew.includes('Goggles') ? (
                 <>
-                  <rect x="91" y="40" width="38" height="10" rx="4" fill={ew.includes('LED') ? eyewearHex : '#00B8FF'} fillOpacity="0.76" stroke="#0D0D12" strokeWidth="2.2" />
-                  <line x1="95" y1="43" x2="125" y2="43" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
+                  <rect x={leftEyeX - lensHalfW - 1.0} y={44 - lensHalfH} width={rightEyeX - leftEyeX + (lensHalfW + 1.0) * 2} height={lensHalfH * 2} rx="4.6" fill={ew.includes('LED') ? eyewearHex : '#00B8FF'} fillOpacity="0.78" stroke={inkCol} strokeWidth="1.2" />
+                  <line x1={leftEyeX - lensHalfW * 0.65} y1={44 - lensHalfH * 0.4} x2={rightEyeX + lensHalfW * 0.65} y2={44 - lensHalfH * 0.4} stroke="#FFFFFF" strokeWidth="1.35" strokeLinecap="round" opacity="0.8" />
                 </>
               ) : ew.includes('Monocle') ? (
                 <>
-                  <circle cx="119" cy="45" r="7" fill="#FFD400" fillOpacity="0.2" stroke="#FFD400" strokeWidth="2" />
-                  <line x1="126" y1="48" x2="127" y2="62" stroke="#FFD400" strokeWidth="1.5" />
+                  <circle cx={rightEyeX} cy="44.2" r={Math.max(6.8, eyeRx + 0.5)} fill="#FFD400" fillOpacity="0.22" stroke="#FFD400" strokeWidth="1.4" />
+                  <line x1={rightEyeX + Math.max(6.8, eyeRx + 0.5)} y1="47.2" x2={rightEyeX + Math.max(7.8, eyeRx + 1.5)} y2="60.5" stroke="#FFD400" strokeWidth="1.15" />
                 </>
               ) : (
                 <>
-                  <path d="M 92,40 Q 100,38.5 108,41 Q 107,49.5 100,49.5 Q 93,49.5 92,40 Z" fill={eyewearHex} fillOpacity="0.82" stroke="#0D0D12" strokeWidth="2" />
-                  <path d="M 128,40 Q 120,38.5 112,41 Q 113,49.5 120,49.5 Q 127,49.5 128,40 Z" fill={eyewearHex} fillOpacity="0.82" stroke="#0D0D12" strokeWidth="2" />
-                  <line x1="107.5" y1="41.5" x2="112.5" y2="41.5" stroke="#0D0D12" strokeWidth="2" />
+                  <path d={`M ${leftEyeX - lensHalfW},${44 - lensHalfH} Q ${leftEyeX},${44 - lensHalfH - 1.4} ${leftEyeX + lensHalfW - 0.6},${44 - lensHalfH + 1.1} Q ${leftEyeX + lensHalfW - 1.2},${44 + lensHalfH} ${leftEyeX},${44 + lensHalfH} Q ${leftEyeX - lensHalfW + 0.8},${44 + lensHalfH} ${leftEyeX - lensHalfW},${44 - lensHalfH} Z`} fill={eyewearHex} fillOpacity="0.82" stroke={inkCol} strokeWidth="1.15" />
+                  <path d={`M ${rightEyeX + lensHalfW},${44 - lensHalfH} Q ${rightEyeX},${44 - lensHalfH - 1.4} ${rightEyeX - lensHalfW + 0.6},${44 - lensHalfH + 1.1} Q ${rightEyeX - lensHalfW + 1.2},${44 + lensHalfH} ${rightEyeX},${44 + lensHalfH} Q ${rightEyeX + lensHalfW - 0.8},${44 + lensHalfH} ${rightEyeX + lensHalfW},${44 - lensHalfH} Z`} fill={eyewearHex} fillOpacity="0.82" stroke={inkCol} strokeWidth="1.15" />
+                  <line x1={bridgeL} y1={44 - lensHalfH * 0.45} x2={bridgeR} y2={44 - lensHalfH * 0.45} stroke={inkCol} strokeWidth="1.3" />
                 </>
               )}
             </g>
-          )}
+            );
+          })()}
 
-          {/* ================= 11. HEADWEAR ================= */}
-          {hw !== 'None' && (
-            <g id="headwear">
+          {/* ================= 11. HEADWEAR (SCALED PROPORTIONALLY TO HEAD WIDTH) ================= */}
+          {hw !== 'None' && (() => {
+            const hatHalfW = headTempleX * 0.56;
+            const bowHalfW = headTempleX * 0.64;
+            return (
+            <g id="headwear" filter={`url(#zepeto-drop-${uid})`}>
               {hw.includes('Bow') ? (
                 <>
                   <path
-                    d="M 110,22 L 95,12 L 99,24 L 95,30 L 110,24 L 125,30 L 121,24 L 125,12 Z"
+                    d={`M 110,${headTopY} L ${110 - bowHalfW},${headTopY - 9} L ${110 - bowHalfW * 0.7},${headTopY + 2} L ${110 - bowHalfW},${headTopY + 8} L 110,${headTopY + 2} L ${110 + bowHalfW},${headTopY + 8} L ${110 + bowHalfW * 0.7},${headTopY + 2} L ${110 + bowHalfW},${headTopY - 9} Z`}
                     fill={headwearHex}
-                    stroke="#0D0D12"
-                    strokeWidth="2.6"
+                    stroke={adjustHex(headwearHex, -32)}
+                    strokeWidth="1.15"
                     strokeLinejoin="round"
                   />
-                  <circle cx="110" cy="23" r="3" fill={adjustHex(headwearHex, -25)} stroke="#0D0D12" strokeWidth="2" />
+                  <circle cx="110" cy={headTopY + 1} r="2.8" fill={adjustHex(headwearHex, -22)} stroke={adjustHex(headwearHex, -35)} strokeWidth="1.0" />
                 </>
               ) : hw.includes('Helmet') ? (
-                <path
-                  d="M 88,36 Q 88,16 110,16 Q 132,16 132,36 L 135,38 L 85,38 Z"
-                  fill={headwearHex === '#FF1E8A' ? '#2E7D32' : headwearHex}
-                  stroke="#0D0D12"
-                  strokeWidth="2.8"
-                  strokeLinejoin="round"
-                />
+                <>
+                  <path
+                    d={`M ${fL - 1.5},35 Q ${fL - 1.5},${fTop - 4} 110,${fTop - 4} Q ${fR + 1.5},${fTop - 4} ${fR + 1.5},35 L ${fR + 4},37 L ${fL - 4},37 Z`}
+                    fill={headwearHex === '#FF1E8A' ? '#2E7D32' : headwearHex}
+                    stroke={inkCol}
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
+                  />
+                  <path d={`M ${110 - hatHalfW},${fTop + 1} Q 110,${fTop - 2} ${110 + hatHalfW},${fTop + 2}`} fill="none" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.52" />
+                </>
               ) : hw.includes('Crown') || hw.includes('Tiara') ? (
                 <polygon
-                  points="97,27 95,16 103,22 110,13 117,22 125,16 123,27"
+                  points={`${110 - hatHalfW},${headTopY + 4.5} ${110 - hatHalfW - 2},${headTopY - 5.5} ${110 - hatHalfW * 0.52},${headTopY} 110,${headTopY - 8.5} ${110 + hatHalfW * 0.52},${headTopY} ${110 + hatHalfW + 2},${headTopY - 5.5} ${110 + hatHalfW},${headTopY + 4.5}`}
                   fill={headwearHex === '#FF1E8A' ? '#FFD400' : headwearHex}
-                  stroke="#0D0D12"
-                  strokeWidth="2.4"
+                  stroke={inkCol}
+                  strokeWidth="1.1"
                   strokeLinejoin="round"
                 />
               ) : hw.includes('Straw Hat') ? (
                 <>
-                  <ellipse cx="110" cy="27" rx="28" ry="5.5" fill="#F4D03F" stroke="#0D0D12" strokeWidth="2.5" />
-                  <path d="M 94,26 L 100,15 L 120,15 L 126,26 Z" fill="#F4D03F" stroke="#0D0D12" strokeWidth="2.5" />
+                  <ellipse cx="110" cy={headTopY + 5} rx={headTempleX + 9} ry="5.0" fill="#F4D03F" stroke="#9A7D0A" strokeWidth="1.1" />
+                  <path d={`M ${110 - hatHalfW - 2.5},${headTopY + 4} L ${110 - hatHalfW + 2.2},${headTopY - 6.5} L ${110 + hatHalfW - 2.2},${headTopY - 6.5} L ${110 + hatHalfW + 2.5},${headTopY + 4} Z`} fill="#F4D03F" stroke="#9A7D0A" strokeWidth="1.1" />
                 </>
               ) : hw.includes('Headset') ? (
                 <>
-                  <path d="M 89,44 C 89,20 131,20 131,44" fill="none" stroke="#222222" strokeWidth="3.2" />
-                  <rect x="86" y="39" width="6" height="12" rx="2" fill={headwearHex} stroke="#0D0D12" strokeWidth="2" />
-                  <path d="M 89,50 Q 96,57 104,56" fill="none" stroke="#111111" strokeWidth="2" strokeLinecap="round" />
+                  <path d={`M ${fL},43 C ${fL},${fTop - 1} ${fR},${fTop - 1} ${fR},43`} fill="none" stroke="#2D2640" strokeWidth="2.4" />
+                  <rect x={fL - 2.8} y="38.5" width="5.2" height="11" rx="2.4" fill={headwearHex} stroke={inkCol} strokeWidth="1.05" />
+                  <rect x={fR - 2.4} y="38.5" width="5.2" height="11" rx="2.4" fill={headwearHex} stroke={inkCol} strokeWidth="1.05" />
+                  <path d={`M ${fL},49 Q 98,55.5 105,54.8`} fill="none" stroke={inkCol} strokeWidth="1.4" strokeLinecap="round" />
                 </>
               ) : hw.includes('Apprentice') ? (
                 <path
-                  d="M 91,29 Q 91,14 110,14 Q 129,14 129,29 L 132,32 L 88,32 Z"
+                  d={`M ${fL + 1},${headTopY + 6.5} Q ${fL + 1},${fTop - 6} 110,${fTop - 6} Q ${fR - 1},${fTop - 6} ${fR - 1},${headTopY + 6.5} L ${fR + 1.5},${headTopY + 9.5} L ${fL - 1.5},${headTopY + 9.5} Z`}
                   fill={headwearHex === '#FF1E8A' ? '#7B1FA2' : headwearHex}
-                  stroke="#0D0D12"
-                  strokeWidth="2.6"
+                  stroke={inkCol}
+                  strokeWidth="1.15"
                 />
               ) : (
                 <>
-                  <ellipse cx="110" cy="28" rx="25" ry="5" fill={headwearHex === '#FF1E8A' ? '#5D4037' : headwearHex} stroke="#0D0D12" strokeWidth="2.4" />
-                  <path d="M 96,28 L 100,16 L 120,16 L 124,28 Z" fill={headwearHex === '#FF1E8A' ? '#5D4037' : headwearHex} stroke="#0D0D12" strokeWidth="2.4" />
-                  <rect x="98" y="24" width="24" height="3.5" fill="#0D0D12" />
+                  <ellipse cx="110" cy={headTopY + 6} rx={headTempleX + 6} ry="4.5" fill={headwearHex === '#FF1E8A' ? '#5D4037' : headwearHex} stroke={inkCol} strokeWidth="1.1" />
+                  <path d={`M ${110 - hatHalfW - 0.5},${headTopY + 6} L ${110 - hatHalfW + 3.0},${headTopY - 5.5} L ${110 + hatHalfW - 3.0},${headTopY - 5.5} L ${110 + hatHalfW + 0.5},${headTopY + 6} Z`} fill={headwearHex === '#FF1E8A' ? '#5D4037' : headwearHex} stroke={inkCol} strokeWidth="1.1" />
+                  <rect x={110 - hatHalfW + 1.0} y={headTopY + 2} width={(hatHalfW - 1.0) * 2} height="3.2" rx="1" fill={inkCol} />
                 </>
               )}
             </g>
-          )}
+            );
+          })()}
 
-          {/* ================= 12. SIGNATURE PROPS IN HAND ================= */}
+          </g>
+
+          {/* ================= 12. SIGNATURE PROPS IN HAND (ANCHORED AT EXACT RIGHT HAND GRIP) ================= */}
           {activeFraming === 'full' && pr !== 'None' && (
-            <g id="signature-prop" transform={`translate(${Math.min(182, shR - 4)}, 152)`}>
+            <g transform={partyBodyTransform}>
+            <g
+              id="signature-prop"
+              transform={`translate(${clamp(rGripX - 14, 130, 188).toFixed(1)}, ${(rGripY - 22).toFixed(1)})`}
+            >
               {pr.includes('Chemical X') || pr.includes('Beaker') ? (
                 <>
-                  <path d="M 10,2 L 18,2 L 18,12 L 26,28 Q 27,32 22,32 L 6,32 Q 1,32 2,28 L 10,12 Z" fill="#E0F7FA" stroke="#0D0D12" strokeWidth="2.8" strokeLinejoin="round" />
-                  <path d="M 4,23 L 24,23 L 26,29 L 2,29 Z" fill={pr.includes('Chemical') ? '#2EE652' : '#FFD400'} />
-                  <circle cx="13" cy="18" r="2.2" fill={pr.includes('Chemical') ? '#FF1E8A' : '#FFFFFF'} stroke="#0D0D12" strokeWidth="1.2" />
+                  <path d="M 10,2 L 18,2 L 18,12 L 26,28 Q 27,32 22,32 L 6,32 Q 1,32 2,28 L 10,12 Z" fill="#E0F7FA" stroke={inkCol} strokeWidth="1.35" strokeLinejoin="round" />
+                  <path d="M 4,23 L 24,23 L 26,29 L 2,29 Z" fill={hasCustomPropColor ? propHex : pr.includes('Chemical') ? '#2EE652' : '#FFD400'} />
+                  <circle cx="13" cy="18" r="2.2" fill={pr.includes('Chemical') ? '#FF1E8A' : '#FFFFFF'} stroke={inkCol} strokeWidth="0.9" />
+                  <line x1="12" y1="5" x2="8" y2="20" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
                 </>
               ) : pr.includes('Microphone') ? (
                 <>
-                  <rect x="11" y="14" width="6" height="22" rx="2" fill="#222222" stroke="#0D0D12" strokeWidth="2.5" />
-                  <circle cx="14" cy="10" r="8" fill="#FFD400" stroke="#0D0D12" strokeWidth="2.5" />
-                  <line x1="8" y1="10" x2="20" y2="10" stroke="#0D0D12" strokeWidth="2" />
+                  <rect x="11" y="14" width="6" height="22" rx="2.5" fill="#272235" stroke={inkCol} strokeWidth="1.2" />
+                  <circle cx="14" cy="10" r="8" fill={hasCustomPropColor ? propHex : '#FFD400'} stroke={inkCol} strokeWidth="1.25" />
+                  <line x1="8" y1="10" x2="20" y2="10" stroke={inkCol} strokeWidth="1.1" />
                 </>
               ) : pr.includes('Katana') || pr.includes('Scythe') ? (
                 <>
-                  <line x1="6" y1="36" x2="28" y2="-10" stroke="#CBD5E1" strokeWidth="4.5" strokeLinecap="round" />
-                  <line x1="6" y1="36" x2="28" y2="-10" stroke="#0D0D12" strokeWidth="1.5" strokeLinecap="round" />
-                  <rect x="7" y="24" width="11" height="4" transform="rotate(-64 12 26)" fill="#FFD400" stroke="#0D0D12" strokeWidth="1.8" />
+                  <line x1="6" y1="36" x2="28" y2="-10" stroke="#CBD5E1" strokeWidth="4.2" strokeLinecap="round" />
+                  <line x1="6" y1="36" x2="28" y2="-10" stroke={inkCol} strokeWidth="1.0" strokeLinecap="round" />
+                  <rect x="7" y="24" width="11" height="4" rx="1" transform="rotate(-64 12 26)" fill={hasCustomPropColor ? propHex : '#FFD400'} stroke={inkCol} strokeWidth="1.1" />
                 </>
               ) : pr.includes('Jawbreaker') ? (
                 <>
-                  <circle cx="15" cy="20" r="12" fill="#FFF8E1" stroke="#0D0D12" strokeWidth="2.8" />
+                  <circle cx="15" cy="20" r="12" fill={hasCustomPropColor ? propHex : '#FFF8E1'} stroke={inkCol} strokeWidth="1.35" />
                   <circle cx="11" cy="16" r="2.2" fill="#FF1E8A" />
                   <circle cx="19" cy="19" r="2" fill="#00B8FF" />
                   <circle cx="14" cy="25" r="2.2" fill="#2EE652" />
+                  <ellipse cx="11" cy="13" rx="3" ry="1.4" transform="rotate(-30 11 13)" fill="#FFFFFF" opacity="0.75" />
                 </>
               ) : pr.includes('Clapperboard') ? (
                 <>
-                  <rect x="2" y="10" width="26" height="20" fill="#111111" stroke="#0D0D12" strokeWidth="2.5" />
-                  <polygon points="2,10 28,10 28,4 2,4" fill="#FFFFFF" stroke="#0D0D12" strokeWidth="2.5" />
-                  <line x1="9" y1="4" x2="13" y2="10" stroke="#0D0D12" strokeWidth="2" />
-                  <line x1="18" y1="4" x2="22" y2="10" stroke="#0D0D12" strokeWidth="2" />
+                  <rect x="2" y="10" width="26" height="20" rx="2" fill={hasCustomPropColor ? propHex : '#1F1A2E'} stroke={inkCol} strokeWidth="1.25" />
+                  <polygon points="2,10 28,10 28,4 2,4" fill="#FFFFFF" stroke={inkCol} strokeWidth="1.25" />
+                  <line x1="9" y1="4" x2="13" y2="10" stroke={inkCol} strokeWidth="1.3" />
+                  <line x1="18" y1="4" x2="22" y2="10" stroke={inkCol} strokeWidth="1.3" />
                 </>
               ) : pr.includes('Trophy') ? (
                 <>
-                  <path d="M 6,6 L 24,6 L 21,20 L 9,20 Z" fill="#00B8FF" stroke="#0D0D12" strokeWidth="2.5" />
-                  <rect x="12" y="20" width="6" height="8" fill="#FFD400" stroke="#0D0D12" strokeWidth="2.2" />
-                  <rect x="7" y="28" width="16" height="5" fill="#111111" stroke="#0D0D12" strokeWidth="2.2" />
+                  <path d="M 6,6 L 24,6 L 21,20 L 9,20 Z" fill={hasCustomPropColor ? propHex : '#00B8FF'} stroke={inkCol} strokeWidth="1.25" />
+                  <rect x="12" y="20" width="6" height="8" fill="#FFD400" stroke={inkCol} strokeWidth="1.15" />
+                  <rect x="7" y="28" width="16" height="5" rx="1.5" fill="#1F1A2E" stroke={inkCol} strokeWidth="1.15" />
                 </>
               ) : pr.includes('Spatula') ? (
                 <>
-                  <rect x="13" y="16" width="4" height="18" rx="1.5" fill="#18181B" stroke="#0D0D12" strokeWidth="2" />
-                  <rect x="6" y="2" width="18" height="14" rx="2" fill="#CBD5E1" stroke="#0D0D12" strokeWidth="2.4" />
-                  <line x1="11" y1="5" x2="11" y2="13" stroke="#0D0D12" strokeWidth="1.8" />
-                  <line x1="15" y1="5" x2="15" y2="13" stroke="#0D0D12" strokeWidth="1.8" />
-                  <line x1="19" y1="5" x2="19" y2="13" stroke="#0D0D12" strokeWidth="1.8" />
+                  <rect x="13" y="16" width="4" height="18" rx="1.5" fill={hasCustomPropColor ? propHex : '#272235'} stroke={inkCol} strokeWidth="1.1" />
+                  <rect x="6" y="2" width="18" height="14" rx="2.5" fill="#CBD5E1" stroke={inkCol} strokeWidth="1.25" />
+                  <line x1="11" y1="5" x2="11" y2="13" stroke={inkCol} strokeWidth="1.1" />
+                  <line x1="15" y1="5" x2="15" y2="13" stroke={inkCol} strokeWidth="1.1" />
+                  <line x1="19" y1="5" x2="19" y2="13" stroke={inkCol} strokeWidth="1.1" />
                 </>
               ) : pr.includes('Omnitrix') ? (
                 <>
-                  <rect x="9" y="4" width="12" height="28" rx="4" fill="#18181B" stroke="#0D0D12" strokeWidth="2.5" />
-                  <circle cx="15" cy="18" r="7" fill="#2EE652" stroke="#0D0D12" strokeWidth="2.4" />
-                  <polygon points="10,13 20,13 15,18 20,23 10,23 15,18" fill="#0D0D12" />
+                  <rect x="9" y="4" width="12" height="28" rx="4" fill="#272235" stroke={inkCol} strokeWidth="1.25" />
+                  <circle cx="15" cy="18" r="7" fill={hasCustomPropColor ? propHex : '#2EE652'} stroke={inkCol} strokeWidth="1.25" />
+                  <polygon points="10,13 20,13 15,18 20,23 10,23 15,18" fill={inkCol} />
                 </>
               ) : pr.includes('Blaster') ? (
                 <>
-                  <rect x="4" y="10" width="22" height="10" rx="3" fill="#00B8FF" stroke="#0D0D12" strokeWidth="2.5" />
-                  <rect x="6" y="20" width="6" height="10" rx="2" fill="#FFD400" stroke="#0D0D12" strokeWidth="2.2" />
-                  <circle cx="26" cy="15" r="4" fill="#FF1E8A" stroke="#0D0D12" strokeWidth="2" />
+                  <rect x="4" y="10" width="22" height="10" rx="3.5" fill={hasCustomPropColor ? propHex : '#00B8FF'} stroke={inkCol} strokeWidth="1.25" />
+                  <rect x="6" y="20" width="6" height="10" rx="2" fill="#FFD400" stroke={inkCol} strokeWidth="1.15" />
+                  <circle cx="26" cy="15" r="4" fill="#FF1E8A" stroke={inkCol} strokeWidth="1.15" />
                 </>
               ) : (
                 <>
-                  <rect x="2" y="6" width="26" height="26" rx="6" fill="#FFD400" stroke="#0D0D12" strokeWidth="2.8" />
-                  <polygon points="15,10 17,16 23,16 18,20 20,26 15,22 10,26 12,20 7,16 13,16" fill="#FF1E8A" stroke="#0D0D12" strokeWidth="1.6" />
+                  <rect x="2" y="6" width="26" height="26" rx="6" fill={hasCustomPropColor ? propHex : '#FFD400'} stroke={inkCol} strokeWidth="1.3" />
+                  <polygon points="15,10 17,16 23,16 18,20 20,26 15,22 10,26 12,20 7,16 13,16" fill="#FF1E8A" stroke={inkCol} strokeWidth="1.0" />
                 </>
               )}
             </g>
+            </g>
           )}
+              </>
+            );
+          })()}
         </g>
       </svg>
 
       {activeFraming === 'full' && size !== 'xs' && size !== 'sm' && (
         <div
-          className="absolute bottom-2 right-2 border-2 border-[#0D0D12] px-2 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider z-20"
+          className="absolute bottom-2.5 right-2.5 rounded-md border border-[#0D0D12]/25 px-2 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider z-20 shadow-xs"
           style={{
-            backgroundColor: '#99FF00',
-            color: getContrastInk('#99FF00'),
+            backgroundColor: '#00E038',
+            color: getContrastInk('#00E038'),
           }}
         >
           {outfit.badge || 'HYBRID STAR'}

@@ -269,10 +269,10 @@ export const MetricSizingControl: React.FC<MetricSizingControlProps> = ({
   ];
 
   return (
-    <div className="md:col-span-2 p-4 sm:p-5 rounded-2xl border-2 border-[#0D0D12]/25 dark:border-white/25 bg-zinc-50 dark:bg-[#0C0A12]/80 space-y-4">
+    <div className="md:col-span-2 p-4 sm:p-5 rounded-2xl border border-[#0D0D12]/12 dark:border-white/15 bg-zinc-50/80 dark:bg-[#0B0912]/70 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#99FF00] text-[#0D0D12] border-2 border-[#0D0D12] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#FF8000] text-[#0D0D12] border border-[#0D0D12]/20 flex items-center justify-center shrink-0">
             <Ruler className="w-4 h-4" />
           </div>
           <div>
@@ -288,7 +288,7 @@ export const MetricSizingControl: React.FC<MetricSizingControlProps> = ({
         <button
           type="button"
           onClick={handleResetToPreset}
-          className="px-3 py-1.5 rounded-lg border-2 border-[#0D0D12] bg-white dark:bg-[#161220] hover:bg-[#2652FF] hover:text-white transition-colors font-bebas text-lg flex items-center gap-1.5 whitespace-nowrap self-start sm:self-center"
+          className="px-3 py-1.5 rounded-xl border border-[#0D0D12]/20 dark:border-white/20 bg-white dark:bg-[#14101E] hover:bg-[#0068D6] hover:text-white hover:border-[#0068D6] transition-colors font-bebas text-lg flex items-center gap-1.5 whitespace-nowrap self-start sm:self-center"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset / Sync Preset</span>
@@ -296,7 +296,7 @@ export const MetricSizingControl: React.FC<MetricSizingControlProps> = ({
       </div>
 
       {/* Height 120 - 200 cm Slider + Stepper + Number Input + Quick Cm Buttons */}
-      <div className="p-3.5 rounded-xl border-2 border-[#0D0D12]/20 dark:border-white/20 bg-white dark:bg-[#161220] space-y-3">
+      <div className="p-3.5 rounded-2xl border border-[#0D0D12]/12 dark:border-white/15 bg-white dark:bg-[#14101E] space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-bold uppercase tracking-wider">
             Height ({MIN_HEIGHT_CM}–{MAX_HEIGHT_CM} cm · Metric)
@@ -306,7 +306,7 @@ export const MetricSizingControl: React.FC<MetricSizingControlProps> = ({
               type="button"
               onClick={() => updateBodyField('heightCm', currentHeightCm - 1)}
               aria-label="Decrease height by 1 cm"
-              className="w-7 h-7 rounded-lg border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-100 dark:bg-[#0C0A12] hover:bg-[#99FF00] hover:text-[#0D0D12] font-mono font-bold text-sm flex items-center justify-center"
+              className="w-7 h-7 rounded-lg border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-100 dark:bg-[#0B0912] hover:bg-[#FF8000] hover:text-[#0D0D12] font-mono font-bold text-sm flex items-center justify-center transition-colors"
             >
               -
             </button>
@@ -322,13 +322,13 @@ export const MetricSizingControl: React.FC<MetricSizingControlProps> = ({
                   onChangeMetric(formatHeightCmLabel(next.heightCm), next.heightCm, next);
                 }
               }}
-              className="w-18 px-2 py-1 rounded-lg border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-[#0C0A12] font-mono text-sm font-bold text-right tabular-nums outline-none focus:border-[#FF00FF]"
+              className="w-18 px-2 py-1 rounded-lg border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] font-mono text-sm font-bold text-right tabular-nums outline-none focus:border-[#FF00FF]"
             />
             <button
               type="button"
               onClick={() => updateBodyField('heightCm', currentHeightCm + 1)}
               aria-label="Increase height by 1 cm"
-              className="w-7 h-7 rounded-lg border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-100 dark:bg-[#0C0A12] hover:bg-[#99FF00] hover:text-[#0D0D12] font-mono font-bold text-sm flex items-center justify-center"
+              className="w-7 h-7 rounded-lg border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-100 dark:bg-[#0B0912] hover:bg-[#FF8000] hover:text-[#0D0D12] font-mono font-bold text-sm flex items-center justify-center transition-colors"
             >
               +
             </button>
@@ -356,8 +356,8 @@ export const MetricSizingControl: React.FC<MetricSizingControlProps> = ({
               onClick={() => updateBodyField('heightCm', cm)}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border transition-colors tabular-nums ${
                 currentHeightCm === cm
-                  ? 'bg-[#FF00FF] text-[#0D0D12] border-[#0D0D12]'
-                  : 'bg-zinc-100 dark:bg-[#0C0A12] border-[#0D0D12]/20 dark:border-white/20 hover:border-[#2652FF]'
+                  ? 'bg-[#FF00FF] text-[#0D0D12] border-[#0D0D12]/25'
+                  : 'bg-zinc-50 dark:bg-[#0B0912] border-[#0D0D12]/15 dark:border-white/15 hover:border-[#0080FF]'
               }`}
             >
               {cm} cm
@@ -367,30 +367,32 @@ export const MetricSizingControl: React.FC<MetricSizingControlProps> = ({
       </div>
 
       {/* Sub-Tabs: Body Sizing vs Facial Fine-Tuning */}
-      <div className="flex items-center gap-2 p-1 rounded-xl bg-zinc-200/70 dark:bg-[#161220] border border-[#0D0D12]/15 dark:border-white/15">
+      <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-zinc-200/70 dark:bg-[#14101E] border border-[#0D0D12]/12 dark:border-white/15">
         <button
           type="button"
           onClick={() => setSubTab('body')}
-          className={`flex-1 py-2 px-3 rounded-lg font-bebas text-lg flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+          className={`min-h-[42px] py-2 px-2.5 sm:px-3 rounded-xl font-bebas text-base sm:text-lg flex items-center justify-center gap-1.5 transition-colors text-center leading-tight ${
             subTab === 'body'
-              ? 'bg-[#99FF00] text-[#0D0D12]'
+              ? 'bg-[#00E038] text-[#0D0D12]'
               : 'opacity-75 hover:opacity-100'
           }`}
         >
-          <Ruler className="w-4 h-4" />
-          <span>Body: Bust, Waist, Hip, Shoulders &amp; Limbs</span>
+          <Ruler className="w-4 h-4 shrink-0" />
+          <span className="sm:hidden">Body Sizing</span>
+          <span className="hidden sm:inline">Body: Bust, Waist, Hip &amp; Limbs</span>
         </button>
         <button
           type="button"
           onClick={() => setSubTab('face')}
-          className={`flex-1 py-2 px-3 rounded-lg font-bebas text-lg flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+          className={`min-h-[42px] py-2 px-2.5 sm:px-3 rounded-xl font-bebas text-base sm:text-lg flex items-center justify-center gap-1.5 transition-colors text-center leading-tight ${
             subTab === 'face'
               ? 'bg-[#FF00FF] text-[#0D0D12]'
               : 'opacity-75 hover:opacity-100'
           }`}
         >
-          <Sliders className="w-4 h-4" />
-          <span>Face: Eyes, Nose, Lips, Ears, Jaw &amp; Head</span>
+          <Sliders className="w-4 h-4 shrink-0" />
+          <span className="sm:hidden">Face Tuning</span>
+          <span className="hidden sm:inline">Face: Eyes, Nose, Lips, Ears &amp; Jaw</span>
         </button>
       </div>
 
@@ -402,11 +404,11 @@ export const MetricSizingControl: React.FC<MetricSizingControlProps> = ({
             return (
               <div
                 key={item.key}
-                className="p-3 rounded-xl border border-[#0D0D12]/20 dark:border-white/20 bg-white dark:bg-[#161220] space-y-2"
+                className="p-3 rounded-xl border border-[#0D0D12]/12 dark:border-white/15 bg-white dark:bg-[#14101E] space-y-2"
               >
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="uppercase tracking-wider">{item.label}</span>
-                  <span className="font-mono tabular-nums text-[#2652FF] dark:text-[#5278FF]">{display}</span>
+                  <span className="font-mono tabular-nums text-[#005CC4] dark:text-[#4DA6FF]">{display}</span>
                 </div>
                 <input
                   type="range"
@@ -415,7 +417,7 @@ export const MetricSizingControl: React.FC<MetricSizingControlProps> = ({
                   step={item.step}
                   value={val}
                   onChange={(e) => updateBodyField(item.key, parseFloat(e.target.value))}
-                  className="w-full h-2.5 bg-zinc-200 dark:bg-zinc-700 rounded-full appearance-none cursor-pointer accent-[#2652FF]"
+                  className="w-full h-2.5 bg-zinc-200 dark:bg-zinc-700 rounded-full appearance-none cursor-pointer accent-[#0080FF]"
                 />
               </div>
             );
@@ -428,11 +430,11 @@ export const MetricSizingControl: React.FC<MetricSizingControlProps> = ({
             return (
               <div
                 key={item.key}
-                className="p-3 rounded-xl border border-[#0D0D12]/20 dark:border-white/20 bg-white dark:bg-[#161220] space-y-2"
+                className="p-3 rounded-xl border border-[#0D0D12]/12 dark:border-white/15 bg-white dark:bg-[#14101E] space-y-2"
               >
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="uppercase tracking-wider">{item.label}</span>
-                  <span className="font-mono tabular-nums text-[#C800C8] dark:text-[#FF4DFF]">
+                  <span className="font-mono tabular-nums text-[#B800B8] dark:text-[#FF5CFF]">
                     {item.format(val)}
                   </span>
                 </div>

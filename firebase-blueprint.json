@@ -186,6 +186,56 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "SharedPlace": {
+      "title": "SharedPlace",
+      "description": "A customizable isometric place or broadcast world created by a player with custom terrain, colors, lighting, weather, and props.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "creatorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "creatorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "visitCount": {
+          "type": "integer"
+        },
+        "data": {
+          "type": "object",
+          "description": "Place layout, colors, lighting, weather, tile pattern, tags, and placed isometric items."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "creatorUid",
+        "creatorName",
+        "isPublic",
+        "visitCount",
+        "data",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -196,6 +246,10 @@
     "/sharedStars/{starId}": {
       "schema": { "$ref": "#/entities/SharedStar" },
       "description": "Unlimited community and player-created characters playable by any player."
+    },
+    "/sharedPlaces/{placeId}": {
+      "schema": { "$ref": "#/entities/SharedPlace" },
+      "description": "Unlimited community and player-created isometric places playable live in the studio."
     },
     "/broadcastPosts/{postId}": {
       "schema": { "$ref": "#/entities/BroadcastPost" },

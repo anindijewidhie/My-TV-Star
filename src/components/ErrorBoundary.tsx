@@ -1,5 +1,6 @@
 import React, { ErrorInfo, ReactNode } from 'react';
 import { RefreshCw, AlertTriangle } from 'lucide-react';
+import { FourColorBar } from './FourColorBar';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -52,14 +53,11 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#FAF8FA] text-[#0D0D12] flex items-center justify-center p-6 font-sans">
-          <div className="max-w-lg w-full bg-white rounded-2xl border-4 border-[#0D0D12] overflow-hidden cn-shadow">
-            <div className="h-3 w-full flex border-b-2 border-[#0D0D12]">
-              <div className="w-24 h-full cn-checker-sm border-r-2 border-[#0D0D12]" />
-              <div className="flex-1 h-full townsville-stripe" />
-            </div>
+        <div className="min-h-screen bg-[#F8F7FA] text-[#0D0D12] flex items-center justify-center p-6 font-sans">
+          <div className="max-w-lg w-full bg-white rounded-3xl border border-[#0D0D12]/15 overflow-hidden zepeto-card">
+            <FourColorBar heightClass="h-2" />
             <div className="p-8 space-y-5">
-              <div className="flex items-center gap-3 text-[#FF3300]">
+              <div className="flex items-center gap-3 text-[#C25600]">
                 <AlertTriangle className="w-8 h-8 shrink-0" />
                 <h1 className="font-bebas text-4xl leading-none uppercase">
                   Broadcast Interrupted
@@ -71,7 +69,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               <button
                 type="button"
                 onClick={this.handleReset}
-                className="w-full py-3.5 px-6 rounded-xl font-bebas text-2xl border-[3px] border-[#0D0D12] bg-[#FF00FF] text-[#0D0D12] hover:bg-[#99FF00] transition-colors flex items-center justify-center gap-2 cn-shadow-sm cn-press"
+                className="w-full py-3.5 px-6 rounded-2xl font-bebas text-2xl border border-[#0D0D12]/20 bg-[#FF00FF] text-[#0D0D12] hover:bg-[#00E038] transition-colors flex items-center justify-center gap-2 cn-press"
               >
                 <RefreshCw className="w-5 h-5" />
                 <span>Reload Studio</span>

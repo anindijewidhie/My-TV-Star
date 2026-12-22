@@ -1,11 +1,54 @@
-/* Global Styles for My TV Star (mytvstar.id) — Fuchsia Pentadic Color System */
+/* Global Styles for My TV Star (mytvstar.id) — Sister Game of My Party World */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
 
 .cn-surface-light {
-  background-color: #FAF8FA;
+  background-color: #F8F7FA;
   color: #0D0D12;
 }
 
 .cn-surface-dark {
-  background-color: #0C0A12;
+  background-color: #0B0912;
   color: #F6F2F8;
+}
+
+/* Smooth compositor-only page replacement transition */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition {
+  animation: pageFadeIn 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Shared glossy sister-game logo wordmark shadow */
+.sister-wordmark-shadow {
+  text-shadow: 0 2px 0 rgba(13, 13, 18, 0.16);
+}
+.dark .sister-wordmark-shadow {
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    animation: none !important;
+  }
+  .mmorpg-btn {
+    transition: none !important;
+  }
 }

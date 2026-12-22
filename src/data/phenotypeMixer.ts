@@ -1,4 +1,5 @@
 import { RaceMixEntry } from '../types';
+import { lookupPhenotype519 } from './phenotypes519';
 
 export interface PhenotypeBaseline {
   skinHex: string;
@@ -84,6 +85,17 @@ function rgbToHex(r: number, g: number, b: number): string {
 }
 
 export function getPhenotypeBaseline(phenotype: string): PhenotypeBaseline {
+  const exact519 = lookupPhenotype519(phenotype);
+  if (exact519) {
+    return {
+      skinHex: exact519.skinHex,
+      hairHex: exact519.hairHex,
+      eyeHex: exact519.eyeHex,
+      almondWeight: exact519.almondWeight,
+      lipWeight: exact519.lipWeight,
+      broadFaceWeight: exact519.broadFaceWeight,
+    };
+  }
   if (PHENOTYPE_BASELINES[phenotype]) return PHENOTYPE_BASELINES[phenotype];
   const matchedKey = Object.keys(PHENOTYPE_BASELINES).find((k) =>
     phenotype.toLowerCase().includes(k.toLowerCase())

@@ -5,6 +5,8 @@ import { ColorPickerControl } from './ColorPickerControl';
 import { RacialMixerControl } from './RacialMixerControl';
 import { MetricSizingControl } from './MetricSizingControl';
 import { SkintoneChartControl } from './SkintoneChartControl';
+import { TvLogo } from './TvLogo';
+import { FourColorBar } from './FourColorBar';
 import {
   GENDERS,
   BODY_SHAPES,
@@ -48,8 +50,12 @@ import {
   EYE_COLOR_MAP,
   OUTFIT_COLOR_MAP,
   UNIVERSAL_COLOR_SWATCHES,
+  NATURAL_HAIR_SWATCHES,
+  NATURAL_EYE_SWATCHES,
+  LIP_BLUSH_SWATCHES,
   randomVibrantHex,
 } from '../utils/colorUtils';
+import { lookupPhenotype519, TOTAL_HUMAN_PHENOTYPES } from '../data/phenotypes519';
 import {
   MIN_HAIR_LENGTH_CM,
   MAX_HAIR_LENGTH_CM,
@@ -129,6 +135,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
   const [aiError, setAiError] = useState<string | null>(null);
   const [stylistAdvice, setStylistAdvice] = useState<string | null>(null);
   const [isLoadingAdvice, setIsLoadingAdvice] = useState(false);
+  const [customPerkInput, setCustomPerkInput] = useState('');
 
   // Photo upload / clipboard paste / online image URL scanner state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -305,20 +312,31 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
       appearance: {
         ...prev.appearance,
         hairColor: randomVibrantHex(),
+        hairHighlightColor: Math.random() > 0.45 ? randomVibrantHex() : '',
+        eyebrowColor: '',
+        facialHairColor: '',
         eyeColor: randomVibrantHex(),
-        secondaryEyeColor: Math.random() > 0.65 ? randomVibrantHex() : '',
+        secondaryEyeColor: Math.random() > 0.72 ? randomVibrantHex() : '',
+        scleraColor: '',
+        eyelashColor: '',
         skinTone: randSkinHex,
         skinToneCode: randLevel.code,
         skinUndertone: randUndertone,
+        blushColor: randomVibrantHex(),
         makeupColor: randomVibrantHex(),
         makeupSecondaryColor: randomVibrantHex(),
+        nailColor: Math.random() > 0.45 ? randomVibrantHex() : '',
       },
       outfit: {
         ...prev.outfit,
         outfitColor: randomVibrantHex(),
         outfitAccentColor: randomVibrantHex(),
+        bottomsColor: randomVibrantHex(),
+        socksColor: Math.random() > 0.35 ? randomVibrantHex() : '',
+        shoeColor: randomVibrantHex(),
         eyewearColor: randomVibrantHex(),
         headwearColor: randomVibrantHex(),
+        propColor: randomVibrantHex(),
         backdropColor: randomVibrantHex(),
         backdropSecondaryColor: randomVibrantHex(),
       },
@@ -379,22 +397,68 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
 
   return (
     <div className={`min-h-screen ${themeStyle.bg} ${themeStyle.text} font-sans halftone-bg`}>
-      {/* 1990s–2000s Cartoon Network Checkerboard + Broadcast Ribbon */}
-      <div className="h-2.5 w-full flex">
-        <div className="w-28 sm:w-44 h-full cn-checker-sm border-r-2 border-[#0D0D12] shrink-0" />
-        <div className="flex-1 h-full townsville-stripe" />
+      {/* Full-Width 4-Color Square Color Theory Top Bar */}
+      <FourColorBar heightClass="h-2" />
+
+      {/* Compact Sticky Mobile Live Preview Strip (<768px) */}
+      <div className="md:hidden sticky top-0 z-40 zepeto-glass border-b border-[#0D0D12]/12 dark:border-white/15 px-3 py-2 flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-11 h-11 rounded-2xl overflow-hidden shrink-0 border border-[#0D0D12]/15">
+            <AvatarVisual profile={profile} size="xs" framing={previewFraming} />
+          </div>
+          <div className="min-w-0">
+            <div className="font-bebas text-xl leading-none truncate">{profile.name}</div>
+            <div className="text-[10px] font-mono opacity-70 truncate">
+              {parseHeightCm(profile.appearance.height, profile.appearance.heightCm)} cm ·{' '}
+              {resolveEffectiveHairLengthCm(profile.appearance)} cm hair
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() =>
+              setPreviewFraming((prev) => (prev === 'full' ? 'portrait' : 'full'))
+            }
+            className="min-h-[38px] px-2.5 rounded-xl border border-[#0D0D12]/15 dark:border-white/15 bg-white/85 dark:bg-[#14101E] text-[11px] font-bold whitespace-nowrap"
+          >
+            {previewFraming === 'full' ? 'Close-Up' : 'Full'}
+          </button>
+          <button
+            type="button"
+            disabled={isSaving}
+            onClick={() => onSave(profile, { isPublic: sharePublicly })}
+            className="min-h-[38px] px-3 rounded-xl bg-[#00E038] text-[#0D0D12] border border-[#0D0D12]/20 font-bebas text-lg whitespace-nowrap disabled:opacity-60"
+          >
+            {isSaving ? 'Saving...' : 'Save'}
+          </button>
+        </div>
       </div>
 
-      <div className="max-w-7xl mx-auto p-6 lg:p-10">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-10">
         {/* Top Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 border-b-[3px] border-[#0D0D12] dark:border-white/25 pb-6 gap-4">
-          <div>
-            <p className="text-xs font-mono font-bold uppercase tracking-widest text-[#C800C8] dark:text-[#FF4DFF]">
-              mytvstar.id · 90s–00s Cartoon Studio
-              {parentalControlMode ? ' · PG-3+ Safe' : ''}
-              {isRemix && sourceCreatorName ? ` · Remixing ${sourceCreatorName}'s Star` : ''}
-            </p>
-            <h1 className="font-bebas text-5xl md:text-7xl tracking-tight uppercase leading-none mt-1">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 sm:mb-8 border-b border-[#0D0D12]/12 dark:border-white/15 pb-5 sm:pb-6 gap-4">
+          <div className="min-w-0 space-y-2">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="inline-flex items-center shrink-0"
+                title="Back"
+              >
+                <TvLogo size="sm" variant="mytvstar" layout="lockup" />
+              </button>
+              <span aria-hidden="true" className="opacity-30 hidden sm:inline">
+                ·
+              </span>
+              <p className="text-[11px] sm:text-xs font-mono font-bold uppercase tracking-widest text-[#B800B8] dark:text-[#FF5CFF]">
+                {TOTAL_HUMAN_PHENOTYPES} Phenotypes · Sister Game of My Party World
+                {parentalControlMode ? ' · PG-3+ Safe' : ''}
+                {isRemix && sourceCreatorName ? ` · Remixing ${sourceCreatorName}'s Star` : ''}
+              </p>
+            </div>
+            <h1 className="font-brand text-4xl sm:text-5xl md:text-6xl tracking-tight leading-none break-words">
               {isRemix
                 ? `Remix ${profile.name}`
                 : isNewStar
@@ -403,11 +467,11 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
             <button
               type="button"
               onClick={() => setProfile(getRandomStarFallback())}
-              className="px-4 py-2.5 rounded-xl border-2 border-[#0D0D12] dark:border-white/40 bg-white dark:bg-[#161220] hover:bg-[#2652FF] hover:text-white transition-colors flex items-center gap-2 font-bebas text-xl whitespace-nowrap cn-press"
+              className="min-h-[44px] px-4 py-2 rounded-2xl border border-[#0D0D12]/15 dark:border-white/20 zepeto-card hover:bg-[#0068D6] hover:text-white hover:border-[#0068D6] transition-colors flex items-center gap-2 font-bebas text-xl whitespace-nowrap cn-press"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Randomize</span>
@@ -415,7 +479,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2.5 rounded-xl border-2 border-[#FF3300] text-[#D12A00] dark:text-[#FF5C33] hover:bg-[#FF3300] hover:text-white transition-colors font-bebas text-xl whitespace-nowrap cn-press"
+              className="min-h-[44px] px-4 py-2 rounded-2xl border border-[#FF8000]/65 text-[#C25600] dark:text-[#FF9E3D] hover:bg-[#FF8000] hover:text-[#0D0D12] transition-colors font-bebas text-xl whitespace-nowrap cn-press"
             >
               Cancel
             </button>
@@ -423,9 +487,9 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
               type="button"
               disabled={isSaving}
               onClick={() => onSave(profile, { isPublic: sharePublicly })}
-              className="px-7 py-2.5 rounded-xl bg-[#00FF99] text-[#0D0D12] border-[3px] border-[#0D0D12] font-bebas text-2xl hover:bg-[#99FF00] transition-colors flex items-center gap-2 whitespace-nowrap cn-shadow-sm cn-press disabled:opacity-60"
+              className="flex-1 sm:flex-initial min-h-[44px] px-5 sm:px-7 py-2 rounded-2xl bg-[#00E038] text-[#0D0D12] border border-[#0D0D12]/20 font-bebas text-xl sm:text-2xl hover:bg-[#FF00FF] transition-colors flex items-center justify-center gap-2 whitespace-nowrap cn-shadow-sm cn-press disabled:opacity-60"
             >
-              <CheckCircle2 className="w-6 h-6" />
+              <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
               <span>
                 {isSaving
                   ? 'Saving...'
@@ -438,14 +502,14 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
         </div>
 
         {/* Multi-Player Shared Visibility & Sign-In Bar */}
-        <div className="mb-6 p-4 rounded-2xl border-[3px] border-[#0D0D12] dark:border-white/30 bg-white dark:bg-[#161220] flex flex-col sm:flex-row sm:items-center justify-between gap-4 cn-shadow-sm">
-          <div className="flex items-start sm:items-center gap-3">
+        <div className="mb-6 p-4 rounded-3xl zepeto-card border border-[#0D0D12]/12 dark:border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 cn-shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setSharePublicly((v) => !v)}
-              className={`px-3.5 py-2 rounded-xl border-2 border-[#0D0D12] font-bebas text-lg flex items-center gap-2 shrink-0 transition-colors ${
+              className={`min-h-[42px] px-3.5 py-2 rounded-2xl border border-[#0D0D12]/20 font-bebas text-lg flex items-center justify-center sm:justify-start gap-2 shrink-0 transition-colors ${
                 sharePublicly
-                  ? 'bg-[#99FF00] text-[#0D0D12]'
+                  ? 'bg-[#FF8000] text-[#0D0D12]'
                   : 'bg-zinc-200 dark:bg-zinc-800 text-[#0D0D12] dark:text-white'
               }`}
             >
@@ -465,7 +529,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
               onClick={() => {
                 onSignInGoogle().catch(() => {});
               }}
-              className="px-4 py-2 rounded-xl border-2 border-[#0D0D12] bg-[#FF00FF] text-[#0D0D12] hover:bg-[#00FF99] transition-colors font-bebas text-lg flex items-center gap-2 shrink-0 whitespace-nowrap cn-press"
+              className="min-h-[42px] px-4 py-2 rounded-2xl border border-[#0D0D12]/20 bg-[#FF00FF] text-[#0D0D12] hover:bg-[#00E038] transition-colors font-bebas text-lg flex items-center justify-center gap-2 shrink-0 whitespace-nowrap cn-press"
             >
               <LogIn className="w-4 h-4" />
               <span>Sign In With Google To Publish Globally</span>
@@ -473,23 +537,20 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
           )}
         </div>
 
-        {/* Main Studio Customizer Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Main Studio Customizer Grid (Tablet md+ gets side-by-side sticky preview) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left Column: Full Human-Proportioned Live Preview */}
-          <div className="lg:col-span-4 rounded-2xl border-[3px] border-[#0D0D12] dark:border-white/30 overflow-hidden bg-white dark:bg-[#161220] lg:sticky lg:top-8 cn-shadow">
-            <div className="h-2.5 w-full flex border-b-2 border-[#0D0D12]">
-              <div className="w-20 h-full cn-checker-sm border-r-2 border-[#0D0D12]" />
-              <div className="flex-1 h-full townsville-stripe" />
-            </div>
-            <div className="p-6 flex flex-col items-center">
+          <div className="md:col-span-5 lg:col-span-4 rounded-3xl zepeto-card border border-[#0D0D12]/12 dark:border-white/15 overflow-hidden md:sticky md:top-6 cn-shadow">
+            <FourColorBar heightClass="h-2" />
+            <div className="p-4 sm:p-5 lg:p-6 flex flex-col items-center">
             {/* Framing Switcher */}
             <div className="w-full flex items-center justify-between gap-2 mb-4">
               <span className="text-xs font-mono font-bold opacity-60">Live Preview</span>
-              <div className="flex items-center gap-1 p-1 rounded-lg bg-zinc-100 dark:bg-[#0C0A12] border border-[#0D0D12]/20 dark:border-white/20">
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#0B0912] border border-[#0D0D12]/15 dark:border-white/15">
                 <button
                   type="button"
                   onClick={() => setPreviewFraming('full')}
-                  className={`px-2.5 py-1 rounded-md text-xs font-bold transition-colors ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
                     previewFraming === 'full'
                       ? 'bg-[#FF00FF] text-[#0D0D12]'
                       : 'opacity-70 hover:opacity-100'
@@ -500,9 +561,9 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                 <button
                   type="button"
                   onClick={() => setPreviewFraming('portrait')}
-                  className={`px-2.5 py-1 rounded-md text-xs font-bold transition-colors ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
                     previewFraming === 'portrait'
-                      ? 'bg-[#2652FF] text-white'
+                      ? 'bg-[#0068D6] text-white'
                       : 'opacity-70 hover:opacity-100'
                   }`}
                 >
@@ -511,17 +572,74 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
               </div>
             </div>
 
+            {/* ZEPETO Isometric Camera Angle Selector */}
+            <div className="w-full flex items-center justify-between gap-2 mb-3">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider opacity-60">
+                Isometric Angle
+              </span>
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#0B0912] border border-[#0D0D12]/15 dark:border-white/15">
+                {(
+                  [
+                    { id: 'left', label: 'Iso Left' },
+                    { id: 'front', label: 'Front' },
+                    { id: 'right', label: 'Iso Right' },
+                  ] as const
+                ).map((ang) => {
+                  const active = (profile.appearance.isometricAngle ?? 'left') === ang.id;
+                  return (
+                    <button
+                      key={ang.id}
+                      type="button"
+                      onClick={() => updateAppearance('isometricAngle', ang.id)}
+                      className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                        active
+                          ? 'bg-[#00E038] text-[#0D0D12]'
+                          : 'opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      {ang.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <AvatarVisual
               profile={profile}
               size="lg"
               framing={previewFraming}
-              className="rounded-xl"
+              isometric
+              isometricAngle={profile.appearance.isometricAngle ?? 'left'}
+              className="rounded-2xl"
             />
+
+            {(() => {
+              const activePheno = lookupPhenotype519(profile.appearance.raceEthnicity || '');
+              return (
+                <div className="mt-2.5 text-center text-[11px] font-mono text-zinc-600 dark:text-zinc-300 truncate w-full px-1">
+                  {activePheno ? (
+                    <>
+                      <span className="font-bold text-[#0068D6] dark:text-[#66B2FF]">
+                        #{activePheno.index}
+                      </span>
+                      {' · '}
+                      <span className="font-bold">{activePheno.name}</span>
+                      {' · '}
+                      <span className="opacity-70">{activePheno.region}</span>
+                    </>
+                  ) : (
+                    <span className="opacity-75">
+                      {profile.appearance.raceEthnicity || 'Custom Blend'}
+                    </span>
+                  )}
+                </div>
+              );
+            })()}
 
             <button
               type="button"
               onClick={handleRandomizeColors}
-              className="mt-4 w-full py-2.5 px-4 rounded-xl border-2 border-[#0D0D12] bg-[#99FF00] text-[#0D0D12] hover:bg-[#FF00FF] hover:text-[#0D0D12] transition-colors font-bebas text-xl flex items-center justify-center gap-2"
+              className="mt-4 w-full py-2.5 px-4 rounded-xl border border-[#0D0D12]/20 bg-[#FF8000] text-[#0D0D12] hover:bg-[#FF00FF] transition-colors font-bebas text-xl flex items-center justify-center gap-2"
             >
               <Dices className="w-5 h-5" />
               <span>Randomize All Colors</span>
@@ -535,7 +653,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                 <input
                   value={profile.name}
                   onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
-                  className="w-full p-2.5 rounded-xl font-bebas text-3xl border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-[#0C0A12] outline-none focus:border-[#FF00FF]"
+                  className="w-full p-2.5 rounded-xl font-bebas text-3xl border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#FF00FF]"
                   placeholder="Star Name"
                 />
               </div>
@@ -547,7 +665,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                 <input
                   value={profile.stageTitle}
                   onChange={(e) => setProfile((p) => ({ ...p, stageTitle: e.target.value }))}
-                  className="w-full p-2.5 rounded-xl font-bebas text-2xl border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-[#0C0A12] outline-none focus:border-[#2652FF]"
+                  className="w-full p-2.5 rounded-xl font-bebas text-2xl border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   placeholder="e.g. Leader of Townsville"
                 />
               </div>
@@ -560,22 +678,22 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   rows={2}
                   value={profile.bio}
                   onChange={(e) => setProfile((p) => ({ ...p, bio: e.target.value }))}
-                  className="w-full p-2.5 rounded-xl text-xs border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-[#0C0A12] outline-none focus:border-[#FF00FF]"
+                  className="w-full p-2.5 rounded-xl text-xs border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#FF00FF]"
                   placeholder="Star backstory..."
                 />
               </div>
             </div>
 
-            <div className="w-full mt-5 pt-4 border-t-2 border-[#0D0D12]/15 dark:border-white/15 grid grid-cols-2 gap-3 text-center">
-              <div className="p-2.5 rounded-xl bg-zinc-100 dark:bg-[#0C0A12]">
+            <div className="w-full mt-5 pt-4 border-t border-[#0D0D12]/12 dark:border-white/15 grid grid-cols-2 gap-3 text-center">
+              <div className="p-2.5 rounded-xl bg-zinc-100/90 dark:bg-[#0B0912]">
                 <span className="text-[10px] font-bold opacity-55 uppercase block">Genre</span>
-                <span className="font-bebas text-lg text-[#C800C8] dark:text-[#FF4DFF] truncate block">
+                <span className="font-bebas text-lg text-[#B800B8] dark:text-[#FF5CFF] truncate block">
                   {profile.contract.preferredGenre}
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-zinc-100 dark:bg-[#0C0A12]">
+              <div className="p-2.5 rounded-xl bg-zinc-100/90 dark:bg-[#0B0912]">
                 <span className="text-[10px] font-bold opacity-55 uppercase block">Charisma</span>
-                <span className="font-bebas text-2xl text-[#008A52] dark:text-[#00FF99] tabular-nums block">
+                <span className="font-bebas text-2xl text-[#008020] dark:text-[#2EE652] tabular-nums block">
                   {profile.skills.charisma}/100
                 </span>
               </div>
@@ -584,11 +702,11 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
           </div>
 
           {/* Right Column: Customization Tabs */}
-          <div className="lg:col-span-8 space-y-6">
-            <div className="flex flex-wrap gap-2">
+          <div className="md:col-span-7 lg:col-span-8 space-y-5 min-w-0">
+            <div className="flex overflow-x-auto no-scrollbar gap-2 pb-1">
               {[
                 { id: 'appearance', label: 'Appearance', icon: Palette },
-                { id: 'wardrobe', label: 'Wardrobe & Backgrounds', icon: Shirt },
+                { id: 'wardrobe', label: 'Wardrobe & Stage', icon: Shirt },
                 { id: 'skills', label: 'Skills & Stats', icon: Sliders },
                 { id: 'contract', label: 'Contract & Traits', icon: FileText },
                 { id: 'ai', label: 'AI Stylist', icon: Sparkles },
@@ -597,10 +715,10 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`px-5 py-2.5 rounded-xl font-bebas text-2xl border-2 border-[#0D0D12] dark:border-white/30 flex items-center gap-2 transition-colors whitespace-nowrap cn-press ${
+                  className={`min-h-[44px] px-4 sm:px-5 py-2 rounded-2xl font-bebas text-xl sm:text-2xl border border-[#0D0D12]/15 dark:border-white/15 flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cn-press ${
                     activeTab === tab.id
-                      ? 'bg-[#FF00FF] text-[#0D0D12] cn-shadow-sm'
-                      : 'bg-white dark:bg-[#161220] hover:bg-[#99FF00] hover:text-[#0D0D12]'
+                      ? 'bg-[#FF00FF] text-[#0D0D12] border-[#0D0D12]/25 cn-shadow-sm'
+                      : 'zepeto-card hover:bg-[#FF8000] hover:text-[#0D0D12]'
                   }`}
                 >
                   <tab.icon className="w-4 h-4 shrink-0" />
@@ -611,7 +729,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
 
             {/* Tab 1: Appearance */}
             {activeTab === 'appearance' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-6 rounded-2xl border-[3px] border-[#0D0D12] dark:border-white/30 bg-white dark:bg-[#161220] cn-shadow">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 p-4 sm:p-6 rounded-3xl zepeto-card border border-[#0D0D12]/12 dark:border-white/15 cn-shadow">
                 {/* Photo-to-Character Upload / Online Image Scanner */}
                 <div
                   onDragOver={(e) => {
@@ -627,15 +745,15 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                       await readAndResizeImageBlob(file);
                     }
                   }}
-                  className={`md:col-span-2 p-5 rounded-2xl border-[3px] transition-colors space-y-4 ${
+                  className={`md:col-span-2 p-5 rounded-2xl border transition-colors space-y-4 ${
                     isDraggingPhoto
                       ? 'border-[#FF00FF] bg-[#FF00FF]/10'
-                      : 'border-[#0D0D12] dark:border-white/30 bg-zinc-50 dark:bg-[#0C0A12]/80'
+                      : 'border-[#0D0D12]/12 dark:border-white/15 bg-zinc-50/80 dark:bg-[#0B0912]/70'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-[#2652FF] text-white border-2 border-[#0D0D12] flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#0068D6] text-white border border-[#0D0D12]/20 flex items-center justify-center shrink-0">
                         <Camera className="w-5 h-5" />
                       </div>
                       <div>
@@ -657,7 +775,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                           setPhotoError(null);
                           setPhotoAnalysisNote(null);
                         }}
-                        className="text-xs font-bold text-[#D12A00] dark:text-[#FF5C33] hover:underline flex items-center gap-1 self-start sm:self-center"
+                        className="text-xs font-bold text-[#C25600] dark:text-[#FF9E3D] hover:underline flex items-center gap-1 self-start sm:self-center"
                       >
                         <X className="w-3.5 h-3.5" />
                         <span>Clear Photo</span>
@@ -681,7 +799,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-4 py-2 rounded-xl border-2 border-[#0D0D12] bg-white dark:bg-[#161220] hover:bg-[#99FF00] hover:text-[#0D0D12] transition-colors font-bebas text-lg flex items-center gap-2 whitespace-nowrap"
+                      className="px-4 py-2 rounded-xl border border-[#0D0D12]/20 dark:border-white/20 bg-white dark:bg-[#14101E] hover:bg-[#FF8000] hover:text-[#0D0D12] transition-colors font-bebas text-lg flex items-center gap-2 whitespace-nowrap"
                     >
                       <Upload className="w-4 h-4" />
                       <span>Upload Photo File</span>
@@ -690,13 +808,13 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     <button
                       type="button"
                       onClick={handlePasteFromClipboardButton}
-                      className="px-4 py-2 rounded-xl border-2 border-[#0D0D12] bg-white dark:bg-[#161220] hover:bg-[#2652FF] hover:text-white transition-colors font-bebas text-lg flex items-center gap-2 whitespace-nowrap"
+                      className="px-4 py-2 rounded-xl border border-[#0D0D12]/20 dark:border-white/20 bg-white dark:bg-[#14101E] hover:bg-[#0068D6] hover:text-white hover:border-[#0068D6] transition-colors font-bebas text-lg flex items-center gap-2 whitespace-nowrap"
                     >
                       <ClipboardPaste className="w-4 h-4" />
                       <span>Paste Copied Image</span>
                     </button>
 
-                    <div className="flex-1 min-w-[220px] flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 border-[#0D0D12]/30 dark:border-white/30 bg-white dark:bg-[#161220]">
+                    <div className="flex-1 min-w-[220px] flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#0D0D12]/20 dark:border-white/20 bg-white dark:bg-[#14101E]">
                       <Link2 className="w-4 h-4 opacity-50 shrink-0" />
                       <input
                         type="url"
@@ -713,11 +831,11 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   </div>
 
                   {(photoDataUrl || imageUrlInput.trim()) && (
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-2 border-t border-[#0D0D12]/15 dark:border-white/15">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-2 border-t border-[#0D0D12]/12 dark:border-white/15">
                       <img
                         src={photoDataUrl || imageUrlInput.trim()}
                         alt="Uploaded reference"
-                        className="w-20 h-20 object-cover rounded-xl border-2 border-[#0D0D12] bg-zinc-200 dark:bg-[#161220] shrink-0"
+                        className="w-20 h-20 object-cover rounded-xl border border-[#0D0D12]/25 bg-zinc-200 dark:bg-[#14101E] shrink-0"
                         onError={() => {
                           if (!photoDataUrl && imageUrlInput.trim()) {
                             setPhotoError('Preview image could not load in browser, you can still click Scan Photo to fetch it via server.');
@@ -740,7 +858,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                           type="button"
                           disabled={isAnalyzingPhoto}
                           onClick={handleAnalyzePhoto}
-                          className="w-full sm:w-auto px-5 py-2 rounded-xl border-2 border-[#0D0D12] bg-[#FF00FF] text-[#0D0D12] hover:bg-[#00FF99] transition-colors font-bebas text-xl flex items-center justify-center gap-2 disabled:opacity-50 whitespace-nowrap"
+                          className="w-full sm:w-auto px-5 py-2 rounded-xl border border-[#0D0D12]/20 bg-[#FF00FF] text-[#0D0D12] hover:bg-[#00E038] transition-colors font-bebas text-xl flex items-center justify-center gap-2 disabled:opacity-50 whitespace-nowrap"
                         >
                           <Sparkles className="w-4 h-4" />
                           <span>
@@ -754,15 +872,15 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   )}
 
                   {photoError && (
-                    <div className="p-3 rounded-xl border-2 border-[#FF3300] bg-[#FF3300]/10 text-[#D12A00] dark:text-[#FF5C33] text-xs font-medium flex items-start gap-2">
+                    <div className="p-3 rounded-xl border border-[#FF8000] bg-[#FF8000]/10 text-[#C25600] dark:text-[#FF9E3D] text-xs font-medium flex items-start gap-2">
                       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>{photoError}</span>
                     </div>
                   )}
 
                   {photoAnalysisNote && (
-                    <div className="p-3 rounded-xl border-2 border-[#00FF99] bg-[#00FF99]/10 text-xs font-medium flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#008A52] dark:text-[#00FF99] shrink-0 mt-0.5" />
+                    <div className="p-3 rounded-xl border border-[#00E038] bg-[#00E038]/10 text-xs font-medium flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#008020] dark:text-[#2EE652] shrink-0 mt-0.5" />
                       <span>{photoAnalysisNote}</span>
                     </div>
                   )}
@@ -773,16 +891,28 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     Gender / Identity
                   </label>
                   <select
-                    value={profile.appearance.gender}
-                    onChange={(e) => updateAppearance('gender', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    value={GENDERS.includes(profile.appearance.gender) ? profile.appearance.gender : '__custom__'}
+                    onChange={(e) => {
+                      if (e.target.value !== '__custom__') updateAppearance('gender', e.target.value);
+                    }}
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
+                    {!GENDERS.includes(profile.appearance.gender) && (
+                      <option value="__custom__">Custom: {profile.appearance.gender}</option>
+                    )}
                     {GENDERS.map((g) => (
                       <option key={g} value={g}>
                         {g}
                       </option>
                     ))}
                   </select>
+                  <input
+                    type="text"
+                    value={profile.appearance.gender}
+                    onChange={(e) => updateAppearance('gender', e.target.value)}
+                    placeholder="Or type any custom identity..."
+                    className="mt-1.5 w-full px-3 py-1.5 rounded-lg font-mono text-xs border border-[#0D0D12]/15 dark:border-white/15 bg-white dark:bg-[#14101E] outline-none focus:border-[#FF00FF]"
+                  />
                 </div>
 
                 <RacialMixerControl
@@ -798,7 +928,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                       },
                     }));
                   }}
-                  onApplyBlendedColors={(skinHex, hairHex, eyeHex) => {
+                  onApplyBlendedColors={(skinHex, hairHex, eyeHex, eyelidType) => {
                     const matchedChart = findNearestChartEntry(skinHex);
                     setProfile((prev) => ({
                       ...prev,
@@ -809,6 +939,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                         skinUndertone: matchedChart.undertone,
                         hairColor: hairHex,
                         eyeColor: eyeHex,
+                        ...(eyelidType ? { eyelidType } : {}),
                       },
                     }));
                   }}
@@ -843,7 +974,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                         };
                       });
                     }}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
                     {BODY_SHAPES.map((bs) => (
                       <option key={bs} value={bs}>
@@ -882,7 +1013,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                         };
                       });
                     }}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
                     {BODY_SIZES.map((sz) => (
                       <option key={sz} value={sz}>
@@ -921,7 +1052,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                         };
                       });
                     }}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
                     {BODY_TYPES.map((bt) => (
                       <option key={bt} value={bt}>
@@ -935,11 +1066,11 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   <label className="text-xs font-bold uppercase tracking-wider block mb-2">
                     Character Design Identity (Exclusive)
                   </label>
-                  <div className="w-full p-3 rounded-xl font-mono text-xs border-2 border-[#FF00FF]/50 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-between gap-2">
+                  <div className="w-full p-3 rounded-xl font-mono text-xs border border-[#FF00FF]/45 bg-zinc-50 dark:bg-[#0B0912] flex items-center justify-between gap-2">
                     <span className="font-bold text-[#0D0D12] dark:text-white truncate">
                       {PROPRIETARY_AVATAR_STYLE}
                     </span>
-                    <span className="text-[10px] font-black uppercase text-[#B800B8] dark:text-[#FF4DFF] whitespace-nowrap shrink-0">
+                    <span className="text-[10px] font-black uppercase text-[#B800B8] dark:text-[#FF5CFF] whitespace-nowrap shrink-0">
                       Proprietary
                     </span>
                   </div>
@@ -952,7 +1083,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   <select
                     value={profile.appearance.faceShape || FACE_SHAPES[0]}
                     onChange={(e) => updateAppearance('faceShape', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
                     {FACE_SHAPES.map((fs) => (
                       <option key={fs} value={fs}>
@@ -979,7 +1110,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                         },
                       }));
                     }}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
                     {HAIR_STYLES.map((h) => (
                       <option key={h} value={h}>
@@ -987,6 +1118,13 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                       </option>
                     ))}
                   </select>
+                  <input
+                    type="text"
+                    value={profile.appearance.hairStyle}
+                    onChange={(e) => updateAppearance('hairStyle', e.target.value)}
+                    placeholder="Or type any custom hairstyle name..."
+                    className="mt-1.5 w-full px-3 py-1.5 rounded-lg font-mono text-xs border border-[#0D0D12]/15 dark:border-white/15 bg-white dark:bg-[#14101E] outline-none focus:border-[#FF00FF]"
+                  />
                 </div>
 
                 {/* Metric Hairstyle Length Control (0–120 cm for all 54 styles) */}
@@ -1004,12 +1142,12 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     }));
                   };
                   return (
-                    <div className="md:col-span-2 p-4 rounded-xl border-2 border-[#FF00FF]/40 bg-zinc-50 dark:bg-[#161220] space-y-3">
+                    <div className="md:col-span-2 p-4 rounded-2xl border border-[#FF00FF]/35 bg-zinc-50/80 dark:bg-[#14101E] space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <label className="text-xs font-black uppercase tracking-wider text-[#0D0D12] dark:text-white flex items-center gap-2">
                             <span>Hairstyle Length (Metric System)</span>
-                            <span className="px-2 py-0.5 rounded bg-[#99FF00] text-[#0D0D12] font-mono text-xs font-black">
+                            <span className="px-2 py-0.5 rounded-lg bg-[#FF8000] text-[#0D0D12] font-mono text-xs font-black">
                               {effectiveHairLengthCm} cm · {(effectiveHairLengthCm / 100).toFixed(2)} m
                             </span>
                           </label>
@@ -1022,7 +1160,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                           <button
                             type="button"
                             onClick={() => setHairLengthCm(effectiveHairLengthCm - 1)}
-                            className="w-8 h-8 rounded-lg border-2 border-[#0D0D12]/30 dark:border-white/30 bg-white dark:bg-[#0C0A12] font-mono font-black text-sm hover:border-[#FF00FF] transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-lg border border-[#0D0D12]/20 dark:border-white/20 bg-white dark:bg-[#0B0912] font-mono font-black text-sm hover:border-[#FF00FF] transition-colors cursor-pointer"
                             aria-label="Decrease hair length by 1 cm"
                           >
                             -1
@@ -1034,7 +1172,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                             step={1}
                             value={effectiveHairLengthCm}
                             onChange={(e) => setHairLengthCm(Number(e.target.value))}
-                            className="w-16 h-8 px-2 text-center rounded-lg border-2 border-[#0D0D12]/30 dark:border-white/30 bg-white dark:bg-[#0C0A12] font-mono text-sm font-bold outline-none focus:border-[#FF00FF]"
+                            className="w-16 h-8 px-2 text-center rounded-lg border border-[#0D0D12]/20 dark:border-white/20 bg-white dark:bg-[#0B0912] font-mono text-sm font-bold outline-none focus:border-[#FF00FF]"
                           />
                           <span className="text-xs font-mono font-bold text-zinc-600 dark:text-zinc-400 pr-1">
                             cm
@@ -1042,7 +1180,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                           <button
                             type="button"
                             onClick={() => setHairLengthCm(effectiveHairLengthCm + 1)}
-                            className="w-8 h-8 rounded-lg border-2 border-[#0D0D12]/30 dark:border-white/30 bg-white dark:bg-[#0C0A12] font-mono font-black text-sm hover:border-[#FF00FF] transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-lg border border-[#0D0D12]/20 dark:border-white/20 bg-white dark:bg-[#0B0912] font-mono font-black text-sm hover:border-[#FF00FF] transition-colors cursor-pointer"
                             aria-label="Increase hair length by 1 cm"
                           >
                             +1
@@ -1050,7 +1188,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                           <button
                             type="button"
                             onClick={() => setHairLengthCm(styleDefaultLengthCm)}
-                            className="ml-1 px-2.5 h-8 rounded-lg border-2 border-[#2652FF]/50 bg-[#2652FF] text-white font-mono text-[11px] font-bold whitespace-nowrap hover:opacity-90 transition-opacity cursor-pointer"
+                            className="ml-1 px-2.5 h-8 rounded-lg border border-[#0068D6] bg-[#0068D6] text-white font-mono text-[11px] font-bold whitespace-nowrap hover:opacity-90 transition-opacity cursor-pointer"
                           >
                             Style Default ({styleDefaultLengthCm} cm)
                           </button>
@@ -1077,8 +1215,8 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                               onClick={() => setHairLengthCm(cm)}
                               className={`px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold border transition-all whitespace-nowrap cursor-pointer ${
                                 isActive
-                                  ? 'bg-[#FF00FF] text-[#0D0D12] border-[#0D0D12] shadow-sm'
-                                  : 'bg-white dark:bg-[#0C0A12] text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-white/20 hover:border-[#FF00FF]'
+                                  ? 'bg-[#FF00FF] text-[#0D0D12] border-[#0D0D12]/25 shadow-sm'
+                                  : 'bg-white dark:bg-[#0B0912] text-zinc-700 dark:text-zinc-300 border-[#0D0D12]/15 dark:border-white/15 hover:border-[#FF00FF]'
                               }`}
                             >
                               {cm} cm
@@ -1097,7 +1235,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   <select
                     value={profile.appearance.eyeShape || EYE_SHAPES[0]}
                     onChange={(e) => updateAppearance('eyeShape', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
                     {EYE_SHAPES.map((es) => (
                       <option key={es} value={es}>
@@ -1130,12 +1268,12 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                                   },
                                 }))
                               }
-                              className={`p-3 rounded-xl font-mono text-xs font-black border-2 transition-all whitespace-nowrap cursor-pointer ${
+                              className={`p-3 rounded-xl font-mono text-xs font-black border transition-all whitespace-nowrap cursor-pointer ${
                                 selected
                                   ? eyelidOption === 'Double Eyelid'
-                                    ? 'bg-[#00FF99] text-[#0D0D12] border-[#0D0D12] shadow-sm'
-                                    : 'bg-[#FF00FF] text-[#0D0D12] border-[#0D0D12] shadow-sm'
-                                  : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-[#0D0D12]/25 dark:border-white/25 hover:border-[#FF00FF]'
+                                    ? 'bg-[#00E038] text-[#0D0D12] border-[#0D0D12]/25 shadow-sm'
+                                    : 'bg-[#FF00FF] text-[#0D0D12] border-[#0D0D12]/25 shadow-sm'
+                                  : 'bg-zinc-50 dark:bg-[#0B0912] text-zinc-700 dark:text-zinc-300 border-[#0D0D12]/15 dark:border-white/15 hover:border-[#FF00FF]'
                               }`}
                             >
                               {eyelidOption}
@@ -1154,7 +1292,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   <select
                     value={profile.appearance.noseShape || NOSE_SHAPES[0]}
                     onChange={(e) => updateAppearance('noseShape', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
                     {NOSE_SHAPES.map((ns) => (
                       <option key={ns} value={ns}>
@@ -1171,7 +1309,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   <select
                     value={profile.appearance.mouthShape || MOUTH_SHAPES[0]}
                     onChange={(e) => updateAppearance('mouthShape', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
                     {MOUTH_SHAPES.map((ms) => (
                       <option key={ms} value={ms}>
@@ -1181,15 +1319,53 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   </select>
                 </div>
 
-                <div className="md:col-span-2">
+                {/* Hair & Brow Colors */}
+                <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-[#0D0D12]/10 dark:border-white/10">
+                  <div className="sm:col-span-2 text-xs font-black uppercase tracking-wider text-[#B800B8] dark:text-[#FF5CFF]">
+                    Hair, Highlights, Brows &amp; Facial Hair Colors
+                  </div>
                   <ColorPickerControl
-                    label="Hair Color (All Colors)"
+                    label="Hair Primary Color"
                     value={profile.appearance.hairColor}
                     onChange={(val) => updateAppearance('hairColor', val)}
                     presets={HAIR_COLORS}
                     presetMap={HAIR_COLOR_MAP}
-                    swatches={UNIVERSAL_COLOR_SWATCHES}
+                    swatches={NATURAL_HAIR_SWATCHES}
                     defaultFallback="#FFD700"
+                    compact
+                  />
+                  <ColorPickerControl
+                    label="Hair Highlights / Ombré"
+                    value={profile.appearance.hairHighlightColor || ''}
+                    onChange={(val) => updateAppearance('hairHighlightColor', val)}
+                    presets={HAIR_COLORS}
+                    presetMap={HAIR_COLOR_MAP}
+                    swatches={NATURAL_HAIR_SWATCHES}
+                    defaultFallback="#FF80C0"
+                    allowClear
+                    compact
+                  />
+                  <ColorPickerControl
+                    label="Eyebrows Color"
+                    value={profile.appearance.eyebrowColor || ''}
+                    onChange={(val) => updateAppearance('eyebrowColor', val)}
+                    presets={HAIR_COLORS}
+                    presetMap={HAIR_COLOR_MAP}
+                    swatches={NATURAL_HAIR_SWATCHES}
+                    defaultFallback="#2C1D11"
+                    allowClear
+                    compact
+                  />
+                  <ColorPickerControl
+                    label="Facial Hair Color"
+                    value={profile.appearance.facialHairColor || ''}
+                    onChange={(val) => updateAppearance('facialHairColor', val)}
+                    presets={HAIR_COLORS}
+                    presetMap={HAIR_COLOR_MAP}
+                    swatches={NATURAL_HAIR_SWATCHES}
+                    defaultFallback="#2C1D11"
+                    allowClear
+                    compact
                   />
                 </div>
 
@@ -1210,28 +1386,51 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   }}
                 />
 
-                <div className="md:col-span-2">
+                {/* Blush & Eyes Full Color Controls */}
+                <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-[#0D0D12]/10 dark:border-white/10">
+                  <div className="sm:col-span-2 text-xs font-black uppercase tracking-wider text-[#0068D6] dark:text-[#66B2FF]">
+                    Eyes, Heterochromia, Sclera &amp; Lashes Colors
+                  </div>
                   <ColorPickerControl
-                    label="Eye Color (All Colors)"
+                    label="Left Eye Iris Color"
                     value={profile.appearance.eyeColor}
                     onChange={(val) => updateAppearance('eyeColor', val)}
                     presets={EYE_COLORS}
                     presetMap={EYE_COLOR_MAP}
-                    swatches={UNIVERSAL_COLOR_SWATCHES}
+                    swatches={NATURAL_EYE_SWATCHES}
                     defaultFallback="#FF00FF"
+                    compact
                   />
-                </div>
-
-                <div className="md:col-span-2">
                   <ColorPickerControl
-                    label="Right Eye Color / Heterochromia (Optional)"
+                    label="Right Eye / Heterochromia"
                     value={profile.appearance.secondaryEyeColor || ''}
                     onChange={(val) => updateAppearance('secondaryEyeColor', val)}
                     presets={EYE_COLORS}
                     presetMap={EYE_COLOR_MAP}
-                    swatches={UNIVERSAL_COLOR_SWATCHES}
-                    defaultFallback="#2652FF"
+                    swatches={NATURAL_EYE_SWATCHES}
+                    defaultFallback="#0080FF"
                     allowClear
+                    compact
+                  />
+                  <ColorPickerControl
+                    label="Eye Sclera (White)"
+                    value={profile.appearance.scleraColor || ''}
+                    onChange={(val) => updateAppearance('scleraColor', val)}
+                    presetMap={OUTFIT_COLOR_MAP}
+                    swatches={UNIVERSAL_COLOR_SWATCHES}
+                    defaultFallback="#FFFFFF"
+                    allowClear
+                    compact
+                  />
+                  <ColorPickerControl
+                    label="Eyelashes &amp; Liner"
+                    value={profile.appearance.eyelashColor || ''}
+                    onChange={(val) => updateAppearance('eyelashColor', val)}
+                    presetMap={HAIR_COLOR_MAP}
+                    swatches={NATURAL_HAIR_SWATCHES}
+                    defaultFallback="#2A1F3D"
+                    allowClear
+                    compact
                   />
                 </div>
 
@@ -1240,16 +1439,28 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     Facial Expression
                   </label>
                   <select
-                    value={profile.appearance.expression}
-                    onChange={(e) => updateAppearance('expression', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    value={EXPRESSIONS.includes(profile.appearance.expression) ? profile.appearance.expression : '__custom__'}
+                    onChange={(e) => {
+                      if (e.target.value !== '__custom__') updateAppearance('expression', e.target.value);
+                    }}
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
+                    {!EXPRESSIONS.includes(profile.appearance.expression) && (
+                      <option value="__custom__">Custom: {profile.appearance.expression}</option>
+                    )}
                     {EXPRESSIONS.map((ex) => (
                       <option key={ex} value={ex}>
                         {ex}
                       </option>
                     ))}
                   </select>
+                  <input
+                    type="text"
+                    value={profile.appearance.expression}
+                    onChange={(e) => updateAppearance('expression', e.target.value)}
+                    placeholder="Or type any custom expression..."
+                    className="mt-1.5 w-full px-3 py-1.5 rounded-lg font-mono text-xs border border-[#0D0D12]/15 dark:border-white/15 bg-white dark:bg-[#14101E] outline-none focus:border-[#FF00FF]"
+                  />
                 </div>
 
                 <div>
@@ -1259,7 +1470,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   <select
                     value={profile.appearance.facialHair || FACIAL_HAIR_STYLES[0]}
                     onChange={(e) => updateAppearance('facialHair', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
                     {FACIAL_HAIR_STYLES.map((fh) => (
                       <option key={fh} value={fh}>
@@ -1274,21 +1485,47 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     Makeup Style ({MAKEUP_TYPES.length} Types)
                   </label>
                   <select
-                    value={profile.appearance.makeupFacialHair}
-                    onChange={(e) => updateAppearance('makeupFacialHair', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    value={MAKEUP_TYPES.includes(profile.appearance.makeupFacialHair) ? profile.appearance.makeupFacialHair : '__custom__'}
+                    onChange={(e) => {
+                      if (e.target.value !== '__custom__') updateAppearance('makeupFacialHair', e.target.value);
+                    }}
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
+                    {!MAKEUP_TYPES.includes(profile.appearance.makeupFacialHair) && (
+                      <option value="__custom__">Custom: {profile.appearance.makeupFacialHair}</option>
+                    )}
                     {MAKEUP_TYPES.map((m) => (
                       <option key={m} value={m}>
                         {m}
                       </option>
                     ))}
                   </select>
+                  <input
+                    type="text"
+                    value={profile.appearance.makeupFacialHair}
+                    onChange={(e) => updateAppearance('makeupFacialHair', e.target.value)}
+                    placeholder="Or type any custom makeup / style label..."
+                    className="mt-1.5 w-full px-3 py-1.5 rounded-lg font-mono text-xs border border-[#0D0D12]/15 dark:border-white/15 bg-white dark:bg-[#14101E] outline-none focus:border-[#FF00FF]"
+                  />
                 </div>
 
-                <div className="md:col-span-2">
+                {/* Cheek Blush, Eyeshadow, Lips & Nails */}
+                <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-[#0D0D12]/10 dark:border-white/10">
+                  <div className="sm:col-span-2 text-xs font-black uppercase tracking-wider text-[#C25600] dark:text-[#FF9E3D]">
+                    Cheeks, Eyeshadow, Lips &amp; Nails Colors
+                  </div>
                   <ColorPickerControl
-                    label="Makeup Primary Color — Eyeshadow / Blush / Face Paint (All Colors)"
+                    label="Cheek Blush Color"
+                    value={profile.appearance.blushColor || ''}
+                    onChange={(val) => updateAppearance('blushColor', val)}
+                    presetMap={OUTFIT_COLOR_MAP}
+                    swatches={LIP_BLUSH_SWATCHES}
+                    defaultFallback="#FF7BA8"
+                    allowClear
+                    compact
+                  />
+                  <ColorPickerControl
+                    label="Makeup / Eyeshadow Color"
                     value={profile.appearance.makeupColor || ''}
                     onChange={(val) => updateAppearance('makeupColor', val)}
                     presets={OUTFIT_COLORS}
@@ -1296,19 +1533,28 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     swatches={UNIVERSAL_COLOR_SWATCHES}
                     defaultFallback="#FF00FF"
                     allowClear
+                    compact
                   />
-                </div>
-
-                <div className="md:col-span-2">
                   <ColorPickerControl
-                    label="Makeup Secondary / Lip Color (All Colors)"
+                    label="Lipstick / Lip Gloss Color"
                     value={profile.appearance.makeupSecondaryColor || ''}
                     onChange={(val) => updateAppearance('makeupSecondaryColor', val)}
                     presets={OUTFIT_COLORS}
                     presetMap={OUTFIT_COLOR_MAP}
-                    swatches={UNIVERSAL_COLOR_SWATCHES}
-                    defaultFallback="#FF3300"
+                    swatches={LIP_BLUSH_SWATCHES}
+                    defaultFallback="#D50032"
                     allowClear
+                    compact
+                  />
+                  <ColorPickerControl
+                    label="Nails / Manicure Color"
+                    value={profile.appearance.nailColor || ''}
+                    onChange={(val) => updateAppearance('nailColor', val)}
+                    presetMap={OUTFIT_COLOR_MAP}
+                    swatches={LIP_BLUSH_SWATCHES}
+                    defaultFallback="#FF4D94"
+                    allowClear
+                    compact
                   />
                 </div>
 
@@ -1346,39 +1592,49 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
 
             {/* Tab 2: Wardrobe & Props */}
             {activeTab === 'wardrobe' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-6 rounded-2xl border-[3px] border-[#0D0D12] dark:border-white/30 bg-white dark:bg-[#161220] cn-shadow">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 p-4 sm:p-6 rounded-3xl zepeto-card border border-[#0D0D12]/12 dark:border-white/15 cn-shadow">
                 <div className="md:col-span-2">
                   <label className="text-xs font-bold uppercase tracking-wider block mb-2">
                     Broadcast Outfit ({OUTFITS.length} Types — Tailored to Any Body)
                   </label>
                   <select
-                    value={profile.outfit.outfit}
-                    onChange={(e) => updateOutfit('outfit', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    value={OUTFITS.includes(profile.outfit.outfit) ? profile.outfit.outfit : '__custom__'}
+                    onChange={(e) => {
+                      if (e.target.value !== '__custom__') updateOutfit('outfit', e.target.value);
+                    }}
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
+                    {!OUTFITS.includes(profile.outfit.outfit) && (
+                      <option value="__custom__">Custom: {profile.outfit.outfit}</option>
+                    )}
                     {OUTFITS.map((o) => (
                       <option key={o} value={o}>
                         {o}
                       </option>
                     ))}
                   </select>
+                  <input
+                    type="text"
+                    value={profile.outfit.outfit}
+                    onChange={(e) => updateOutfit('outfit', e.target.value)}
+                    placeholder="Or type any custom outfit name..."
+                    className="mt-1.5 w-full px-3 py-1.5 rounded-lg font-mono text-xs border border-[#0D0D12]/15 dark:border-white/15 bg-white dark:bg-[#14101E] outline-none focus:border-[#FF00FF]"
+                  />
                 </div>
 
-                <div className="md:col-span-2">
+                <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <ColorPickerControl
-                    label="Outfit Primary Color (All Colors)"
+                    label="Outfit Top / Main Color"
                     value={profile.outfit.outfitColor}
                     onChange={(val) => updateOutfit('outfitColor', val)}
                     presets={OUTFIT_COLORS}
                     presetMap={OUTFIT_COLOR_MAP}
                     swatches={UNIVERSAL_COLOR_SWATCHES}
                     defaultFallback="#FF00FF"
+                    compact
                   />
-                </div>
-
-                <div className="md:col-span-2">
                   <ColorPickerControl
-                    label="Outfit Stripe / Accent Color (All Colors)"
+                    label="Outfit Stripe / Accent Color"
                     value={profile.outfit.outfitAccentColor || ''}
                     onChange={(val) => updateOutfit('outfitAccentColor', val)}
                     presets={OUTFIT_COLORS}
@@ -1386,7 +1642,43 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     swatches={UNIVERSAL_COLOR_SWATCHES}
                     defaultFallback="#0D0D12"
                     allowClear
+                    compact
                   />
+                  <ColorPickerControl
+                    label="Bottoms (Pants / Skirt / Shorts)"
+                    value={profile.outfit.bottomsColor || ''}
+                    onChange={(val) => updateOutfit('bottomsColor', val)}
+                    presets={OUTFIT_COLORS}
+                    presetMap={OUTFIT_COLOR_MAP}
+                    swatches={UNIVERSAL_COLOR_SWATCHES}
+                    defaultFallback="#1E40AF"
+                    allowClear
+                    compact
+                  />
+                  <ColorPickerControl
+                    label="Socks / Stockings Color"
+                    value={profile.outfit.socksColor || ''}
+                    onChange={(val) => updateOutfit('socksColor', val)}
+                    presets={OUTFIT_COLORS}
+                    presetMap={OUTFIT_COLOR_MAP}
+                    swatches={UNIVERSAL_COLOR_SWATCHES}
+                    defaultFallback="#F8FAFC"
+                    allowClear
+                    compact
+                  />
+                  <div className="sm:col-span-2">
+                    <ColorPickerControl
+                      label="Shoes / Heels / Boots / Sneakers Color"
+                      value={profile.outfit.shoeColor || ''}
+                      onChange={(val) => updateOutfit('shoeColor', val)}
+                      presets={OUTFIT_COLORS}
+                      presetMap={OUTFIT_COLOR_MAP}
+                      swatches={UNIVERSAL_COLOR_SWATCHES}
+                      defaultFallback="#241E33"
+                      allowClear
+                      compact
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -1394,16 +1686,28 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     Eyewear
                   </label>
                   <select
-                    value={profile.outfit.eyewear}
-                    onChange={(e) => updateOutfit('eyewear', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    value={EYEWEAR.includes(profile.outfit.eyewear) ? profile.outfit.eyewear : '__custom__'}
+                    onChange={(e) => {
+                      if (e.target.value !== '__custom__') updateOutfit('eyewear', e.target.value);
+                    }}
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
+                    {!EYEWEAR.includes(profile.outfit.eyewear) && (
+                      <option value="__custom__">Custom: {profile.outfit.eyewear}</option>
+                    )}
                     {EYEWEAR.map((ew) => (
                       <option key={ew} value={ew}>
                         {ew}
                       </option>
                     ))}
                   </select>
+                  <input
+                    type="text"
+                    value={profile.outfit.eyewear}
+                    onChange={(e) => updateOutfit('eyewear', e.target.value)}
+                    placeholder="Or type custom eyewear..."
+                    className="mt-1.5 w-full px-3 py-1.5 rounded-lg font-mono text-xs border border-[#0D0D12]/15 dark:border-white/15 bg-white dark:bg-[#14101E] outline-none focus:border-[#FF00FF]"
+                  />
                 </div>
 
                 <div>
@@ -1411,16 +1715,28 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     Headwear / Crown
                   </label>
                   <select
-                    value={profile.outfit.headwear}
-                    onChange={(e) => updateOutfit('headwear', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    value={HEADWEAR.includes(profile.outfit.headwear) ? profile.outfit.headwear : '__custom__'}
+                    onChange={(e) => {
+                      if (e.target.value !== '__custom__') updateOutfit('headwear', e.target.value);
+                    }}
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
+                    {!HEADWEAR.includes(profile.outfit.headwear) && (
+                      <option value="__custom__">Custom: {profile.outfit.headwear}</option>
+                    )}
                     {HEADWEAR.map((hw) => (
                       <option key={hw} value={hw}>
                         {hw}
                       </option>
                     ))}
                   </select>
+                  <input
+                    type="text"
+                    value={profile.outfit.headwear}
+                    onChange={(e) => updateOutfit('headwear', e.target.value)}
+                    placeholder="Or type custom headwear..."
+                    className="mt-1.5 w-full px-3 py-1.5 rounded-lg font-mono text-xs border border-[#0D0D12]/15 dark:border-white/15 bg-white dark:bg-[#14101E] outline-none focus:border-[#FF00FF]"
+                  />
                 </div>
 
                 <ColorPickerControl
@@ -1445,9 +1761,9 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   allowClear
                 />
 
-                <div className="md:col-span-2 p-4 sm:p-5 rounded-2xl border-2 border-[#0D0D12]/25 dark:border-white/25 bg-zinc-50 dark:bg-[#0C0A12]/80 space-y-4">
+                <div className="md:col-span-2 p-4 sm:p-5 rounded-2xl border border-[#0D0D12]/12 dark:border-white/15 bg-zinc-50/80 dark:bg-[#0B0912]/70 space-y-4">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#2652FF] text-white border-2 border-[#0D0D12] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-[#0068D6] text-white border border-[#0D0D12]/20 flex items-center justify-center shrink-0">
                       <ImageIcon className="w-4 h-4" />
                     </div>
                     <div>
@@ -1463,7 +1779,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   <select
                     value={profile.outfit.backdropStyle || BACKGROUND_STYLES[0]}
                     onChange={(e) => updateOutfit('backdropStyle', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-white dark:bg-[#161220] outline-none"
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-white dark:bg-[#14101E] outline-none focus:border-[#0080FF]"
                   >
                     {BACKGROUND_STYLES.map((bgStyle) => (
                       <option key={bgStyle} value={bgStyle}>
@@ -1490,7 +1806,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                       presets={OUTFIT_COLORS}
                       presetMap={OUTFIT_COLOR_MAP}
                       swatches={UNIVERSAL_COLOR_SWATCHES}
-                      defaultFallback="#99FF00"
+                      defaultFallback="#FF8000"
                       allowClear
                     />
                   </div>
@@ -1501,16 +1817,28 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     Signature Hand Prop
                   </label>
                   <select
-                    value={profile.outfit.prop}
-                    onChange={(e) => updateOutfit('prop', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    value={PROPS.includes(profile.outfit.prop) ? profile.outfit.prop : '__custom__'}
+                    onChange={(e) => {
+                      if (e.target.value !== '__custom__') updateOutfit('prop', e.target.value);
+                    }}
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
+                    {!PROPS.includes(profile.outfit.prop) && (
+                      <option value="__custom__">Custom: {profile.outfit.prop}</option>
+                    )}
                     {PROPS.map((pr) => (
                       <option key={pr} value={pr}>
                         {pr}
                       </option>
                     ))}
                   </select>
+                  <input
+                    type="text"
+                    value={profile.outfit.prop}
+                    onChange={(e) => updateOutfit('prop', e.target.value)}
+                    placeholder="Or type any custom prop..."
+                    className="mt-1.5 w-full px-3 py-1.5 rounded-lg font-mono text-xs border border-[#0D0D12]/15 dark:border-white/15 bg-white dark:bg-[#14101E] outline-none focus:border-[#FF00FF]"
+                  />
                 </div>
 
                 <div>
@@ -1518,24 +1846,50 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     Honorary Studio Badge
                   </label>
                   <select
-                    value={profile.outfit.badge}
-                    onChange={(e) => updateOutfit('badge', e.target.value)}
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                    value={BADGES.includes(profile.outfit.badge) ? profile.outfit.badge : '__custom__'}
+                    onChange={(e) => {
+                      if (e.target.value !== '__custom__') updateOutfit('badge', e.target.value);
+                    }}
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                   >
+                    {!BADGES.includes(profile.outfit.badge) && (
+                      <option value="__custom__">Custom: {profile.outfit.badge}</option>
+                    )}
                     {BADGES.map((bg) => (
                       <option key={bg} value={bg}>
                         {bg}
                       </option>
                     ))}
                   </select>
+                  <input
+                    type="text"
+                    value={profile.outfit.badge}
+                    onChange={(e) => updateOutfit('badge', e.target.value)}
+                    placeholder="Or type any custom badge..."
+                    className="mt-1.5 w-full px-3 py-1.5 rounded-lg font-mono text-xs border border-[#0D0D12]/15 dark:border-white/15 bg-white dark:bg-[#14101E] outline-none focus:border-[#FF00FF]"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <ColorPickerControl
+                    label="Hand Prop Color"
+                    value={profile.outfit.propColor || ''}
+                    onChange={(val) => updateOutfit('propColor', val)}
+                    presets={OUTFIT_COLORS}
+                    presetMap={OUTFIT_COLOR_MAP}
+                    swatches={UNIVERSAL_COLOR_SWATCHES}
+                    defaultFallback="#FFD400"
+                    allowClear
+                    compact
+                  />
                 </div>
               </div>
             )}
 
             {/* Tab 3: Skills & Stats */}
             {activeTab === 'skills' && (
-              <div className="p-6 rounded-2xl border-[3px] border-[#0D0D12] dark:border-white/30 bg-white dark:bg-[#161220] space-y-5 cn-shadow">
-                <p className="text-xs font-bold opacity-60 uppercase tracking-wider border-b-2 border-[#0D0D12]/15 dark:border-white/15 pb-2">
+              <div className="p-4 sm:p-6 rounded-3xl zepeto-card border border-[#0D0D12]/12 dark:border-white/15 space-y-5 cn-shadow">
+                <p className="text-xs font-bold opacity-60 uppercase tracking-wider border-b border-[#0D0D12]/12 dark:border-white/15 pb-2">
                   Talent Skill Metrics (Influences Studio Ratings &amp; Payout)
                 </p>
 
@@ -1566,7 +1920,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                         <button
                           type="button"
                           onClick={() => updateSkill(skill.key as any, val + 5)}
-                          className="px-3 py-1 rounded-lg bg-[#2652FF] text-white border-2 border-[#0D0D12] font-bebas text-lg hover:bg-[#99FF00] hover:text-[#0D0D12] transition-colors whitespace-nowrap"
+                          className="px-3 py-1 rounded-xl bg-[#0068D6] text-white border border-[#0068D6] font-bebas text-lg hover:bg-[#FF8000] hover:text-[#0D0D12] hover:border-[#0D0D12]/20 transition-colors whitespace-nowrap"
                         >
                           +5 Train
                         </button>
@@ -1579,7 +1933,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
 
             {/* Tab 4: Contract & Personality */}
             {activeTab === 'contract' && (
-              <div className="p-6 rounded-2xl border-[3px] border-[#0D0D12] dark:border-white/30 bg-white dark:bg-[#161220] space-y-6 cn-shadow">
+              <div className="p-4 sm:p-6 rounded-3xl zepeto-card border border-[#0D0D12]/12 dark:border-white/15 space-y-6 cn-shadow">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
                     <label className="text-xs font-bold uppercase tracking-wider block mb-2">
@@ -1588,7 +1942,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     <select
                       value={profile.contract.preferredGenre}
                       onChange={(e) => updateContract('preferredGenre', e.target.value)}
-                      className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                      className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                     >
                       {SHOW_GENRES.map((sg) => (
                         <option key={sg} value={sg}>
@@ -1605,7 +1959,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     <select
                       value={profile.contract.personalityTrait}
                       onChange={(e) => updateContract('personalityTrait', e.target.value)}
-                      className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                      className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                     >
                       {PERSONALITY_TRAITS.map((pt) => (
                         <option key={pt} value={pt}>
@@ -1622,7 +1976,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     <input
                       value={profile.contract.catchphrase}
                       onChange={(e) => updateContract('catchphrase', e.target.value)}
-                      className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                      className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#FF00FF]"
                       placeholder="e.g. And so the day is saved!"
                     />
                   </div>
@@ -1634,7 +1988,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     <select
                       value={profile.contract.signatureMove}
                       onChange={(e) => updateContract('signatureMove', e.target.value)}
-                      className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                      className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                     >
                       {SIGNATURE_MOVES.map((sm) => (
                         <option key={sm} value={sm}>
@@ -1651,7 +2005,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     <select
                       value={profile.contract.voiceTone}
                       onChange={(e) => updateContract('voiceTone', e.target.value)}
-                      className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                      className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                     >
                       {VOICE_TONES.map((vt) => (
                         <option key={vt} value={vt}>
@@ -1668,7 +2022,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     <select
                       value={profile.contract.fanbaseDemographic}
                       onChange={(e) => updateContract('fanbaseDemographic', e.target.value)}
-                      className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-zinc-50 dark:bg-zinc-900 outline-none"
+                      className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#0080FF]"
                     >
                       {FANBASE_DEMOGRAPHICS.map((fd) => (
                         <option key={fd} value={fd}>
@@ -1679,7 +2033,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-4 border-t-2 border-[#0D0D12]/15 dark:border-white/15">
+                <div className="pt-4 border-t border-[#0D0D12]/12 dark:border-white/15">
                   <label className="text-xs font-bold uppercase tracking-wider block mb-3">
                     Contract Perks &amp; Clauses
                   </label>
@@ -1691,10 +2045,10 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                           key={perk}
                           type="button"
                           onClick={() => togglePerk(perk)}
-                          className={`p-3 rounded-xl text-left border-2 text-xs font-bold flex items-center justify-between transition-colors ${
+                          className={`p-3 rounded-xl text-left border text-xs font-bold flex items-center justify-between transition-colors ${
                             isSelected
-                              ? 'bg-[#FF00FF] text-[#0D0D12] border-[#0D0D12]'
-                              : 'bg-zinc-50 dark:bg-[#0C0A12] border-[#0D0D12]/25 dark:border-white/25'
+                              ? 'bg-[#FF00FF] text-[#0D0D12] border-[#0D0D12]/25'
+                              : 'bg-zinc-50 dark:bg-[#0B0912] border-[#0D0D12]/15 dark:border-white/15'
                           }`}
                         >
                           <span>{perk}</span>
@@ -1703,15 +2057,72 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                       );
                     })}
                   </div>
+
+                  {/* Unlimited Custom Contract Perks */}
+                  <div className="mt-4 pt-3 border-t border-[#0D0D12]/10 dark:border-white/10 space-y-2">
+                    <label className="text-[11px] font-bold uppercase tracking-wider block opacity-75">
+                      Add Unlimited Custom Perks
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={customPerkInput}
+                        onChange={(e) => setCustomPerkInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            const trimmed = customPerkInput.trim();
+                            if (trimmed && !profile.contract.perks.includes(trimmed)) {
+                              updateContract('perks', [...profile.contract.perks, trimmed]);
+                              setCustomPerkInput('');
+                            }
+                          }
+                        }}
+                        placeholder="Type any custom perk or trait clause..."
+                        className="flex-1 px-3 py-2 rounded-xl font-mono text-xs border border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0B0912] outline-none focus:border-[#00E038]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const trimmed = customPerkInput.trim();
+                          if (trimmed && !profile.contract.perks.includes(trimmed)) {
+                            updateContract('perks', [...profile.contract.perks, trimmed]);
+                            setCustomPerkInput('');
+                          }
+                        }}
+                        className="px-4 py-2 rounded-xl bg-[#00E038] text-[#0D0D12] font-bold text-xs cursor-pointer hover:brightness-105 whitespace-nowrap"
+                      >
+                        + Add Perk
+                      </button>
+                    </div>
+                    {profile.contract.perks.filter((p) => !CONTRACT_PERKS.includes(p)).length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {profile.contract.perks
+                          .filter((p) => !CONTRACT_PERKS.includes(p))
+                          .map((perk) => (
+                            <button
+                              key={perk}
+                              type="button"
+                              onClick={() => togglePerk(perk)}
+                              className="px-2.5 py-1 rounded-lg bg-[#0080FF]/15 border border-[#0080FF]/40 text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-red-500/15 hover:border-red-500"
+                              title="Click to remove"
+                            >
+                              <span>{perk}</span>
+                              <span className="opacity-70">×</span>
+                            </button>
+                          ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
 
             {/* Tab 5: AI Stylist */}
             {activeTab === 'ai' && (
-              <div className="p-6 rounded-2xl border-[3px] border-[#0D0D12] dark:border-white/30 bg-white dark:bg-[#161220] space-y-6 cn-shadow">
+              <div className="p-4 sm:p-6 rounded-3xl zepeto-card border border-[#0D0D12]/12 dark:border-white/15 space-y-6 cn-shadow">
                 <div className="flex items-center gap-3">
-                  <Wand2 className="w-7 h-7 text-[#C800C8] dark:text-[#FF4DFF]" />
+                  <Wand2 className="w-7 h-7 text-[#B800B8] dark:text-[#FF5CFF]" />
                   <div>
                     <h3 className="font-bebas text-3xl">AI Talent Generator &amp; Stylist</h3>
                     <p className="text-xs opacity-70">
@@ -1720,7 +2131,7 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl border-2 border-[#0D0D12]/20 dark:border-white/20 bg-zinc-50 dark:bg-[#0C0A12] space-y-3">
+                <div className="p-4 rounded-2xl border border-[#0D0D12]/12 dark:border-white/15 bg-zinc-50/80 dark:bg-[#0B0912]/70 space-y-3">
                   <label className="text-xs font-bold uppercase tracking-wider block">
                     Character Concept Prompt
                   </label>
@@ -1728,13 +2139,13 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     placeholder="e.g. A fearless Townsville reporter with teal hair and a golden pompadour..."
-                    className="w-full p-3 rounded-xl font-mono text-sm border-2 border-[#0D0D12]/30 dark:border-white/30 bg-white dark:bg-[#161220] outline-none"
+                    className="w-full p-3 rounded-xl font-mono text-sm border border-[#0D0D12]/20 dark:border-white/20 bg-white dark:bg-[#14101E] outline-none focus:border-[#FF00FF]"
                   />
                   <button
                     type="button"
                     disabled={isGeneratingAi}
                     onClick={handleAiGenerate}
-                    className="w-full py-3.5 rounded-xl bg-[#FF00FF] text-[#0D0D12] font-bebas text-2xl border-2 border-[#0D0D12] hover:bg-[#99FF00] transition-colors disabled:opacity-50 flex items-center justify-center gap-2.5"
+                    className="w-full py-3.5 rounded-xl bg-[#FF00FF] text-[#0D0D12] font-bebas text-2xl border border-[#0D0D12]/20 hover:bg-[#FF8000] transition-colors disabled:opacity-50 flex items-center justify-center gap-2.5"
                   >
                     <Bot className="w-6 h-6" />
                     <span>
@@ -1742,21 +2153,21 @@ export const CharacterCustomizer: React.FC<CustomizerProps> = ({
                     </span>
                   </button>
                   {aiError && (
-                    <div className="p-3 rounded-xl border-2 border-[#FF3300] bg-[#FF3300]/10 text-[#D12A00] dark:text-[#FF5C33] text-xs font-medium flex items-start gap-2">
+                    <div className="p-3 rounded-xl border border-[#FF8000] bg-[#FF8000]/10 text-[#C25600] dark:text-[#FF9E3D] text-xs font-medium flex items-start gap-2">
                       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>{aiError}</span>
                     </div>
                   )}
                 </div>
 
-                <div className="p-5 rounded-xl border-2 border-[#2652FF] bg-[#0C0A12] text-white space-y-3">
+                <div className="p-5 rounded-2xl border border-[#0080FF] bg-[#14101E] text-white space-y-3">
                   <div className="flex justify-between items-center">
-                    <span className="font-bebas text-2xl text-[#5278FF]">Stylist Critique</span>
+                    <span className="font-bebas text-2xl text-[#4DA6FF]">Stylist Critique</span>
                     <button
                       type="button"
                       disabled={isLoadingAdvice}
                       onClick={handleAskStylist}
-                      className="px-4 py-1.5 rounded-lg bg-[#00FF99] text-[#0D0D12] font-bebas text-lg hover:bg-[#99FF00] transition-colors disabled:opacity-50"
+                      className="px-4 py-1.5 rounded-xl bg-[#00E038] text-[#0D0D12] font-bebas text-lg hover:bg-[#FF8000] transition-colors disabled:opacity-50"
                     >
                       {isLoadingAdvice ? 'Consulting...' : 'Ask Stylist Advice'}
                     </button>

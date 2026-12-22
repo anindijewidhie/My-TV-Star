@@ -48,11 +48,11 @@ export const SkintoneChartControl: React.FC<SkintoneChartControlProps> = ({
   };
 
   return (
-    <div className="md:col-span-2 p-4 sm:p-5 rounded-2xl border-2 border-[#0D0D12]/25 dark:border-white/25 bg-zinc-50 dark:bg-[#0C0A12]/80 space-y-4">
+    <div className="md:col-span-2 p-4 sm:p-5 rounded-2xl border border-[#0D0D12]/12 dark:border-white/15 bg-zinc-50/80 dark:bg-[#0B0912]/70 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div
-            className="w-9 h-9 rounded-xl border-2 border-[#0D0D12] shrink-0"
+            className="w-9 h-9 rounded-xl border border-[#0D0D12]/25 dark:border-white/25 shrink-0"
             style={{ backgroundColor: currentHex }}
             title={`Active Skin Hex: ${currentHex}`}
           />
@@ -69,10 +69,10 @@ export const SkintoneChartControl: React.FC<SkintoneChartControlProps> = ({
         <button
           type="button"
           onClick={() => setViewMatrix((v) => !v)}
-          className={`px-3 py-1.5 rounded-lg border-2 border-[#0D0D12] font-bebas text-lg flex items-center gap-1.5 transition-colors whitespace-nowrap self-start sm:self-center ${
+          className={`px-3 py-1.5 rounded-xl border border-[#0D0D12]/20 dark:border-white/20 font-bebas text-lg flex items-center gap-1.5 transition-colors whitespace-nowrap self-start sm:self-center ${
             viewMatrix
               ? 'bg-[#FF00FF] text-[#0D0D12]'
-              : 'bg-white dark:bg-[#161220] hover:bg-[#99FF00] hover:text-[#0D0D12]'
+              : 'bg-white dark:bg-[#14101E] hover:bg-[#FF8000] hover:text-[#0D0D12]'
           }`}
         >
           <Grid className="w-3.5 h-3.5" />
@@ -94,14 +94,14 @@ export const SkintoneChartControl: React.FC<SkintoneChartControlProps> = ({
                 key={ut}
                 type="button"
                 onClick={() => handleSelectCell(activeCode, ut)}
-                className={`px-2.5 py-1.5 rounded-lg border-2 text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition-colors ${
                   isActive
-                    ? 'bg-[#99FF00] text-[#0D0D12] border-[#FF00FF]'
-                    : 'bg-white dark:bg-[#161220] border-[#0D0D12]/20 dark:border-white/20 hover:border-[#2652FF]'
+                    ? 'bg-[#00E038] text-[#0D0D12] border-[#0D0D12]/30'
+                    : 'bg-white dark:bg-[#14101E] border-[#0D0D12]/15 dark:border-white/15 hover:border-[#0080FF]'
                 }`}
               >
                 <span
-                  className="w-3.5 h-3.5 rounded-full border border-[#0D0D12]/40 shrink-0"
+                  className="w-3.5 h-3.5 rounded-full border border-[#0D0D12]/35 shrink-0"
                   style={{ backgroundColor: previewHex }}
                 />
                 <span>{ut}</span>
@@ -129,10 +129,10 @@ export const SkintoneChartControl: React.FC<SkintoneChartControlProps> = ({
                   key={lvl.code}
                   type="button"
                   onClick={() => handleSelectCell(lvl.code, activeUndertone)}
-                  className={`p-2 rounded-xl border-2 text-left transition-transform hover:-translate-y-0.5 ${
+                  className={`p-2 rounded-xl border text-left transition-transform hover:-translate-y-0.5 ${
                     isSelected
-                      ? 'border-[#FF00FF] ring-2 ring-[#FF00FF]/40 bg-white dark:bg-[#161220]'
-                      : 'border-[#0D0D12]/20 dark:border-white/20 bg-white/80 dark:bg-[#161220]/70 hover:border-[#2652FF]'
+                      ? 'border-[#FF00FF] ring-2 ring-[#FF00FF]/45 bg-white dark:bg-[#14101E]'
+                      : 'border-[#0D0D12]/12 dark:border-white/15 bg-white/85 dark:bg-[#14101E]/75 hover:border-[#0080FF]'
                   }`}
                 >
                   <div
@@ -204,9 +204,9 @@ export const SkintoneChartControl: React.FC<SkintoneChartControlProps> = ({
       )}
 
       {/* Custom All-Colors & Fantasy/Cartoon Override */}
-      <div className="pt-1 border-t border-[#0D0D12]/15 dark:border-white/15">
-        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider opacity-70 mb-2">
-          <Sparkles className="w-3.5 h-3.5 text-[#C800C8] dark:text-[#FF4DFF]" />
+      <div className="pt-2 border-t border-[#0D0D12]/12 dark:border-white/15">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider opacity-75 mb-2">
+          <Sparkles className="w-3.5 h-3.5 text-[#B800B8] dark:text-[#FF5CFF]" />
           <span>Custom / Cartoon / All Colors Override</span>
         </div>
         <ColorPickerControl

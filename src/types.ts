@@ -1,4 +1,13 @@
-export type View = 'home' | 'login' | 'roster' | 'customizer' | 'studio' | 'donation';
+export type View =
+  | 'home'
+  | 'login'
+  | 'roster'
+  | 'customizer'
+  | 'placeCreator'
+  | 'studio'
+  | 'donation';
+
+export type IsometricAngle = 'left' | 'front' | 'right';
 
 export type Gender =
   | 'Female'
@@ -16,7 +25,8 @@ export type Gender =
   | 'Android'
   | 'Extraterrestrial'
   | 'Toon Creature'
-  | 'Secret Agent';
+  | 'Secret Agent'
+  | (string & {});
 
 export type AvatarStyle = 'ZEPETO × 90s–00s Cartoon Network Hybrid';
 
@@ -64,17 +74,24 @@ export interface CharacterAppearance {
   metricSizing?: MetricBodyMeasurements;
   facialAdjustments?: FacialFeatureAdjustments;
   avatarStyle: AvatarStyle;
+  isometricAngle?: IsometricAngle;
   faceShape?: string;
   hairStyle: string;
   hairLengthCm?: number;
   hairColor: string;
+  hairHighlightColor?: string;
+  eyebrowColor?: string;
+  facialHairColor?: string;
   skinTone: string;
   skinToneCode?: string;
   skinUndertone?: string;
+  blushColor?: string;
   eyeShape?: string;
   eyelidType?: EyelidType;
   eyeColor: string;
   secondaryEyeColor?: string;
+  scleraColor?: string;
+  eyelashColor?: string;
   noseShape?: string;
   mouthShape?: string;
   expression: string;
@@ -82,6 +99,7 @@ export interface CharacterAppearance {
   makeupFacialHair: string;
   makeupColor?: string;
   makeupSecondaryColor?: string;
+  nailColor?: string;
   height: string;
 }
 
@@ -89,10 +107,14 @@ export interface CharacterOutfit {
   outfit: string;
   outfitColor: string;
   outfitAccentColor?: string;
+  bottomsColor?: string;
+  socksColor?: string;
+  shoeColor?: string;
   eyewear: string;
   eyewearColor?: string;
   headwear: string;
   headwearColor?: string;
+  propColor?: string;
   backdropStyle?: string;
   backdropColor?: string;
   backdropSecondaryColor?: string;
@@ -148,6 +170,98 @@ export interface CharacterProfile {
   updatedAtMs?: number;
 }
 
+export type PlaceItemKind =
+  | 'stage'
+  | 'camera'
+  | 'spotlight'
+  | 'arch'
+  | 'tree'
+  | 'palm'
+  | 'ferris'
+  | 'booth'
+  | 'sofa'
+  | 'fountain'
+  | 'podium'
+  | 'balloons'
+  | 'lamp'
+  | 'screen'
+  | 'planter'
+  | 'block';
+
+export type PlaceTilePattern =
+  | 'square4'
+  | 'checker'
+  | 'plaza'
+  | 'wood'
+  | 'grid'
+  | 'grass'
+  | 'runway'
+  | 'sand'
+  | 'solid';
+
+export type PlaceLightingMood =
+  | 'sunny'
+  | 'sunset'
+  | 'neon'
+  | 'pastel'
+  | 'starlight'
+  | 'candy'
+  | 'twilight';
+
+export type PlaceWeatherFx =
+  | 'none'
+  | 'sparkles'
+  | 'confetti'
+  | 'rain'
+  | 'snow'
+  | 'petals'
+  | 'bubbles';
+
+export interface PlaceItem {
+  id: string;
+  kind: PlaceItemKind;
+  gx: number;
+  gy: number;
+  color: string;
+  scale?: number;
+  label?: string;
+}
+
+export interface CustomPlaceData {
+  name: string;
+  shortName: string;
+  districtLabel: string;
+  description: string;
+  accent: string;
+  secondaryHex: string;
+  groundColor: string;
+  edgeColor: string;
+  skyTopColor: string;
+  skyBottomColor: string;
+  backdropStyle: string;
+  defaultSegment: string;
+  tilePattern: PlaceTilePattern;
+  lightingMood: PlaceLightingMood;
+  weatherFx: PlaceWeatherFx;
+  gridSize: number;
+  tags: string[];
+  items: PlaceItem[];
+  sisterGame?: boolean;
+}
+
+export interface CustomPlaceRecord {
+  id: string;
+  creatorUid?: string;
+  creatorName?: string;
+  isPublic?: boolean;
+  isStarter?: boolean;
+  visitCount?: number;
+  imageUrl?: string;
+  data: CustomPlaceData;
+  createdAt: number;
+  updatedAtMs?: number;
+}
+
 export interface BroadcastPostRecord {
   id: string;
   authorUid: string;
@@ -165,6 +279,7 @@ export interface GameState {
   language: string;
   money: number;
   roster: CharacterProfile[];
+  customPlaces?: CustomPlaceRecord[];
   currentProducer: string;
   theme: 'dark' | 'light';
   parentalControlUnder18: boolean;
